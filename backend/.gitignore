@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+*.log
+pg_cluster/
+
+# Environment files
+.env
+.env*
+*.env
+*.env*
+.env.example
+*.env.example
+example.env
+*.example.env
