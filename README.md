@@ -1,211 +1,240 @@
-# CVB-Office: Landing Page & Management Platform
+# CVB-Office — Landing Page & Management Platform
+
+[![Next.js](https://img.shields.io/badge/Frontend-Next.js%2015-black?style=flat-square&logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-blue?style=flat-square&logo=react)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS%20v4-38bdf8?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
+[![Three.js](https://img.shields.io/badge/3D-Three.js-black?style=flat-square&logo=three.js)](https://threejs.org/)
+[![Node.js](https://img.shields.io/badge/Backend-Node.js%20Express-green?style=flat-square&logo=node.js)](https://expressjs.com/)
+[![License](https://img.shields.io/badge/License-Proprietary-darkolivegreen?style=flat-square)](#)
 
 > Offizielle Landing Page und Lead-Management-Plattform für **CVB-Office** des **Caravan-Vermieter-Bund (CVB)**.  
-> Entwickelt nach den Vorgaben der Spezifikation *„CVB-Office Landing Page: Project brief and full scope for the developer“ (Web Mavien v1.0)*.
+> Entwickelt nach den Vorgaben der Spezifikation *„CVB-Office Landing Page: Project brief and full scope for the developer“ (Web Mavien)*.
 
 ---
 
 ## 📋 Inhaltsverzeichnis
 
-1. [Projektüberblick & Architektur](#projektüberblick--architektur)
-2. [Design & Markenrichtlinien (Olive Theme)](#design--markenrichtlinien-olive-theme)
-3. [Die 12 Sektionen der Landing Page](#die-12-sektionen-der-landing-page)
-4. [Backend, API & E-Mail-System](#backend-api--e-mail-system)
-5. [Sicherheit, Spam-Schutz & DSGVO](#sicherheit-spam-schutz--dsgvo)
-6. [Installation & Schnellstart](#installation--schnellstart)
-7. [Umgebungsvariablen (.env)](#umgebungsvariablen-env)
-8. [Admin-Bereich](#admin-bereich)
-9. [Build & Deployment](#build--deployment)
+1. [Projektüberblick & Architektur](#-projektüberblick--architektur)
+2. [Design-System & Markenidentität](#-design-system--markenidentität)
+3. [Die 13 Sektionen der Landing Page (Teil 00 – 12)](#-die-13-sektionen-der-landing-page)
+4. [Admin-Center (CMS & CRM)](#-admin-center-cms--crm)
+5. [Backend & REST-API](#-backend--rest-api)
+6. [Sicherheit, Spam-Schutz & DSGVO](#-sicherheit-spam-schutz--dsgvo)
+7. [Installation & Schnellstart](#-installation--schnellstart)
+8. [Umgebungsvariablen (.env)](#-umgebungsvariablen-env)
+9. [Verfügbare Skripte & Befehle](#-verfügbare-skripte--befehle)
+10. [Dokumentation](#-dokumentation)
 
 ---
 
-## 1. Projektüberblick & Architektur
+## 🏗 Projektüberblick & Architektur
 
-Das Projekt ist als monorepoartige Workspace-Struktur organisiert:
+Das Projekt ist in zwei saubere Bereiche unterteilt:
 
 ```
 cvb-office/
-├── package.json               # Root-Workspace & Convenience-Skripte
-├── README.md                  # Technische Dokumentation für Entwickler
-├── ADMIN_GUIDE.md             # Deutsche Bedienungsanleitung für Detlef Scheer
-├── frontend/                  # React 19 + TypeScript + Vite + Tailwind CSS
-│   ├── index.html             # DSGVO-konform ohne externe CDN-Fonts, Schema.org JSON-LD
-│   ├── public/
-│   │   ├── images/            # Lokale optimierte Bilddateien
-│   │   ├── favicon.svg        # CVB Marken-Favicon
-│   │   ├── robots.txt         # SEO Crawl-Regeln
-│   │   └── sitemap.xml        # XML-Sitemap für Suchmaschinen
+├── frontend/                  # Next.js 15 + React 19 + Tailwind CSS v4 + Three.js
+│   ├── public/                # Statische Assets, SVG-Icons, Favicon, robots.txt, sitemap.xml
+│   │   ├── images/            # Lokale Bilddateien (Hero, Bausteine, Detlef Scheer)
+│   │   └── favicon.svg        # CVB Marken-Favicon
 │   └── src/
-│       ├── components/        # Modulare UI-Komponenten (12 Sektionen + Admin)
-│       ├── context/           # AppContext (Zustand, Persistenz, Preissynchronisation)
-│       ├── data/              # Standardinhalte (defaultContent.ts)
-│       └── types/             # Strikte TypeScript-Typdefinitionen
-└── backend/                   # Node.js + Express + TypeScript
-    ├── data/                  # Datei-basierte Persistenz (db.json)
-    └── src/
-        ├── db.ts              # Datenbankmodell, Audit-Log, Versionierung
-        ├── email.ts           # Appendix C Nodemailer E-Mail-Alarm
-        └── server.ts          # REST-API mit Rate-Limiting & Excel-BOM CSV Export
+│       ├── app/               # Next.js App Router (Layout & globale Styles)
+│       ├── components/        # Modulare UI-Komponenten (Teil 00–12 + Admin-Center)
+│       │   ├── AdminPanel.jsx # Volles Admin CMS & CRM mit Side-Drawers & Bild-Upload
+│       │   ├── FleetVisualizer3D.jsx # Interaktiver 3D-Flotten-Visualizer (Three.js)
+│       │   ├── ImageUploadField.jsx  # Clientseitiger Bild-Upload & Vorschau
+│       │   └── ...            # Alle Sektions-Komponenten (Hero, FAQ, Tarife, etc.)
+│       ├── context/           # AppContext (State, Persistenz, Admin-Auth, Content-Sync)
+│       └── data/              # Standardinhalte (defaultContent.js)
+├── backend/                   # Node.js + Express REST-API
+│   ├── data/                  # Datei-basierte Persistenz (db.json Fallback)
+│   ├── prisma/                # Prisma ORM Schema & PostgreSQL-Migrationen
+│   └── src/
+│       ├── server.js          # Express REST-API, Rate-Limiting, CORS & Audit-Log
+│       ├── db.js              # Datenbankadapter (Prisma mit JSON-Fallback) & CSV-Export
+│       └── email.js           # Automatische E-Mail-Alarme (Nodemailer)
+├── .gitignore                 # Root Git-Ignore (schützt .env, Logs, pg_cluster)
+├── ADMIN_GUIDE.md             # Deutsche Bedienungsanleitung für Detlef Scheer
+└── README.md                  # Diese Dokumentation
 ```
 
 ---
 
-## 2. Design & Markenrichtlinien (Olive Theme)
+## 🎨 Design-System & Markenidentität
 
-Das Design repräsentiert zu 100 % den **Caravan-Vermieter-Bund (CVB)**. Es verwendet die verbindliche Farbpalette aus Abschnitt 3 des Briefings:
+Das Farbschema repräsentiert die Markenidentität des **Caravan-Vermieter-Bund (CVB)**:
 
-| Name | Hex-Code | Verwendung |
+| Farbname | Hex-Code | Verwendung |
 |---|---|---|
-| **Dark Olive** | `#384808` | Primärfarbe, H1-Überschriften, Haupt-Buttons, Header |
-| **Olive** | `#889028` | Akzente, Icons, aktive Stati, Badges |
-| **Gold** | `#A09048` | Premium-Akzente, Trennlinien, Zitate, Verzierungen |
-| **Warm Cream** | `#F4F2E6` | Weiche Sektionshintergründe (Bausteine, Bento-Karten) |
-| **Dark Olive Outline** | `#585828` | Sekundärer Fließtext, Rahmen, dezente Umrandungen |
-| **White** | `#FFFFFF` | Reiner Hintergrund, Kartenfüllung |
+| **Dark Olive** | `#384808` | Primärfarbe, Headlines (H1/H2), Haupt-CTAs, Header |
+| **Olive** | `#889028` | Akzente, Icons, aktive Badges, Highlights |
+| **Gold** | `#A09048` | Premium-Akzente, Trennlinien, Verbandsauszeichnungen |
+| **Warm Cream** | `#F4F2E6` | Weiche Sektionshintergründe, Bento-Karten |
+| **Dark Olive Outline** | `#585828` | Rahmen, dezente Umrandungen, sekundärer Fließtext |
+| **Pure White** | `#FFFFFF` | Kartenhintergründe, Inhaltscontainer |
 
-- **Typografie**: Moderner lokaler System-Font-Stack (system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial) – **kein Google Fonts CDN**, um Abmahnrisiken nach deutschen DSGVO-Urteilen vollständig auszuschließen.
-- **Tonalität**: Freundliches, professionelles „Du“ (Branchenstandard unter Caravan- und Wohnmobil-Vermietern).
-
----
-
-## 3. Die 12 Sektionen der Landing Page
-
-1. **Teil 0: Header**: CVB-Logo, Verbands-Badge, leicht verständliche Ankernavigation und direkte CTA-Buttons.
-2. **Teil 1: Hero**: Große League-Spartan-Typografie, Untertitel, Vertrauenszeile (*„Ein Angebot des Caravan-Vermieter-Bund“*), Parallax-Effekt und Schnellrechner.
-3. **Teil 2: Problem & Lösung**: 4 reale Herausforderungen von Vermietern gegenübergestellt mit den 4 konkreten Lösungen von CVB-Office.
-4. **Teil 3: Funktionen (Features)**: Bento-Grid mit 8 Kernfunktionen (Buchungskalender, Website-Widget, Preislogik, Mindestdauer, Verträge, PDF-Protokolle, Mieterverwaltung, Flottenpflege).
-5. **Teil 4: Die 2 Bausteine**:
-   - *Baustein A: Digitale Vorab-Einweisung* per Video & QR-Code im Fahrzeug (bis zu 50 % Zeitersparnis bei der Übergabe vor Ort).
-   - *Baustein B: Dein Vermiet-Office* (zentrale Verwaltung von Buchungen, Verträgen und Übergaben).
-6. **Teil 5: Wie es funktioniert**: 4 einfache Schritte (Anfrage erhalten → Buchung verwalten → Vertrag abschließen → Übergabe dokumentieren).
-7. **Teil 6: Zielgruppen & Vorteile**: Wohnmobil- und Caravan-Vermieter, Flottengrößen von 1 bis 50+ Fahrzeugen.
-8. **Teil 7: Preis & Testphase**: Transparente Konditionen (100 € netto/Jahr = 8,33 € netto/Monat pro Fahrzeug) und Hinweis auf 14 Tage unverbindliche Testphase.
-9. **Teil 8: Buchungsformular**: Sicheres Sign-Up mit dynamischer Preisbestätigung, Fahrzeuganzahl, E-Mail-Adresse und Datenschutzkontrollkästchen.
-10. **Teil 9: FAQ**: Interaktives Akkordeon mit den 8 wichtigsten Fragen und Antworten.
-11. **Teil 10: Über den CVB**: Vorstellung des Verbands durch Gründer Detlef Scheer, Betreuung von über 1.000 Fahrzeugen in ganz Deutschland.
-12. **Teil 11: Footer**: Impressum- und Datenschutz-Modals, Technologiepartner-Hinweis (*„Technologiepartner: Smarlps“*), Copyright und Admin-Zugang.
+* **Typografie**: Lokaler System-Font-Stack (`system-ui`, `-apple-system`, `Segoe UI`, `Roboto`, `Helvetica`, `Arial`) — **vollständig ohne externe Google CDN-Fonts** für absolute DSGVO-Konformität.
+* **Tonalität**: Professionelles, partnerschaftliches „Du“ (Branchenstandard unter Caravan- und Wohnmobilvermietern).
 
 ---
 
-## 4. Backend, API & E-Mail-System
+## 📑 Die 13 Sektionen der Landing Page
 
-Das Backend basiert auf **Node.js + Express + TypeScript**:
-
-### Endpunkte
-
-- `GET /api/health` – Statusprüfung des Backend-Dienstes.
-- `GET /api/content` – Liefert alle Webseitentexte, Preise, Feature-Karten und Einstellungen.
-- `PUT /api/content` – Aktualisiert Webseitentexte, speichert Revisionshistorie und Audit-Log.
-- `POST /api/requests` – Nimmt Buchungsanfragen entgegen (mit Spam-, Zeit- und Duplikatsprüfung).
-- `GET /api/requests` – Liste aller eingegangenen Anfragen (Admin).
-- `PATCH /api/requests/:id` – Status (`neu`, `in_bearbeitung`, `erledigt`) und Notizen ändern.
-- `DELETE /api/requests/:id` – Anfrage löschen (DSGVO-Recht auf Löschung).
-- `GET /api/requests/export` – Export als semikolongetrennte CSV mit UTF-8 Byte Order Mark (`\uFEFF`) für deutsche Excel-Versionen.
-- `POST /api/auth/login` – Admin-Login mit 15-Minuten-Sperre nach 5 Fehlversuchen.
-- `GET /api/versions/:key` – Revisionsverlauf für Inhalte und Preise.
-
-### E-Mail-Benachrichtigung (Appendix C)
-
-Jede neue Anfrage löst sofort eine formatierte E-Mail an die in den Einstellungen hinterlegte Adresse (Detlef Scheer) aus:
-- **Betreff**: `Neue Buchungsanfrage: CVB-Office von [E-Mail]`
-- **Inhalt**: Exakte E-Mail, Anzahl der Fahrzeuge, berechneter Netto-Jahrespreis, Bestätigungsnachweis des Preistextes und direkter Link ins Admin-Panel.
-- **Fallback**: Fehlen SMTP-Zugangsdaten in `.env`, wird die E-Mail formatiert und fehlerfrei in der Konsole simuliert.
+| Sektion | Komponente | Beschreibung |
+|---|---|---|
+| **Teil 00** | `Header.jsx` | Sticky Navigation, CVB-Logo, Schnellnavigation & Direkt-CTA |
+| **Teil 01** | `Hero.jsx` | H1-Hero, Vertrauenszeile, interaktiver Schnellrechner & 3D-Flotte |
+| **Teil 02** | `ProblemSolution.jsx` | 4 typische Vermieter-Probleme vs. 4 CVB-Office Lösungen |
+| **Teil 03** | `Features.jsx` | Bento-Grid mit 8 Kernfunktionen & flexiblen Feature-Karten |
+| **Teil 04** | `BuildingBlocks.jsx` | Baustein A (Vorab-Einweisung per QR-Code) & Baustein B (Cockpit) |
+| **Teil 05** | `HowItWorks.jsx` | 4-Schritte-Ablauf (Anfrage → Cockpit → Vertrag → Übergabe) |
+| **Teil 06** | `Audience.jsx` | Zielgruppen (Wohnmobil- & Caravan-Vermieter, 1 bis 50+ Fahrzeuge) |
+| **Teil 07** | `Benefits.jsx` | Exklusive Verbandsvorteile für CVB-Mitglieder |
+| **Teil 08** | `PriceTrialBox.jsx` | Tarife & Konditionen (8,33 €/Monat, 100 €/Jahr), Netto/Brutto-Rechner |
+| **Teil 09** | `SignUpForm.jsx` | Anfrage- & Buchungsformular mit Anti-Spam & rechtlicher Preisbestätigung |
+| **Teil 10** | `FaqAccordion.jsx` | FAQ-Akkordeon mit 8+ Fragen, Kategorienfilter & Suchfeld |
+| **Teil 11** | `AboutCvb.jsx` | Verbandsbotschaft von Gründer Detlef Scheer (1.000+ betreute Fahrzeuge) |
+| **Teil 12** | `Footer.jsx` | Impressum, Datenschutz-Modals, Technologiepartner Smarlps & Admin-Login |
 
 ---
 
-## 5. Sicherheit, Spam-Schutz & DSGVO
+## ⚙️ Admin-Center (CMS & CRM)
 
-1. **Honeypot-Feld (`company_nickname`)**: Verstecktes Formularfeld; wird es von Bots ausgefüllt, wird die Anfrage lautlos ignoriert.
-2. **Mindestzeitprüfung**: Formulare, die in unter 3 Sekunden abgeschickt werden, werden abgewiesen.
-3. **IP Rate-Limiting**: Maximal 5 Buchungsanfragen pro IP-Adresse und Stunde.
-4. **Duplikatsprüfung**: Sendet dieselbe E-Mail innerhalb von 10 Minuten erneut ab, wird Erfolg gemeldet, aber kein doppelter Eintrag erzeugt.
-5. **Brute-Force-Schutz**: Nach 5 falschen Passworteingaben im Admin-Bereich wird der Zugriff für 15 Minuten gesperrt.
-6. **DSGVO / Keine Drittanbieter-Tracker**:
-   - Keine externen CDNs (kein Google Fonts, keine Analytics-Skripte).
-   - Kein Cookie-Banner erforderlich, da ausschließlich technisch notwendige Session-/Local-Storage-Daten verarbeitet werden.
-   - Recht auf Löschung (Art. 17 DSGVO) über den Admin-Papierkorb.
+Erreichbar unter `/admin` oder über das Schloss-Symbol im Footer:
+
+- **Eigener Side-Drawer für jede Sektion (Teil 00 bis 12)**:
+  - Jeder Text, jede Zeile und jede Überschrift ist direkt editierbar.
+  - **Integrierter Bild-Upload**: Lokaler Dateiupload mit automatischer WebP/Base64-Verarbeitung und Alt-Text-Pflege (keine manuellen Bild-URLs mehr erforderlich).
+  - Getrennte Verwaltung für Zielgruppen (Teil 6) und Vorteile (Teil 7).
+- **CRM & Lead-Management**:
+  - Übersicht aller Buchungsanfragen mit Status-Pipeline (`neu`, `in_bearbeitung`, `erledigt`).
+  - Automatische Trennung von Ansprechpartner, Telefonnummer und internen Notizen.
+  - **1-Klick-Aktionen**: E-Mail kopieren, Anrufen (`tel:`), E-Mail schreiben (`mailto:`).
+  - **Excel/CSV-Export**: Semikolongetrennte Datei mit UTF-8 Byte Order Mark (`\uFEFF`) für perfekte Umlaute und Formatierung in Microsoft Excel.
+- **Tarif- & Preissteuerung**:
+  - Zentrale Pflege von Monats- und Jahresbeiträgen mit automatischer Synchronisation zu allen Rechnern und Buchungsformularen.
+- **Sicherheit & Komfort**:
+  - Eigenes Passwort über das Profil änderbar.
+  - Brute-Force-Sperre nach 5 Fehlversuchen.
+  - Live-Rückgängig-Funktion (*„Letzte Änderung rückgängig machen“*).
+  - Unsaved-Changes-Warnung beim Schließen von Drawers.
+  - Schnell-Rückkehr zur öffentlichen Website über den schwebenden Zurück-Button.
 
 ---
 
-## 6. Installation & Schnellstart
+## 🔌 Backend & REST-API
+
+Das Express-Backend (`backend/src/server.js`) läuft standardmäßig auf Port `5000`:
+
+| Methode | Endpunkt | Funktion |
+|---|---|---|
+| `GET` | `/api/health` | Server-Statusprüfung |
+| `GET` | `/api/content` | Abruf aller Webseitentexte, Preise, Feature-Karten & FAQs |
+| `PUT` | `/api/content` | Aktualisierung von Inhalten mit Revisionshistorie & Backup |
+| `POST` | `/api/requests` | Eingang neuer Buchungsanfragen mit Validierung & Spam-Schutz |
+| `GET` | `/api/requests` | Liste aller Anfragen (Admin) |
+| `PATCH` | `/api/requests/:id` | Status-Update & Bearbeitung interner Notizen |
+| `DELETE` | `/api/requests/:id` | DSGVO-konforme Löschung einer Anfrage |
+| `GET` | `/api/requests/export` | CSV-Export für deutsches Excel (`\uFEFF`, Semikolon-getrennt) |
+| `POST` | `/api/auth/login` | Admin-Authentifizierung mit Rate-Limiting |
+| `GET` | `/api/versions/:key` | Revisions- und Versionshistorie von Inhalten |
+
+---
+
+## 🛡️ Sicherheit, Spam-Schutz & DSGVO
+
+1. **Honeypot-Feld (`company_nickname`)**: Verstecktes Eingabefeld. Füllen Bots dieses Feld aus, wird die Anfrage lautlos abgewiesen.
+2. **Mindestzeitprüfung (Time-Lock)**: Formularübermittlungen unter 3 Sekunden werden als Bot-Aktivität blockiert.
+3. **IP Rate-Limiting**: Max. 5 Anfragen pro IP-Adresse und Stunde.
+4. **Duplikatskontrolle**: Wiederholtes Absenden derselben E-Mail innerhalb von 10 Minuten wird dedupliziert.
+5. **Brute-Force-Schutz**: 15 Minuten Sperre nach 5 fehlerhaften Login-Versuchen im Admin-Bereich.
+6. **DSGVO-Konformität**:
+   - Keine externen Schriftarten (kein Google CDN).
+   - Keine Tracking- oder Werbe-Cookies (kein Cookie-Banner erforderlich).
+   - Vollständiges Recht auf Löschung (Art. 17 DSGVO) über die Admin-Oberfläche.
+
+---
+
+## 🚀 Installation & Schnellstart
 
 ### Voraussetzungen
+- **Node.js**: Version 18 oder neuer (getestet mit v20 / v24)
+- **npm**: Version 9 oder neuer
 
-- Node.js Version 18 oder höher (getestet mit v24)
-- npm Version 9 oder höher
-
-### Schritt 1: Abhängigkeiten installieren
+### 1. Repository klonen & Abhängigkeiten installieren
 
 ```bash
-# Im Projekt-Hauptverzeichnis:
-npm install
+git clone https://github.com/JawadHaider019/cvb-office.git
+cd cvb-office
+
+# Frontend-Abhängigkeiten installieren
 npm --prefix frontend install
+
+# Backend-Abhängigkeiten installieren
 npm --prefix backend install
 ```
 
-### Schritt 2: Entwicklungsumgebung starten
+### 2. Entwicklungsserver starten
+
+In zwei separaten Terminals ausführen:
 
 ```bash
-# Startet Frontend (Port 5173 / Vite)
-npm run dev
+# Terminal 1: Backend starten (Port 5000)
+npm --prefix backend run dev
 
-# In einem zweiten Terminal: Backend starten (Port 5000 / Express)
-npm run dev:backend
+# Terminal 2: Frontend starten (Port 3000)
+npm --prefix frontend run dev
 ```
 
-Die Anwendung ist nun unter `http://localhost:5173` erreichbar.  
-Das Admin-Panel erreichst Du unter `http://localhost:5173/admin` oder über den Schloss-Button im Footer.
+- **Website**: `http://localhost:3000`
+- **Admin-Center**: `http://localhost:3000/admin`
+- **Backend API**: `http://localhost:5000`
 
 ---
 
-## 7. Umgebungsvariablen (.env)
+## 🔑 Umgebungsvariablen (.env)
 
-Erstelle im Ordner `backend/` eine Datei namens `.env` für den Produktivbetrieb:
+> **Sicherheitshinweis**: Alle `.env`- und `.env.example`-Dateien sind im `.gitignore` hinterlegt und werden **nicht** ins Repository übertragen.
+
+Erstelle bei Bedarf eine lokale `.env`-Datei im Ordner `backend/`:
 
 ```env
 PORT=5000
-NODE_ENV=production
+NODE_ENV=development
 ADMIN_PASSWORD=cvb-office-2026
 
-# SMTP Zugangsdaten für automatische Alarm-Mails
-SMTP_HOST=smtp.dein-mailserver.de
+# Optionale SMTP-Konfiguration für echte E-Mail-Alarme
+SMTP_HOST=smtp.dein-provider.de
 SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_USER=benachrichtigung@caravan-vermieter-bund.de
-SMTP_PASS=DeinSicheresPasswort
+SMTP_PASS=DeinGeheimesPasswort
 ALERT_EMAIL=info@caravan-vermieter-bund.de
 ```
 
----
-
-## 8. Admin-Bereich
-
-Der Admin-Bereich wurde speziell für **Detlef Scheer** konzipiert und bietet:
-- **Große, übersichtliche Schaltflächen** und rein deutsche Beschriftungen.
-- **Vollständige Inhaltsbearbeitung** aller 12 Sektionen samt Bild-URLs und Alt-Texten.
-- **1-Klick-Wiederherstellung** über den Button *„Version wiederherstellen“*.
-- **Preisanpassung mit Live-Synchronisation** zur Preisbox und zum Formulartext.
-- **CSV-Export** mit einem Klick für Microsoft Excel.
-
-Detaillierte Anweisungen zur Bedienung findest Du im [ADMIN_GUIDE.md](./ADMIN_GUIDE.md).
+*Hinweis: Sind keine SMTP-Daten konfiguriert, simuliert das System E-Mail-Benachrichtigungen formatiert und fehlerfrei in der Server-Konsole.*
 
 ---
 
-## 9. Build & Deployment
+## 📦 Verfügbare Skripte & Befehle
 
-### Produktions-Build erstellen
+### Frontend (`frontend/`)
+- `npm run dev` – Startet den Next.js Entwicklungsserver auf Port 3000
+- `npm run build` – Erstellt den optimierten Next.js Produktions-Build
+- `npm run start` – Startet den Produktionsserver auf Port 3000
 
-```bash
-# Frontend-Build erzeugen (generiert dist/ Ordner)
-npm run build
+### Backend (`backend/`)
+- `npm run dev` – Startet den Express-Server im Watch-Modus (`node --watch src/server.js`)
+- `npm run start` – Startet den Express-Server für die Produktion
+- `npm run prisma:generate` – Generiert den Prisma-Client
+- `npm run prisma:push` – Synchronisiert das Prisma-Schema mit einer PostgreSQL-Datenbank
 
-# Backend TypeScript kompilieren (generiert dist/ Ordner)
-npm --prefix backend run build
-```
+---
 
-### Statisches Hosting
+## 📖 Dokumentation
 
-Der Ordner `frontend/dist/` kann auf jedem Webserver (Apache, Nginx, Hostinger, All-Inkl, Vercel, Netlify) abgelegt werden. Bei Verwendung von HTML5 PushState-Routing muss eine Umleitungsregel auf `index.html` konfiguriert sein.
+- [ADMIN_GUIDE.md](./ADMIN_GUIDE.md) — Ausführliches deutsches Benutzerhandbuch für den Administrator (Detlef Scheer) mit Schritt-für-Schritt-Anleitungen zur Inhalts- und Leadpflege.
 
-#   c v b - o f f i c e  
- 
+---
+
+**© 2026 Caravan-Vermieter-Bund (CVB)** · Technologiepartner: *Smarlps*
