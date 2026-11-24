@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useRef } from 'react';
 import { Upload, Image as ImageIcon, X, Check, Link as LinkIcon, RefreshCw, AlertCircle } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 
 /**
  * ImageUploadField - Drag & Drop / File Browser / Base64 optimizer with integrated Alt-Text input
@@ -30,6 +31,18 @@ export default function ImageUploadField({
   const [error, setError] = useState(null);
   const [showUrlFallback, setShowUrlFallback] = useState(false);
   const [imageMeta, setImageMeta] = useState(null);
+  const { uploadImage } = useApp();
+
+  // Store the processed image on the server and keep only its address in the page content
+  const publishImage = async (dataUrl, fileName) => {
+    const res = await uploadImage(dataUrl, fileName, altValue);
+    if (res.success) {
+      if (onChange) onChange(res.url);
+      return true;
+    }
+    setError(res.error || 'Das Bild konnte nicht hochgeladen werden.');
+    return false;
+  };
 
   // Optimize and process uploaded file
   const processFile = (file) => {
@@ -43,9 +56,9 @@ export default function ImageUploadField({
       return;
     }
 
-    // Size limit: 12MB before compression
-    if (file.size > 12 * 1024 * 1024) {
-      setError('Die Datei ist zu groß (maximal 12 MB erlaubt).');
+    // Size limit: 10 MB (brief 8.2)
+    if (file.size > 10 * 1024 * 1024) {
+      setError('Die Datei ist zu groß (maximal 10 MB erlaubt).');
       return;
     }
 
@@ -54,10 +67,9 @@ export default function ImageUploadField({
     // If SVG or GIF, preserve raw as Data URL
     if (file.type === 'image/svg+xml' || file.name.endsWith('.svg') || file.type === 'image/gif') {
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         const result = e.target?.result;
-        if (result && onChange) {
-          onChange(result);
+        if (result && (await publishImage(result, file.name))) {
           setImageMeta({
             name: file.name,
             sizeKb: Math.round(file.size / 1024),
@@ -78,7 +90,7 @@ export default function ImageUploadField({
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         try {
           const maxDim = 1800; // max dimension in px
           let { width, height } = img;
@@ -116,9 +128,7 @@ export default function ImageUploadField({
 
           const approxSizeKb = Math.round((optimizedDataUrl.length * 3) / 4 / 1024);
 
-          if (onChange) {
-            onChange(optimizedDataUrl);
-          }
+          if (!(await publishImage(optimizedDataUrl, file.name))) return;
 
           setImageMeta({
             name: file.name,
@@ -129,10 +139,8 @@ export default function ImageUploadField({
           });
         } catch (err) {
           console.error('Error optimizing image:', err);
-          // Fallback to raw data URL
-          if (onChange) {
-            onChange(e.target.result);
-          }
+          // Fallback: upload the original file
+          await publishImage(e.target.result, file.name);
         } finally {
           setIsProcessing(false);
         }

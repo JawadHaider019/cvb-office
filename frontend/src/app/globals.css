@@ -16,7 +16,7 @@
 
   html {
     scroll-behavior: smooth;
-    font-family: 'DM Sans', system-ui, sans-serif;
+    font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
     background-color: #FFFFFF;
     color: #384808;
     letter-spacing: -0.01em;
@@ -25,19 +25,19 @@
   body {
     background-color: #FFFFFF;
     color: #585828;
-    font-family: 'DM Sans', system-ui, sans-serif;
+    font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
     overflow-x: hidden;
   }
 
   /* League Spartan for punchy, high-impact headings */
   .font-spartan,
   .font-serif-editorial {
-    font-family: 'League Spartan', system-ui, sans-serif !important;
+    font-family: var(--font-league-spartan), 'League Spartan', system-ui, sans-serif !important;
     letter-spacing: -0.02em;
   }
 
   .font-body {
-    font-family: 'DM Sans', system-ui, sans-serif;
+    font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -53,7 +53,30 @@
   }
 }
 
+/* Visible keyboard focus everywhere (brief 9.6 / WCAG 2.4.7). Gold has at least 3:1 contrast
+   on both white and the dark olive sections. Shown for keyboard use only, not on mouse clicks.
+   !important so it also wins over "focus:outline-none" on single elements. */
+:focus-visible {
+  outline: 3px solid #A09048 !important;
+  outline-offset: 2px !important;
+}
+
 /* Animations */
+
+/* Hero entrance (fade + slide). Runs in CSS from the first paint instead of waiting for
+   JavaScript, so the headline is visible immediately (fast LCP). Offset, duration and delay
+   are set per element in Hero.jsx; "easeOut" is the same curve the animation used before. */
+/* Starts at opacity 0.01 instead of 0: invisible to the eye, but browsers only count elements
+   painted with opacity > 0 for "Largest Contentful Paint". On phones the hero photo fills the
+   whole screen and is treated as a background, so the headline must be able to count. */
+@keyframes heroEnter {
+  from { opacity: 0.01; transform: translate3d(0, var(--enter-y, 20px), 0); }
+  to { opacity: 1; transform: none; }
+}
+.hero-enter {
+  animation: heroEnter var(--enter-dur, 0.8s) cubic-bezier(0, 0, 0.58, 1) var(--enter-delay, 0s) both;
+}
+
 @keyframes marquee {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
@@ -65,20 +88,33 @@
   animation: marquee 30s linear infinite;
 }
 
-@keyframes ctaPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(160, 144, 72, 0.4), 0 16px 36px -10px rgba(56, 72, 8, 0.35);
-  }
-  70% {
-    box-shadow: 0 0 0 14px rgba(160, 144, 72, 0), 0 16px 36px -10px rgba(56, 72, 8, 0.35);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(160, 144, 72, 0), 0 16px 36px -10px rgba(56, 72, 8, 0.35);
-  }
+/* Pulsing gold halo around the main buttons (2.6 s, grows 14 px and fades out by 70 %).
+   Before, this animated box-shadow, which made the browser repaint on every frame, forever
+   (about 60 % of a phone's main thread). Now a gold pill behind the button, exactly 14 px larger
+   on every side, grows from the button's own size and fades out. Only transform and opacity
+   change, which the graphics card handles without touching the main thread.
+   --cta-sx0 / --cta-sy0 = button size / halo size, measured per button in lib/ctaHalo.js
+   (the fallbacks fit the header button). */
+.animate-cta-pulse,
+.animate-cta-pulse:hover {
+  position: relative;
+  box-shadow: 0 16px 36px -10px rgba(56, 72, 8, 0.35);
 }
-
-.animate-cta-pulse {
-  animation: ctaPulse 2.6s ease-out infinite;
+.animate-cta-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 999px;
+  background: rgba(160, 144, 72, 0.4);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  animation: ctaHalo 2.6s ease-out infinite;
+}
+@keyframes ctaHalo {
+  0% { transform: scale(var(--cta-sx0, 0.87), var(--cta-sy0, 0.6)); opacity: 1; }
+  70% { transform: scale(1, 1); opacity: 0; }
+  100% { transform: scale(1, 1); opacity: 0; }
 }
 
 /* Signature Primary Action Button - Dark olive green #384808 with Gold/Olive accent */
@@ -91,7 +127,7 @@
   border-radius: 999px;
   background: #384808;
   color: #FFFFFF;
-  font-family: 'League Spartan', system-ui, sans-serif;
+  font-family: var(--font-league-spartan), 'League Spartan', system-ui, sans-serif;
   font-weight: 800;
   font-size: 14.5px;
   letter-spacing: -0.01em;
@@ -134,7 +170,7 @@
   background: #FFFFFF;
   border: 1.5px solid #A09048;
   color: #384808;
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   font-weight: 700;
   font-size: 14px;
   text-decoration: none;

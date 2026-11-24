@@ -2,8 +2,10 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import { Check, X, ArrowRight, Scale } from 'lucide-react';
-import { motion } from 'motion/react';
 import { ScrollReveal } from './ScrollReveal';
+import { scrollBehavior } from '../lib/motion';
+import { Glow } from './Glow';
+import { hover } from '../lib/motionLite';
 export const ProblemSolution = () => {
     const { content } = useApp();
     const problemsList = content.problems || [];
@@ -17,12 +19,12 @@ export const ProblemSolution = () => {
     const scrollToForm = () => {
         const el = document.getElementById('buchen');
         if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
+            el.scrollIntoView({ behavior: scrollBehavior() });
         }
     };
     return (<section className="py-14 sm:py-20 lg:py-28 bg-[#F4F2E6] text-[#384808] border-b border-[#A09048]/25 relative overflow-hidden">
       {/* Subtle Background Glow */}
-      <div className="absolute top-1/2 left-0 w-[500px] h-[500px] rounded-full bg-[#A09048]/10 blur-[130px] pointer-events-none"/>
+      <Glow className="absolute top-1/2 left-0" width={500} height={500} color="#A09048" alpha={0.1} blur={130}/>
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14 relative z-10">
         {/* Section Header: Matching All Other Split Headers */}
@@ -74,14 +76,14 @@ export const ProblemSolution = () => {
           {pairs.map((pair, idx) => (<ScrollReveal key={idx} delay={idx * 0.06}>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 lg:gap-4 items-stretch group">
                 {/* Problem Side (White Surface) */}
-                <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.18 }} className="md:col-span-1 lg:col-span-5 bg-white rounded-2xl p-4 sm:p-6 border border-[#A09048]/25 shadow-xs flex items-center gap-3.5 sm:gap-4">
+                <div {...hover({ y: -2, duration: 0.18 })} className="md:col-span-1 lg:col-span-5 bg-white rounded-2xl p-4 sm:p-6 border border-[#A09048]/25 shadow-xs flex items-center gap-3.5 sm:gap-4">
                   <span className="w-7 h-7 rounded-full bg-red-50 text-red-600 border border-red-200 flex items-center justify-center shrink-0">
                     <X size={14} strokeWidth={2.5}/>
                   </span>
                   <p className="text-sm sm:text-[15px] text-[#585828] font-medium leading-snug">
                     {pair.problem}
                   </p>
-                </motion.div>
+                </div>
 
                 {/* Connecting Transformation Arrow (Desktop) */}
                 <div className="hidden lg:flex lg:col-span-1 items-center justify-center">
@@ -91,7 +93,7 @@ export const ProblemSolution = () => {
                 </div>
 
                 {/* Solution Side (Olive-to-Black Gradient Surface) */}
-                <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.18 }} className="md:col-span-1 lg:col-span-6 rounded-2xl p-4 sm:p-6 bg-gradient-to-r from-[#283505] via-[#1C2603] to-[#0D1201] text-white border border-[#A09048]/40 shadow-md flex items-center justify-between gap-3.5 sm:gap-4 relative overflow-hidden">
+                <div {...hover({ y: -2, duration: 0.18 })} className="md:col-span-1 lg:col-span-6 rounded-2xl p-4 sm:p-6 bg-gradient-to-r from-[#283505] via-[#1C2603] to-[#0D1201] text-white border border-[#A09048]/40 shadow-md flex items-center justify-between gap-3.5 sm:gap-4 relative overflow-hidden">
                   <div className="flex items-center gap-3.5 sm:gap-4 relative z-10 min-w-0">
                     <span className="w-7 h-7 rounded-full bg-[#889028] text-white flex items-center justify-center shrink-0 shadow-xs">
                       <Check size={14} strokeWidth={3}/>
@@ -104,7 +106,7 @@ export const ProblemSolution = () => {
                   <span className="hidden sm:block font-spartan font-black text-2xl text-white/15 group-hover:text-[#A09048]/50 transition-colors select-none shrink-0 relative z-10">
                     {pair.num}
                   </span>
-                </motion.div>
+                </div>
               </div>
             </ScrollReveal>))}
         </div>

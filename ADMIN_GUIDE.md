@@ -15,11 +15,15 @@ Dieses Handbuch erklärt Dir Schritt für Schritt und ohne technisches Fachchine
 ## 1. Wie melde ich mich an?
 
 1. Öffne im Webbrowser Deine Website (z. B. `https://cvb-office.de`).
-2. Scrolle ganz nach unten in den Fußbereich (Footer) und klicke auf das kleine Schloss-Symbol **„Admin-Bereich“** (oder gib direkt `/admin` hinter der Adresse ein).
+2. Gib hinter der Adresse `/admin` ein, also `https://cvb-office.de/admin`. (Aus Sicherheitsgründen ist der Admin-Bereich auf der Seite selbst nicht verlinkt. Am besten speicherst Du ihn als Lesezeichen.)
 3. Du siehst den Anmeldebildschirm:
-   - **E-Mail-Adresse:** `detlef@caravan-vermieter-bund.de` (oder Deine gewünschte Admin-Adresse)
-   - **Passwort:** `cvb-office-2026`
-4. Klicke auf den dunklen Button **„Anmelden“**.
+   - **E-Mail-Adresse:** Deine Admin-E-Mail-Adresse
+   - **Passwort:** Dein persönliches Passwort (mindestens 12 Zeichen; Du bekommst es bei der Übergabe)
+4. Klicke auf **„Sicher anmelden“**.
+
+**Passwort vergessen?** Trag Deine Admin-E-Mail-Adresse ein und klicke auf **„Passwort vergessen?“**. Du bekommst eine E-Mail mit einem Link (1 Stunde gültig), über den Du ein neues Passwort festlegst.
+
+**Abmeldung:** Nach 8 Stunden ohne Aktivität wirst Du automatisch abgemeldet. Wenn Du Dein Passwort änderst, werden alle anderen Geräte abgemeldet.
 
 > 🛡️ **Wichtiger Sicherheitshinweis:**  
 > Aus Sicherheitsgründen wird Dein Zugang nach 5 falschen Passworteingaben automatisch für 15 Minuten gesperrt. Dies schützt Dein System vor unberechtigten Angreifern im Internet.
@@ -48,6 +52,9 @@ Im Reiter **„Anfragen“** in der linken Seitenleiste findest Du alle Buchungs
 ### Anfragen filtern und durchsuchen
 - **Suchfeld:** Tippe eine E-Mail-Adresse oder einen Teil davon ein, um eine bestimmte Anfrage sofort zu finden.
 - **Filter-Reiter:** Schalte zwischen *„Alle“*, *„Neu“*, *„In Bearbeitung“* und *„Erledigt“* um.
+- **Zeitraum:** Mit *„Von“* und *„Bis“* zeigst Du nur Anfragen aus einem bestimmten Zeitraum.
+- **Sortierung:** *„Neueste zuerst“* oder *„Älteste zuerst“*.
+- **„E-Mail nicht gesendet“:** Ein roter Hinweis in einer Anfrage bedeutet, dass die Benachrichtigung nicht verschickt werden konnte. Die Anfrage selbst ist trotzdem gespeichert.
 
 ### Anfrage bearbeiten
 Klicke auf eine beliebige Anfrage in der Liste. Es öffnet sich ein übersichtliches Fenster:
@@ -91,14 +98,19 @@ Im Reiter **„Seite bearbeiten“** kannst Du alle Texte und Inhalte der Websit
    - Deine persönliche Verbandsbotschaft
    - Name und Funktion (*„Detlef Scheer (Gründer & Geschäftsführer)“*)
    - Faktenangabe (*„Über 1.000 betreute Fahrzeuge in Deutschland“*)
-6. **Funktions-Karten (Features)**
-   - Neue Karten mit Überschrift und kurzem Erklärungstext anlegen
-   - Bestehende Karten per Klick auf das Auge-Symbol vorübergehend ausblenden
-   - Veraltete Karten löschen
+6. **Listen: Funktions-Karten, Ablauf-Schritte, Vorteile, Zielgruppen, FAQ**
+   - Mit **„+ … hinzufügen“** legst Du einen neuen Eintrag an.
+   - Mit den **Pfeilen ↑ ↓** änderst Du die Reihenfolge.
+   - Mit dem **Auge-Symbol** blendest Du einen Eintrag aus, ohne ihn zu löschen.
+   - Mit dem **Papierkorb** löschst Du ihn (Du wirst vorher gefragt: *„Wirklich löschen?“*).
+7. **Kundenstimmen (Teil 7)**
+   - Bitte nur echte, freigegebene Zitate eintragen. Leere Felder werden auf der Seite nicht angezeigt.
 
-### Speichern & Sicherheit
-- Klicke oben rechts oder unten auf den dunklen Button **„Änderungen speichern“**.
-- **Angst vor Fehlern?** Klicke einfach auf **„Version wiederherstellen“**, um den vorherigen Zustand mit einem Klick zurückzuholen.
+### Vorschau, Speichern & Sicherheit
+- **Vorschau:** Unten im Bearbeitungsfenster öffnet **„Vorschau“** die Seite mit Deinen Änderungen in einem neuen Tab. Dort steht unten *„Vorschau – noch nicht veröffentlicht“*. Andere Besucher sehen davon nichts.
+- **Speichern:** Mit **„Aktualisieren & anwenden“** ist die Änderung sofort live. Danach erscheint **„Gespeichert“**.
+- **Seite ansehen:** Der Button oben rechts öffnet die öffentliche Seite in einem neuen Tab.
+- **Angst vor Fehlern?** Im Reiter *„Mein Konto“* findest Du den **Versionsverlauf** (siehe Abschnitt 8).
 
 ---
 
@@ -132,11 +144,26 @@ Im Reiter **„Einstellungen“** legst Du zentrale Kontakt- und Verlinkungsdate
 - **E-Mail für neue Anfragen:** An diese Adresse schickt das System eine Benachrichtigung, sobald ein Vermieter das Formular ausfüllt.
 - **Smarlps Testphase-Link:** Die Adresse, die aufgerufen wird, wenn ein Besucher auf *„14 Tage kostenlos testen“* klickt (`https://ausprobieren.smarlps.de`).
 - **CVB Hauptwebsite:** Link zurück zu Deiner Hauptseite (`https://caravan-vermieter-bund.de`).
+- **Absendername:** So heißt der Absender der Benachrichtigungs-E-Mails (z. B. *„CVB-Office“*).
+- **Erfolgsmeldung:** Der Text, den ein Besucher nach dem Absenden des Formulars sieht.
+- **Impressum- und Datenschutz-Link:** Die Seiten, die sich im Fußbereich und im Formular öffnen.
+- **Soziale Netzwerke:** Links zu Facebook, Instagram und LinkedIn. Ein leeres Feld wird nicht angezeigt.
+- **Google & Teilen:** Seitentitel und Beschreibung für Google, das Vorschaubild beim Teilen (ideal 1200 × 630 Pixel) und das kleine Symbol im Browser-Tab (Favicon).
 - **Zurücksetzen:** Über den Button *„Auf Standard zurücksetzen“* kannst Du jederzeit die originalen Auslieferungstexte wieder einspielen.
 
 ---
 
-## 8. Abmelden
+## 8. Mein Konto
+
+- **Passwort ändern:** mindestens 12 Zeichen.
+- **Anmelde-E-Mail ändern:** neue Adresse plus Dein aktuelles Passwort.
+- **Zwei-Schritt-Anmeldung (empfohlen):** Klicke auf *„Einrichten“* und folge den Schritten. Auf dem Handy kannst Du direkt auf *„In Authenticator-App öffnen“* tippen. Danach fragt die Anmeldung zusätzlich nach dem 6-stelligen Code aus der App. Handy verloren? Web Mavien kann die Zwei-Schritt-Anmeldung auf dem Server ausschalten.
+- **Admin-Benutzer:** Hier legst Du weitere Zugänge an (z. B. für Web Mavien) oder löschst sie wieder.
+- **Versionsverlauf:** Wähle einen Bereich (z. B. *„Preise“*). Du siehst die letzten 20 Stände mit Datum. **„Wiederherstellen“** holt einen alten Stand zurück. Der aktuelle Stand bleibt dabei im Verlauf, Du kannst es also jederzeit rückgängig machen.
+
+---
+
+## 9. Abmelden
 
 Wenn Du Deine Arbeit beendet hast, klicke oben rechts oder im Reiter *„Mein Konto“* auf das rote **Abmelde-Symbol**. So bleibt Dein Verwaltungsbereich sicher geschützt.
 

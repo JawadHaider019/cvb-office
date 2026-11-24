@@ -13,3 +13,8 @@ pg_cluster/
 *.env.example
 example.env
 *.example.env
+
+# Runtime data (never commit: contains personal data and password hashes)
+data/db.json
+data/auth.json
+uploads/

@@ -4,7 +4,9 @@ import { useApp } from '../context/AppContext';
 import { QrCode, Video, Sparkles, LayoutDashboard, FileCheck2, MapPin, Boxes } from 'lucide-react';
 import { IMAGES } from '../assets/images';
 import { ScrollReveal, StaggerContainer, StaggerItem } from './ScrollReveal';
-import { motion } from 'motion/react';
+import { responsiveImage } from '../lib/responsiveImage';
+import { Glow } from './Glow';
+import { hover } from '../lib/motionLite';
 export const BuildingBlocks = () => {
     const { content } = useApp();
     return (<section className="py-14 sm:py-20 lg:py-28 bg-[#F4F2E6] text-[#384808] border-b border-[#A09048]/25 relative overflow-hidden">
@@ -93,15 +95,15 @@ export const BuildingBlocks = () => {
 
                 {/* Right Column (5 Cols): Clean Framed Motorhome Photo */}
                 <div className="lg:col-span-5">
-                  <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.25 }} className="relative rounded-[20px] sm:rounded-[26px] overflow-hidden border border-[#A09048]/30 shadow-xl bg-[#F4F2E6] aspect-[4/3] lg:aspect-[4/4.2] group">
-                    <img src={content.blockAImage || IMAGES.heroMotorhomeHandover} alt={content.blockAImageAlt || 'Schlüsselübergabe Reisemobil'} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" referrerPolicy="no-referrer"/>
+                  <div {...hover({ y: -4, duration: 0.25 })} className="relative rounded-[20px] sm:rounded-[26px] overflow-hidden border border-[#A09048]/30 shadow-xl bg-[#F4F2E6] aspect-[4/3] lg:aspect-[4/4.2] group">
+                    <img {...responsiveImage(content.blockAImage || IMAGES.heroMotorhomeHandover, "(min-width: 1024px) 600px, 100vw")} alt={content.blockAImageAlt || 'Schlüsselübergabe Reisemobil'} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" referrerPolicy="no-referrer"/>
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1C2603]/70 via-transparent to-transparent pointer-events-none"/>
                     <div className="absolute bottom-4 sm:bottom-5 left-4 sm:left-5 right-4 sm:right-5 flex items-center justify-between gap-3">
                       <span className="px-3 sm:px-3.5 py-1.5 rounded-full bg-white/95 text-[#242E05] font-spartan font-bold text-[10px] sm:text-xs uppercase tracking-wider shadow-md">
                         {content.blockABadge || 'Vorab per Smartphone & QR-Code'}
                       </span>
                     </div>
-                  </motion.div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -111,7 +113,7 @@ export const BuildingBlocks = () => {
           <ScrollReveal delay={0.12} distance={30}>
             <div className="rounded-[24px] sm:rounded-[32px] p-5 sm:p-11 lg:p-14 bg-gradient-to-br from-[#283505] via-[#1C2603] to-[#0D1201] text-white border border-[#A09048]/40 shadow-[0_25px_70px_rgba(24,32,4,0.28)] relative overflow-hidden">
               {/* Subtle ambient glow */}
-              <div className="absolute -top-24 -right-24 w-[420px] h-[420px] bg-[#A09048]/12 rounded-full blur-[120px] pointer-events-none"/>
+              <Glow className="absolute -top-24 -right-24" width={420} height={420} color="#A09048" alpha={0.12} blur={120}/>
 
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 items-center">
                 {/* Left Column (5 Cols): Narrative */}
@@ -139,7 +141,7 @@ export const BuildingBlocks = () => {
                   <StaggerContainer className="space-y-3 sm:space-y-3.5">
                     {(content.blockBFeatures || [
                       { num: '01', title: 'Zentrales Cockpit', text: 'Alle Termine, Verträge und Fahrzeugstatus in Echtzeit auf einen Blick.' },
-                      { num: '02', title: 'Digitale Verträge', text: 'Rechtssichere Mietverträge, Protokolle und Rechnungen sekundenschnell als PDF.' },
+                      { num: '02', title: 'Digitale Verträge', text: 'Mietverträge, Bestätigungen und Protokolle als PDF.' },
                       { num: '03', title: 'Standorte & Partnerflotten', text: 'Mehrere Übergabestationen oder Partnerflotten mit klarer Trennung verwalten.' },
                     ]).map((feat, fIdx) => {
                       const icons = [LayoutDashboard, FileCheck2, MapPin];

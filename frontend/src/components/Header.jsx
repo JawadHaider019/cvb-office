@@ -2,6 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { Menu, X, ArrowUpRight, ArrowRight, Sparkles } from 'lucide-react';
+import { scrollBehavior } from '../lib/motion';
+import { responsiveImage } from '../lib/responsiveImage';
 export const Header = () => {
     const { content, generalSettings } = useApp();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -11,7 +13,7 @@ export const Header = () => {
         'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
         '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
         'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
-        'SMARLPS GO! // 100 % DSGVO IN DEUTSCHLAND',
+        'TECHNOLOGIEPARTNER: SMARLPS',
     ];
 
     const tickerVisible = content?.tickerVisible !== false;
@@ -32,7 +34,7 @@ export const Header = () => {
         if (element) {
             const yOffset = -80;
             const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-            window.scrollTo({ top: y, behavior: 'smooth' });
+            window.scrollTo({ top: y, behavior: scrollBehavior() });
         }
     };
     return (<>
@@ -72,12 +74,12 @@ export const Header = () => {
             e.preventDefault();
             scrollToSection('top');
         }} className="flex items-center gap-2.5 sm:gap-3.5 lg:gap-2.5 xl:gap-3.5 group select-none shrink-0" aria-label="CVB-Office Startseite">
-            <img src={content?.headerLogo || "/images/cvb_office_logo.png"} alt={content?.headerLogoAlt || "CVB-Office Logo"} className="w-8 sm:w-11 lg:w-9 xl:w-11 h-8 sm:h-11 lg:h-9 xl:h-11 object-contain drop-shadow-xs group-hover:scale-105 transition-transform shrink-0"/>
+            <img {...responsiveImage(content?.headerLogo || "/images/cvb_office_logo.png", "44px")} width={44} height={44} alt={content?.headerLogoAlt || "CVB-Office Logo"} className="w-8 sm:w-11 lg:w-9 xl:w-11 h-8 sm:h-11 lg:h-9 xl:h-11 object-contain drop-shadow-xs group-hover:scale-105 transition-transform shrink-0"/>
             <div className="flex flex-col">
               <span className="font-spartan text-lg sm:text-2xl lg:text-xl xl:text-2xl font-black text-[#384808] tracking-tight leading-none">
                 CVB-OFFICE<span className="text-[#A09048]">.</span>
               </span>
-              <span className="text-[7.5px] sm:text-[9px] lg:text-[8px] xl:text-[9px] font-bold tracking-[0.13em] sm:tracking-[0.24em] lg:tracking-[0.14em] xl:tracking-[0.24em] text-[#889028] uppercase mt-0.5 sm:mt-1 whitespace-nowrap">
+              <span className="text-[7.5px] sm:text-[9px] lg:text-[8px] xl:text-[9px] font-bold tracking-[0.13em] sm:tracking-[0.24em] lg:tracking-[0.14em] xl:tracking-[0.24em] text-[#6B7220] uppercase mt-0.5 sm:mt-1 whitespace-nowrap">
                 CARAVAN-VERMIETER-BUND
               </span>
             </div>
@@ -94,7 +96,7 @@ export const Header = () => {
               <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#A09048] transition-all duration-300 group-hover:w-full"/>
             </button>
             <button onClick={() => scrollToSection('preis')} className="group relative py-2 text-[11px] xl:text-[12px] font-bold uppercase tracking-[0.05em] xl:tracking-[0.08em] text-[#585828] hover:text-[#384808] transition-colors cursor-pointer whitespace-nowrap">
-              <span>Preise</span>
+              <span>Preis</span>
               <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#A09048] transition-all duration-300 group-hover:w-full"/>
             </button>
             <button onClick={() => scrollToSection('faq')} className="group relative py-2 text-[11px] xl:text-[12px] font-bold uppercase tracking-[0.05em] xl:tracking-[0.08em] text-[#585828] hover:text-[#384808] transition-colors cursor-pointer whitespace-nowrap">
@@ -111,7 +113,7 @@ export const Header = () => {
           <div className="flex items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3 shrink-0">
             {/* Secondary Rounded Pill Button (Hero Style) */}
             <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="hidden md:inline-flex items-center gap-1.5 xl:gap-2 px-5 lg:px-3.5 xl:px-5 h-[42px] lg:h-[38px] xl:h-[42px] rounded-full text-xs lg:text-[11px] xl:text-xs font-spartan font-extrabold uppercase tracking-[0.04em] text-[#384808] bg-white border-[1.5px] border-[#A09048] hover:bg-[#F4F2E6] hover:border-[#384808] transition-all cursor-pointer group shadow-xs whitespace-nowrap">
-              <span>{content?.navCtaText || '14 Tage testen'}</span>
+              <span>{content?.navCtaText || '14 Tage kostenlos testen'}</span>
               <ArrowUpRight size={14} className="text-[#889028] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
             </a>
 
@@ -140,7 +142,7 @@ export const Header = () => {
               So funktioniert's
             </button>
             <button onClick={() => scrollToSection('preis')} className="text-left py-2.5 px-3 rounded-xl text-[#585828] hover:text-[#384808] hover:bg-[#F4F2E6] font-bold text-xs uppercase tracking-wider cursor-pointer">
-              Preise
+              Preis
             </button>
             <button onClick={() => scrollToSection('faq')} className="text-left py-2.5 px-3 rounded-xl text-[#585828] hover:text-[#384808] hover:bg-[#F4F2E6] font-bold text-xs uppercase tracking-wider cursor-pointer">
               FAQ

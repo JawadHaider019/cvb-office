@@ -4,7 +4,8 @@ import { useApp } from '../context/AppContext';
 import { defaultBenefits } from '../data/defaultContent';
 import { Clock, Zap, Eye, ShieldCheck, Layers, Sparkles, ArrowRight, TrendingUp } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
-import { motion } from 'motion/react';
+import { scrollBehavior } from '../lib/motion';
+import { hover } from '../lib/motionLite';
 
 const benefitIcons = {
   Clock,
@@ -21,11 +22,11 @@ export const Benefits = () => {
   const scrollToForm = () => {
     const el = document.getElementById('buchen');
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView({ behavior: scrollBehavior() });
     }
   };
 
-  const currentBenefits = content.benefitsList || defaultBenefits;
+  const currentBenefits = (content.benefitsList || defaultBenefits).filter((b) => b && b.visible !== false);
 
   return (
     <section id="vorteile" className="relative py-14 sm:py-20 lg:py-28 bg-white text-[#242E05] border-b border-[#A09048]/20 overflow-hidden">
@@ -48,7 +49,7 @@ export const Benefits = () => {
               </h2>
 
               <p className="text-sm sm:text-base text-[#585828] font-normal leading-relaxed mb-6 sm:mb-7 max-w-md font-body">
-                {content.benefitsIntro || 'Automatisierte Abläufe, volle Kostenkontrolle und digitale Rechtssicherheit – entwickelt für den Vermietalltag ohne IT-Ballast.'}
+                {content.benefitsIntro || 'Automatisierte Abläufe, volle Kostenkontrolle und klare digitale Abläufe – entwickelt für den Vermietalltag ohne IT-Ballast.'}
               </p>
 
               <button
@@ -91,9 +92,8 @@ export const Benefits = () => {
                       </div>
 
                       {/* Pill Row Card */}
-                      <motion.div
-                        whileHover={{ x: 4 }}
-                        transition={{ duration: 0.18 }}
+                      <div
+                        {...hover({ x: 4, duration: 0.18 })}
                         className={`flex-1 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 sm:gap-4 transition-colors ${
                           isLast
                             ? 'bg-[#242E05] text-white shadow-xl'
@@ -127,7 +127,7 @@ export const Benefits = () => {
                         >
                           <Icon size={17} strokeWidth={2.2} className="sm:w-[18px] sm:h-[18px]" />
                         </div>
-                      </motion.div>
+                      </div>
                     </div>
                   </ScrollReveal>
                 );

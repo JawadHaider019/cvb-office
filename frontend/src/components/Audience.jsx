@@ -15,31 +15,12 @@ import {
   Users,
 } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
-import { motion } from 'motion/react';
+import { scrollBehavior } from '../lib/motion';
+import { Glow } from './Glow';
+import { reveal, hover } from '../lib/motionLite';
 
-const testimonialsData = [
-  {
-    num: '01',
-    icon: Clock,
-    title: 'Familienbetrieb (6 Fahrzeuge)',
-    region: 'Bayern · 50 % Zeitersparnis',
-    quote: '„Die Video-Einweisung vorab spart uns Samstags pro Übergabe mindestens 30 Minuten. Die Mieter wissen bereits, wie Toilette und Gas funktionieren.“',
-  },
-  {
-    num: '02',
-    icon: TrendingUp,
-    title: 'Wohnmobilvermietung (14 Mobile)',
-    region: 'NRW · 0 % Provision',
-    quote: '„Mit dem 1-Zeilen-Kalender auf unserer Website buchen Kunden direkt bei uns statt über teure Vermittlungsportale. 0 % Provision ab Tag eins.“',
-  },
-  {
-    num: '03',
-    icon: ShieldCheck,
-    title: 'Camper-Station (3 Vans)',
-    region: 'Norddeutschland · Rechtssicher',
-    quote: '„Die CVB Mietverträge und die digitale Unterschrift auf dem Tablet oder Smartphone geben uns und unseren Mietern absolute Sicherheit.“',
-  },
-];
+// No invented quotes: testimonials appear only when the client adds real ones in the admin panel
+const testimonialsData = [];
 
 const audienceIcons = {
   Caravan,
@@ -54,19 +35,21 @@ export const Audience = () => {
   const scrollToForm = () => {
     const el = document.getElementById('buchen');
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView({ behavior: scrollBehavior() });
     }
   };
 
-  const currentTestimonials = content.testimonials || testimonialsData;
-  const currentAudience = content.audienceList || defaultAudience;
+  const currentTestimonials = (content.testimonials || testimonialsData).filter((t) => t && t.quote);
+  const showTestimonials = currentTestimonials.length > 0;
+  const currentAudience = (content.audienceList || defaultAudience).filter((a) => a && a.visible !== false);
 
   return (
     <section id="zielgruppen" className="relative py-14 sm:py-20 lg:py-28 bg-gradient-to-b from-[#283505] via-[#131A02] to-[#060801] text-white border-b border-[#A09048]/25 overflow-hidden">
       {/* Soft centered glow behind cards */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[#889028]/15 rounded-full blur-[150px] pointer-events-none" />
+      <Glow className="absolute top-1/3 left-1/2 -translate-x-1/2" width={700} height={350} color="#889028" alpha={0.15} blur={150}/>
 
       <div className="relative max-w-[1280px] mx-auto px-4 sm:px-10 lg:px-14">
+        {showTestimonials && (<>
         <ScrollReveal>
           <div className="text-center max-w-2xl mx-auto mb-9 sm:mb-12">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-[#A09048]/30 mb-4 backdrop-blur-md">
@@ -89,13 +72,10 @@ export const Audience = () => {
             const fallbackIcons = [Clock, TrendingUp, ShieldCheck];
             const Icon = t.icon || fallbackIcons[idx % fallbackIcons.length] || Clock;
             return (
-              <motion.div
+              <div
                 key={idx}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                whileHover={{ y: -5 }}
-                transition={{ duration: 0.5, delay: idx * 0.08, ease: 'easeOut' }}
+                {...reveal({ y: 24, duration: 0.5, delay: idx * 0.08 })}
+                {...hover({ y: -5, duration: 0.5, delay: idx * 0.08 })}
                 className="bg-white/[0.03] backdrop-blur-md border border-white/10 hover:border-[#A09048]/40 rounded-[22px] p-5 sm:p-7 flex flex-col justify-between shadow-xl transition-colors"
               >
                 <div>
@@ -120,10 +100,11 @@ export const Audience = () => {
                 <div className="text-[11px] font-mono font-semibold text-[#A09048] tracking-wide">
                   {t.region}
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
+        </>)}
 
         {/* Bottom Centered Audience Banner */}
         <ScrollReveal delay={0.1}>

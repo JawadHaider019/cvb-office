@@ -9,7 +9,9 @@
     "start": "node src/server.js",
     "prisma:generate": "node node_modules/prisma/build/index.js generate --schema prisma/schema.prisma",
     "prisma:push": "node node_modules/prisma/build/index.js db push --schema prisma/schema.prisma",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "admin:create": "node src/scripts/create-admin.js",
+    "content:remove-claims": "node src/scripts/remove-unconfirmed-claims.js"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",

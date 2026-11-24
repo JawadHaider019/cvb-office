@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { scrollBehavior } from '../lib/motion';
 export const FloatingConversionBar = () => {
     const { generalSettings, priceSettings } = useApp();
     const [isVisible, setIsVisible] = useState(false);
@@ -25,7 +26,7 @@ export const FloatingConversionBar = () => {
     const scrollToForm = () => {
         const el = document.getElementById('buchen');
         if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
+            el.scrollIntoView({ behavior: scrollBehavior() });
         }
     };
     const formattedMonthly = priceSettings.monthlyNet.toLocaleString('de-DE', {

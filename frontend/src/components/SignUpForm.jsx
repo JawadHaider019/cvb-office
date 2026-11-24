@@ -4,18 +4,24 @@ import { useApp } from '../context/AppContext';
 import { CheckCircle2, AlertCircle, Loader2, ArrowRight, ArrowUpRight, ShieldCheck, Check, X, CalendarCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollReveal } from './ScrollReveal';
+import { scrollBehavior } from '../lib/motion';
+import { responsiveImage } from '../lib/responsiveImage';
+import { Glow } from './Glow';
+import { reveal, hover } from '../lib/motionLite';
 export const SignUpForm = ({ onOpenPrivacyModal, }) => {
-    const { content, priceSettings, submitSignUpRequest, selectedVehicleCount } = useApp();
+    const { content, priceSettings, generalSettings, submitSignUpRequest, selectedVehicleCount } = useApp();
     const [email, setEmail] = useState('');
     const [vehicles, setVehicles] = useState(selectedVehicleCount || 1);
-    const [contactName, setContactName] = useState('');
-    const [phone, setPhone] = useState('');
     const [priceConsent, setPriceConsent] = useState(false);
     const [privacyConsent, setPrivacyConsent] = useState(false);
     const [honeypot, setHoneypot] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [errorMessage, setErrorMessage] = useState(null);
+    // Field messages shown directly under each field (brief 6.3 step 4)
+    const [fieldErrors, setFieldErrors] = useState({});
+    const fieldRefs = { email: useRef(null), vehicleCount: useRef(null), priceConsent: useRef(null), privacyConsent: useRef(null) };
+    const formErrorRef = useRef(null);
     // Success Toast state
     const [showToast, setShowToast] = useState(false);
     const [toastData, setToastData] = useState(null);
@@ -33,6 +39,21 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
     useEffect(() => {
         formOpenedAt.current = Date.now();
     }, []);
+    // After a successful request, move focus to the message so screen readers announce it (6.3 step 3)
+    useEffect(() => {
+        if (isSuccess && successRef.current) {
+            successRef.current.focus({ preventScroll: true });
+            successRef.current.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+        }
+    }, [isSuccess]);
+    const FIELD_ORDER = ['email', 'vehicleCount', 'priceConsent', 'privacyConsent'];
+    const showErrors = (errors) => {
+        setFieldErrors(errors);
+        const first = FIELD_ORDER.find((k) => errors[k]);
+        if (first && fieldRefs[first].current) fieldRefs[first].current.focus();
+    };
+    const clearFieldError = (key) => setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+    const errProps = (key) => (fieldErrors[key] ? { 'aria-invalid': true, 'aria-describedby': 'err-' + key } : {});
     // Sync when user picks a vehicle count in the calculator above
     useEffect(() => {
         if (selectedVehicleCount && selectedVehicleCount > 0) {
@@ -53,45 +74,42 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
         maximumFractionDigits: 2,
     });
     const priceConsentLabel = `Ich bestätige, dass CVB-Office ${formattedMonthly} € netto pro Fahrzeug und Monat kostet (${formattedYearly} € netto pro Fahrzeug und Jahr) und dass dieser Betrag zusätzlich zur jährlichen CVB-Mitgliedsgebühr berechnet wird.`;
+    const serverErrorText = `Das hat leider nicht geklappt. Bitte versuche es später noch einmal oder schreib uns an ${generalSettings.contactEmail || 'info@caravan-vermieter-bund.de'}.`;
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErrorMessage(null);
         const trimmedEmail = email.trim();
-        if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-            setErrorMessage('Bitte gib eine gültige E-Mail-Adresse ein.');
-            return;
-        }
         const vCount = Number(vehicles);
-        if (!vCount || vCount < 1 || vCount > 999) {
-            setErrorMessage('Bitte gib die Anzahl Deiner Fahrzeuge an (Zahl ab 1).');
+        // Check every field, show each message under its field, focus the first problem
+        const errors = {};
+        if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) errors.email = 'Bitte gib eine gültige E-Mail-Adresse ein.';
+        if (!Number.isInteger(vCount) || vCount < 1 || vCount > 999) errors.vehicleCount = 'Bitte gib die Anzahl Deiner Fahrzeuge an (Zahl ab 1).';
+        if (!priceConsent) errors.priceConsent = 'Bitte bestätige den Preis, damit wir Deine Anfrage bearbeiten können.';
+        if (!privacyConsent) errors.privacyConsent = 'Bitte stimme der Datenschutzerklärung zu.';
+        if (Object.keys(errors).length > 0) {
+            showErrors(errors);
             return;
         }
-        if (!priceConsent) {
-            setErrorMessage('Bitte bestätige den Preis, damit wir Deine Anfrage bearbeiten können.');
-            return;
-        }
-        if (!privacyConsent) {
-            setErrorMessage('Bitte stimme der Datenschutzerklärung zu.');
-            return;
-        }
+        setFieldErrors({});
         setIsSubmitting(true);
         try {
-            const res = await submitSignUpRequest(trimmedEmail, vCount, priceConsent, privacyConsent, honeypot, formOpenedAt.current, contactName.trim() || undefined, phone.trim() || undefined);
+            const res = await submitSignUpRequest(trimmedEmail, vCount, priceConsent, privacyConsent, honeypot, formOpenedAt.current);
             if (res.success) {
                 setIsSuccess(true);
                 setToastData({ email: trimmedEmail, vehicleCount: vCount });
                 setShowToast(true);
-                if (successRef.current) {
-                    successRef.current.scrollIntoView({ behavior: 'smooth' });
-                }
+            }
+            else if (res.field && FIELD_ORDER.includes(res.field)) {
+                showErrors({ [res.field]: res.error });
             }
             else {
-                setErrorMessage(res.error ||
-                    'Das hat leider nicht geklappt. Bitte versuche es später noch einmal oder schreib uns an info@caravan-vermieter-bund.de.');
+                setErrorMessage(res.error || serverErrorText);
+                setTimeout(() => formErrorRef.current?.focus(), 0);
             }
         }
         catch {
-            setErrorMessage('Das hat leider nicht geklappt. Bitte versuche es später noch einmal oder schreib uns an info@caravan-vermieter-bund.de.');
+            setErrorMessage(serverErrorText);
+            setTimeout(() => formErrorRef.current?.focus(), 0);
         }
         finally {
             setIsSubmitting(false);
@@ -139,8 +157,8 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
 
       <section id="buchen" className="relative py-14 sm:py-20 lg:py-28 bg-gradient-to-b from-[#283505] via-[#172002] to-[#080B01] text-white border-b border-[#A09048]/25 overflow-hidden">
         {/* Ambient radial lighting matching Footer */}
-        <div className="absolute top-0 left-1/4 w-[650px] h-[450px] bg-[#A09048]/10 rounded-full blur-[160px] pointer-events-none"/>
-        <div className="absolute bottom-0 right-1/4 w-[500px] h-[350px] bg-[#889028]/10 rounded-full blur-[150px] pointer-events-none"/>
+        <Glow className="absolute top-0 left-1/4" width={650} height={450} color="#A09048" alpha={0.1} blur={160}/>
+        <Glow className="absolute bottom-0 right-1/4" width={500} height={350} color="#889028" alpha={0.1} blur={150}/>
 
         <div className="relative max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14">
           <ScrollReveal>
@@ -183,7 +201,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                 </div>
 
                 {/* Exclusive CVB Membership Notice Callout */}
-                <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.2 }} className="bg-white/[0.08] backdrop-blur-md rounded-[22px] sm:rounded-[26px] border border-[#A09048]/45 p-5 sm:p-6 shadow-xl space-y-3">
+                <div {...hover({ y: -2, duration: 0.2 })} className="bg-white/[0.08] backdrop-blur-md rounded-[22px] sm:rounded-[26px] border border-[#A09048]/45 p-5 sm:p-6 shadow-xl space-y-3">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-xl bg-[#A09048] text-white flex items-center justify-center shrink-0 shadow-sm">
                       <ShieldCheck size={17} strokeWidth={2.5}/>
@@ -201,17 +219,17 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                       <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
                     </a>
                   </div>
-                </motion.div>
+                </div>
 
                 {/* Integrated Brand & Contact Info Card */}
-                <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.2 }} className="bg-white/[0.05] backdrop-blur-md rounded-[22px] sm:rounded-[26px] border border-[#A09048]/30 hover:border-[#A09048]/55 p-5 sm:p-7 shadow-xl space-y-4 sm:space-y-5 transition-colors">
+                <div {...hover({ y: -3, duration: 0.2 })} className="bg-white/[0.05] backdrop-blur-md rounded-[22px] sm:rounded-[26px] border border-[#A09048]/30 hover:border-[#A09048]/55 p-5 sm:p-7 shadow-xl space-y-4 sm:space-y-5 transition-colors">
                   <div className="flex items-center gap-3.5 pb-4 border-b border-white/10">
-                    <img src={content.formLogo || "/images/cvb_office_logo.png"} alt={content.formLogoAlt || "CVB-Office Logo"} className="w-11 h-11 object-contain drop-shadow-md rounded-xl shrink-0"/>
+                    <img loading="lazy" decoding="async" {...responsiveImage(content.formLogo || "/images/cvb_office_logo.png", "44px")} width={44} height={44} alt={content.formLogoAlt || "CVB-Office Logo"} className="w-11 h-11 object-contain drop-shadow-md rounded-xl shrink-0"/>
                     <div>
                       <div className="font-spartan text-xl sm:text-2xl font-black tracking-wider text-white uppercase leading-none">
                         CVB-OFFICE
                       </div>
-                      <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#A09048] mt-1">
+                      <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#E2D7A8] mt-1">
                         VERMIETER-PORTAL
                       </div>
                     </div>
@@ -232,25 +250,25 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                         <span className="font-bold text-white/60 block uppercase tracking-wider text-[11px] mb-1">
                           E-Mail
                         </span>
-                        <a href="mailto:info@cvb-office.de" className="text-[#A09048] hover:underline font-semibold break-all">
-                          info@cvb-office.de
+                        <a href={`mailto:${generalSettings.contactEmail || 'info@caravan-vermieter-bund.de'}`} className="text-[#E2D7A8] underline decoration-[#A09048] underline-offset-2 hover:text-white font-semibold break-all">
+                          {generalSettings.contactEmail || 'info@caravan-vermieter-bund.de'}
                         </a>
                       </div>
                       <div>
                         <span className="font-bold text-white/60 block uppercase tracking-wider text-[11px] mb-1">
                           Offizielle Plattform
                         </span>
-                        <a href="https://cvb-office.de" target="_blank" rel="noopener noreferrer" className="text-[#A09048] hover:underline font-semibold">
+                        <a href="https://cvb-office.de" target="_blank" rel="noopener noreferrer" className="text-[#E2D7A8] underline decoration-[#A09048] underline-offset-2 hover:text-white font-semibold">
                           cvb-office.de
                         </a>
                       </div>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               </div>
 
               {/* Section 2 (Right 7 cols): Elevated Light Form Panel */}
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.55, delay: 0.1 }} className="lg:col-span-7 bg-white rounded-[24px] sm:rounded-[32px] p-5 sm:p-10 text-[#384808] shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-[#A09048]/35 flex flex-col justify-center">
+              <div {...reveal({ y: 20, duration: 0.55, delay: 0.1 })} className="lg:col-span-7 bg-white rounded-[24px] sm:rounded-[32px] p-5 sm:p-10 text-[#384808] shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-[#A09048]/35 flex flex-col justify-center">
                 {isSuccess ? (<motion.div ref={successRef} tabIndex={-1} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="py-8 flex flex-col items-start space-y-4">
                     <div className="w-14 h-14 rounded-2xl bg-[#384808] text-[#A09048] flex items-center justify-center shadow-lg">
                       <CheckCircle2 size={30}/>
@@ -268,8 +286,6 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                 setIsSuccess(false);
                 setEmail('');
                 setVehicles(1);
-                setContactName('');
-                setPhone('');
                 setPriceConsent(false);
                 setPrivacyConsent(false);
                 formOpenedAt.current = Date.now();
@@ -318,7 +334,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                       </div>
                     </div>
 
-                    {errorMessage && (<div role="alert" className="p-4 bg-red-50 border border-red-200 rounded-2xl text-red-800 text-xs font-medium flex items-start gap-2.5 animate-in fade-in">
+                    {errorMessage && (<div role="alert" ref={formErrorRef} tabIndex={-1} className="p-4 bg-red-50 border border-red-200 rounded-2xl text-red-800 text-xs font-medium flex items-start gap-2.5 animate-in fade-in">
                         <AlertCircle size={16} className="text-red-600 shrink-0 mt-0.5"/>
                         <span>{errorMessage}</span>
                       </div>)}
@@ -329,7 +345,8 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                         <label htmlFor="signup-email" className="block text-[11px] font-spartan font-bold uppercase tracking-wider text-[#384808] mb-1.5">
                           GESCHÄFTLICHE E-MAIL-ADRESSE <span className="text-red-600">*</span>
                         </label>
-                        <input id="signup-email" type="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@deine-vermietung.de" className="w-full h-12 px-4 bg-[#F9F8F3] rounded-2xl border border-[#A09048]/35 text-[#384808] placeholder-stone-400 text-sm focus:bg-white focus:outline-none focus:border-[#384808] focus:ring-2 focus:ring-[#384808]/15 transition-all" disabled={isSubmitting}/>
+                        <input id="signup-email" ref={fieldRefs.email} {...errProps('email')} type="email" autoComplete="email" required maxLength={254} value={email} onChange={(e) => { setEmail(e.target.value); clearFieldError('email'); }} placeholder="name@deine-vermietung.de" className="w-full h-12 px-4 bg-[#F9F8F3] rounded-2xl border border-[#A09048]/35 text-[#384808] placeholder-stone-400 text-sm focus:bg-white focus:outline-none focus:border-[#384808] focus:ring-2 focus:ring-[#384808]/15 transition-all" disabled={isSubmitting}/>
+                        {fieldErrors.email && (<p id="err-email" className="mt-1.5 text-xs font-medium text-red-700 flex items-start gap-1.5"><AlertCircle size={13} className="shrink-0 mt-0.5" aria-hidden="true"/><span>{fieldErrors.email}</span></p>)}
                       </div>
 
                       <div className="sm:col-span-4">
@@ -337,55 +354,44 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                           ANZAHL FAHRZEUGE <span className="text-red-600">*</span>
                         </label>
                         <div className="relative flex items-center">
-                          <input id="signup-vehicles" type="number" inputMode="numeric" min="1" max="999" required value={vehicles} onChange={(e) => {
+                          <input id="signup-vehicles" ref={fieldRefs.vehicleCount} {...errProps('vehicleCount')} type="number" inputMode="numeric" min="1" max="999" required value={vehicles} onChange={(e) => {
                 const val = e.target.value;
                 setVehicles(val === '' ? '' : parseInt(val, 10));
+                clearFieldError('vehicleCount');
             }} placeholder="z. B. 1" className="w-full h-12 px-4 bg-[#F9F8F3] rounded-2xl border border-[#A09048]/35 text-[#384808] text-sm focus:bg-white focus:outline-none focus:border-[#384808] focus:ring-2 focus:ring-[#384808]/15 transition-all font-mono font-bold" disabled={isSubmitting}/>
                         </div>
-                      </div>
-                    </div>
-
-                    {/* Optional Contact Fields (Identical Input Geometry for Clean Alignment) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="signup-name" className="block text-[11px] font-spartan font-bold uppercase tracking-wider text-[#585828] mb-1.5">
-                          ANSPRECHPARTNER <span className="text-stone-400 font-normal lowercase">(optional)</span>
-                        </label>
-                        <input id="signup-name" type="text" maxLength={100} value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="z. B. Max Mustermann" className="w-full h-12 px-4 bg-[#F9F8F3] rounded-2xl border border-[#A09048]/35 text-[#384808] placeholder-stone-400 text-sm focus:bg-white focus:outline-none focus:border-[#384808] focus:ring-2 focus:ring-[#384808]/15 transition-all" disabled={isSubmitting}/>
-                      </div>
-
-                      <div>
-                        <label htmlFor="signup-phone" className="block text-[11px] font-spartan font-bold uppercase tracking-wider text-[#585828] mb-1.5">
-                          TELEFON FÜR RÜCKFRAGEN <span className="text-stone-400 font-normal lowercase">(optional)</span>
-                        </label>
-                        <input id="signup-phone" type="tel" maxLength={50} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="z. B. 0170 1234567" className="w-full h-12 px-4 bg-[#F9F8F3] rounded-2xl border border-[#A09048]/35 text-[#384808] placeholder-stone-400 text-sm focus:bg-white focus:outline-none focus:border-[#384808] focus:ring-2 focus:ring-[#384808]/15 transition-all" disabled={isSubmitting}/>
+                        {fieldErrors.vehicleCount && (<p id="err-vehicleCount" className="mt-1.5 text-xs font-medium text-red-700 flex items-start gap-1.5"><AlertCircle size={13} className="shrink-0 mt-0.5" aria-hidden="true"/><span>{fieldErrors.vehicleCount}</span></p>)}
                       </div>
                     </div>
 
                     {/* Grouped Consent Checkboxes */}
                     <div className="rounded-2xl bg-[#F9F8F3] border border-[#A09048]/25 p-4 space-y-3">
                       <label className="flex items-start gap-3 cursor-pointer select-none group">
-                        <input type="checkbox" required checked={priceConsent} onChange={(e) => setPriceConsent(e.target.checked)} className="mt-0.5 w-4 h-4 rounded border-stone-300 text-[#384808] accent-[#384808] cursor-pointer shrink-0" disabled={isSubmitting}/>
+                        <input type="checkbox" ref={fieldRefs.priceConsent} {...errProps('priceConsent')} required checked={priceConsent} onChange={(e) => { setPriceConsent(e.target.checked); clearFieldError('priceConsent'); }} className="mt-0.5 w-4 h-4 rounded border-stone-300 text-[#384808] accent-[#384808] cursor-pointer shrink-0" disabled={isSubmitting}/>
                         <span className="text-xs text-[#585828] group-hover:text-[#384808] leading-relaxed">
                           {priceConsentLabel} <span className="text-red-600 font-bold">*</span>
                         </span>
                       </label>
+                      {fieldErrors.priceConsent && (<p id="err-priceConsent" className="mt-1.5 text-xs font-medium text-red-700 flex items-start gap-1.5"><AlertCircle size={13} className="shrink-0 mt-0.5" aria-hidden="true"/><span>{fieldErrors.priceConsent}</span></p>)}
 
                       <div className="border-t border-[#A09048]/15 pt-3">
                         <label className="flex items-start gap-3 cursor-pointer select-none group">
-                          <input type="checkbox" required checked={privacyConsent} onChange={(e) => setPrivacyConsent(e.target.checked)} className="mt-0.5 w-4 h-4 rounded border-stone-300 text-[#384808] accent-[#384808] cursor-pointer shrink-0" disabled={isSubmitting}/>
+                          <input type="checkbox" ref={fieldRefs.privacyConsent} {...errProps('privacyConsent')} required checked={privacyConsent} onChange={(e) => { setPrivacyConsent(e.target.checked); clearFieldError('privacyConsent'); }} className="mt-0.5 w-4 h-4 rounded border-stone-300 text-[#384808] accent-[#384808] cursor-pointer shrink-0" disabled={isSubmitting}/>
                           <span className="text-xs text-[#585828] group-hover:text-[#384808] leading-relaxed">
                             Ich habe die{' '}
-                            <button type="button" onClick={(e) => {
+                            {generalSettings.privacyLink ? (<a href={generalSettings.privacyLink} target="_blank" rel="noopener noreferrer" className="text-[#384808] font-bold underline hover:text-[#889028]">
+                                Datenschutzerklärung<span className="sr-only"> (öffnet in neuem Tab)</span>
+                              </a>) : (<button type="button" onClick={(e) => {
                 e.preventDefault();
                 onOpenPrivacyModal();
             }} className="text-[#384808] font-bold underline hover:text-[#889028]">
                               Datenschutzerklärung
-                            </button>{' '}
+                            </button>)}{' '}
                             gelesen und bin einverstanden, dass meine Angaben zur Bearbeitung meiner Anfrage
                             gespeichert werden. <span className="text-red-600 font-bold">*</span>
                           </span>
                         </label>
+                        {fieldErrors.privacyConsent && (<p id="err-privacyConsent" className="mt-1.5 text-xs font-medium text-red-700 flex items-start gap-1.5"><AlertCircle size={13} className="shrink-0 mt-0.5" aria-hidden="true"/><span>{fieldErrors.privacyConsent}</span></p>)}
                       </div>
                     </div>
 
@@ -397,7 +403,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                           {isSubmitting ? (<>
                               <Loader2 size={16} className="animate-spin text-white"/>
                               <span>Wird übermittelt...</span>
-                            </>) : (<span>{content.formSubmitButton || '14 Tage kostenlos testen & anfragen'}</span>)}
+                            </>) : (<span>{content.formSubmitButton || 'CVB-Office jetzt anfragen'}</span>)}
                         </span>
                         <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#A09048] group-hover:bg-[#889028] text-white flex items-center justify-center shrink-0 transition-all group-hover:-rotate-45 shadow-sm">
                           <ArrowRight size={16}/>
@@ -405,7 +411,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                       </button>
                     </div>
                   </form>)}
-              </motion.div>
+              </div>
             </div>
           </ScrollReveal>
         </div>

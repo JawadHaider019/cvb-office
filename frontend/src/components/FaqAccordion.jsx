@@ -4,6 +4,9 @@ import { useApp } from '../context/AppContext';
 import { LayoutGrid, Layers, CreditCard, Globe, ShieldCheck, Plus, ArrowRight, ArrowUpRight, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollReveal } from './ScrollReveal';
+import { scrollBehavior } from '../lib/motion';
+import { Glow } from './Glow';
+import { reveal, hover } from '../lib/motionLite';
 export const FAQ_CATEGORIES = [
     { id: 'software', label: 'Software & Einstieg' },
     { id: 'pricing', label: 'Preise & Tarife' },
@@ -33,7 +36,7 @@ export const inferFaqCategory = (faq) => {
 
 export const FaqAccordion = () => {
     const { faqs, generalSettings, content } = useApp();
-    const visibleFaqs = faqs.filter((f) => f.visible);
+    const visibleFaqs = faqs.filter((f) => f && f.visible !== false);
     const categories = [
         { id: 'all', name: 'Alle Fragen', icon: LayoutGrid },
         { id: 'software', name: 'Software & Einstieg', icon: Layers },
@@ -82,12 +85,12 @@ export const FaqAccordion = () => {
     const scrollToForm = () => {
         const el = document.getElementById('buchen');
         if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
+            el.scrollIntoView({ behavior: scrollBehavior() });
         }
     };
     return (<section id="faq" className="relative py-12 sm:py-14 lg:py-16 bg-[#fff] text-[#384808] border-b border-[#A09048]/25 overflow-hidden">
       {/* Background glow */}
-      <div className="absolute top-1/2 right-1/4 w-[600px] h-[600px] bg-[#A09048]/10 rounded-full blur-[150px] pointer-events-none"/>
+      <Glow className="absolute top-1/2 right-1/4" width={600} height={600} color="#A09048" alpha={0.1} blur={150}/>
 
       <div className="relative max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14">
         {/* Section Header: Split Left (Headline) & Right (Editorial Paragraph) */}
@@ -112,7 +115,7 @@ export const FaqAccordion = () => {
             {/* Right Column: Editorial Paragraph */}
             <div className="lg:col-span-5 xl:col-span-4 flex flex-col justify-end">
               <p className="text-sm sm:text-base text-[#585828] font-normal leading-relaxed font-body">
-                {content.faqIntro || 'Hier findest Du verlässliche Antworten auf die wichtigsten Fragen rund um die Einführung, Mitgliedstarife, die digitale Vorab-Einweisung und die rechtssichere Digitalisierung Deiner Vermietung.'}
+                {content.faqIntro || 'Hier findest Du verlässliche Antworten auf die wichtigsten Fragen rund um die Einführung, Mitgliedstarife, die digitale Vorab-Einweisung und die Digitalisierung Deiner Vermietung.'}
               </p>
             </div>
           </div>
@@ -121,7 +124,7 @@ export const FaqAccordion = () => {
         {/* 2-Column Master Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start">
           {/* LEFT COLUMN: Filter Sidebar & "Still have a question?" Bento Card */}
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.5 }} className="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
+          <div {...reveal({ y: 20, duration: 0.5 })} className="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
             {/* Category Navigation Pills (Horizontal scroll pills on mobile/tablet, vertical stack on desktop) */}
             <div className="bg-white/80 backdrop-blur-md p-1.5 sm:p-2 rounded-2xl lg:rounded-[28px] border border-[#A09048]/25 shadow-xs flex lg:flex-col overflow-x-auto lg:overflow-visible gap-1.5 lg:gap-0 lg:space-y-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {categories.map((cat) => {
@@ -174,7 +177,7 @@ export const FaqAccordion = () => {
                 </button>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* RIGHT COLUMN: Accordion Grouped by Category */}
           <div className="lg:col-span-8 space-y-8 sm:space-y-10">
@@ -183,7 +186,7 @@ export const FaqAccordion = () => {
             if (catFaqs.length === 0)
                 return null;
             const CategoryIcon = cat.icon;
-            return (<motion.div key={cat.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.45, delay: catIdx * 0.05 }} className="space-y-3.5 sm:space-y-4">
+            return (<div key={cat.id} {...reveal({ y: 18, duration: 0.45, delay: catIdx * 0.05 })} className="space-y-3.5 sm:space-y-4">
                   {/* Category Header with Gold/Yellow Rounded Icon Badge */}
                   <div className="flex items-center gap-3 pt-1 sm:pt-2 pb-1">
                     <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#A09048] text-white flex items-center justify-center shadow-sm shrink-0">
@@ -198,10 +201,10 @@ export const FaqAccordion = () => {
                   <div className="space-y-3">
                     {catFaqs.map((faq) => {
                     const isOpen = !!openIds[faq.id];
-                    return (<motion.div key={faq.id} whileHover={{ y: -2 }} transition={{ duration: 0.18 }} className={`bg-white rounded-2xl sm:rounded-3xl border transition-colors duration-300 overflow-hidden ${isOpen
+                    return (<div key={faq.id} {...hover({ y: -2, duration: 0.18 })} className={`bg-white rounded-2xl sm:rounded-3xl border transition-colors duration-300 overflow-hidden ${isOpen
                             ? 'border-[#384808] shadow-[0_8px_25px_rgba(56,72,8,0.08)]'
                             : 'border-[#A09048]/25 hover:border-[#889028] shadow-xs'}`}>
-                          <button type="button" onClick={() => toggle(faq.id)} aria-expanded={isOpen} className="w-full px-4 sm:px-8 py-4 sm:py-5.5 text-left flex items-center justify-between gap-3 sm:gap-4 cursor-pointer focus:outline-none group select-none">
+                          <button type="button" id={`faq-q-${faq.id}`} onClick={() => toggle(faq.id)} aria-expanded={isOpen} aria-controls={`faq-a-${faq.id}`} className="w-full px-4 sm:px-8 py-4 sm:py-5.5 text-left flex items-center justify-between gap-3 sm:gap-4 cursor-pointer focus:outline-none group select-none">
                             <span className="font-spartan text-sm sm:text-lg font-bold text-[#384808] group-hover:text-[#889028] transition-colors leading-snug">
                               {faq.question}
                             </span>
@@ -215,7 +218,7 @@ export const FaqAccordion = () => {
                           </button>
 
                           <AnimatePresence initial={false}>
-                            {isOpen && (<motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }} className="overflow-hidden">
+                            {isOpen && (<motion.div id={`faq-a-${faq.id}`} role="region" aria-labelledby={`faq-q-${faq.id}`} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }} className="overflow-hidden">
                                 <div className="px-4 sm:px-8 pb-5 sm:pb-6 pt-1 text-xs sm:text-sm text-[#585828] leading-relaxed border-t border-[#A09048]/15 font-body">
                                   <p>{faq.answer}</p>
                                   {(faq.answer.includes('CVB-Mitglied') || faq.id.includes('mitglied') || faq.question.toLowerCase().includes('mitglied')) && (<div className="mt-3.5 pt-3 border-t border-[#A09048]/20 flex items-center justify-between flex-wrap gap-2.5">
@@ -230,10 +233,10 @@ export const FaqAccordion = () => {
                                 </div>
                               </motion.div>)}
                           </AnimatePresence>
-                        </motion.div>);
+                        </div>);
                 })}
                   </div>
-                </motion.div>);
+                </div>);
         })}
 
             {/* "Still have a question?" Dark Bento Card (Mobile & Tablet placement below FAQs) */}

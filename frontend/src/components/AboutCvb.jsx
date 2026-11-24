@@ -3,7 +3,9 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { MapPin, Mail, Copy, Check, ArrowRight, ArrowUpRight, Truck, Scale, Users, ShieldCheck, Building2 } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
-import { motion } from 'motion/react';
+import { scrollBehavior } from '../lib/motion';
+import { Glow } from './Glow';
+import { reveal, hover } from '../lib/motionLite';
 export const AboutCvb = () => {
     const { content, generalSettings } = useApp();
     const [copied, setCopied] = useState(false);
@@ -15,12 +17,12 @@ export const AboutCvb = () => {
     const scrollToForm = () => {
         const el = document.getElementById('buchen');
         if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
+            el.scrollIntoView({ behavior: scrollBehavior() });
         }
     };
     return (<section id="ueber-cvb" className="relative py-12 sm:py-14 lg:py-16 bg-[#f2f2e8] text-[#384808] border-b border-[#A09048]/25 overflow-hidden">
       {/* Background glow */}
-      <div className="absolute top-1/3 left-0 w-[550px] h-[550px] bg-[#F4F2E6] rounded-full blur-[140px] pointer-events-none"/>
+      <Glow className="absolute top-1/3 left-0" width={550} height={550} color="#F4F2E6" alpha={1} blur={140}/>
 
       <div className="relative max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14">
         {/* Section Header */}
@@ -43,7 +45,7 @@ export const AboutCvb = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-5 lg:gap-8 items-stretch">
 
           {/* LEFT SIDE (5 Columns): Narrative, Feature Pills & Action Button */}
-          <motion.div initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.55 }} className="lg:col-span-5 flex flex-col justify-between space-y-4 lg:space-y-2">
+          <div {...reveal({ y: 22, duration: 0.55 })} className="lg:col-span-5 flex flex-col justify-between space-y-4 lg:space-y-2">
 
             <h2 className="font-spartan text-[26px] sm:text-4xl lg:text-5xl font-black uppercase text-[#384808] leading-[1.06] sm:leading-[1.02] tracking-tight ">
               {content.aboutHeadline || 'MIT WEITSICHT GEGRÜNDET. FÜR VERMIETER GEBAUT.'}
@@ -55,7 +57,7 @@ export const AboutCvb = () => {
 
             {/* Feature Pills */}
             <div className="flex flex-wrap items-center gap-2">
-              {(content.aboutPills || ['1.000+ Fahrzeuge', 'BGB-Musterverträge', 'Starkes Netzwerk']).map((pill, pIdx) => {
+              {(content.aboutPills || ['1.000+ Fahrzeuge', 'Versicherungen & Vorlagen', 'Starkes Netzwerk']).map((pill, pIdx) => {
                 const icons = [Truck, Scale, Users];
                 const Icon = icons[pIdx % icons.length] || Truck;
                 return (
@@ -76,7 +78,7 @@ export const AboutCvb = () => {
               </a>
             </div>
 
-          </motion.div>
+          </div>
 
           {/* RIGHT SIDE (7 Columns): 2 Top Bento Cards + 1 Bottom Wide Banner Card (Compact, unified gap) */}
           <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-5">
@@ -85,7 +87,7 @@ export const AboutCvb = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
 
               {/* Card 1: Unternehmenssitz & Leitung */}
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} whileHover={{ y: -3 }} transition={{ duration: 0.45, delay: 0.08 }} className="relative bg-[#242E05] text-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 flex flex-col justify-between overflow-hidden shadow-lg border border-[#A09048]/35 group min-h-[150px] sm:min-h-[170px]">
+              <div {...reveal({ y: 20, duration: 0.45, delay: 0.08 })} {...hover({ y: -3, duration: 0.45, delay: 0.08 })} className="relative bg-[#242E05] text-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 flex flex-col justify-between overflow-hidden shadow-lg border border-[#A09048]/35 group min-h-[150px] sm:min-h-[170px]">
                 {/* Background ambient lighting */}
                 <div className="absolute top-0 right-0 w-28 h-28 bg-[#A09048]/15 rounded-full blur-2xl pointer-events-none"/>
 
@@ -108,10 +110,10 @@ export const AboutCvb = () => {
                   <span>{content.aboutLocation || 'DS-Caravaning GmbH, Detlef Scheer · Niederkrüchten'}</span>
                   <span className="w-2.5 h-2.5 rounded-full bg-[#A09048] animate-pulse shrink-0 ml-2"/>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Card 2: E-Mail & Persönliche Beratung */}
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} whileHover={{ y: -3 }} transition={{ duration: 0.45, delay: 0.14 }} className="relative bg-[#A09048] text-[#242E05] rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 flex flex-col justify-between overflow-hidden shadow-lg border border-[#889028]/35 group min-h-[150px] sm:min-h-[170px]">
+              <div {...reveal({ y: 20, duration: 0.45, delay: 0.14 })} {...hover({ y: -3, duration: 0.45, delay: 0.14 })} className="relative bg-[#A09048] text-[#242E05] rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 flex flex-col justify-between overflow-hidden shadow-lg border border-[#889028]/35 group min-h-[150px] sm:min-h-[170px]">
                 {/* Watermark @ Graphic */}
                 <div className="absolute -top-6 -right-6 text-black/10 font-spartan font-black text-9xl pointer-events-none select-none">
                   @
@@ -144,12 +146,12 @@ export const AboutCvb = () => {
                     <span>{copied ? 'Kopiert' : 'Kopieren'}</span>
                   </button>
                 </div>
-              </motion.div>
+              </div>
 
             </div>
 
             {/* BOTTOM ROW: Wide Banner Card */}
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} whileHover={{ y: -3 }} transition={{ duration: 0.45, delay: 0.18 }} className="relative bg-[#384808] text-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 overflow-hidden shadow-xl border border-[#A09048]/40">
+            <div {...reveal({ y: 20, duration: 0.45, delay: 0.18 })} {...hover({ y: -3, duration: 0.45, delay: 0.18 })} className="relative bg-[#384808] text-white rounded-[22px] sm:rounded-[26px] p-5 sm:p-7 overflow-hidden shadow-xl border border-[#A09048]/40">
               {/* Subtle background glow */}
               <div className="absolute top-1/2 right-1/4 w-64 h-64 bg-[#A09048]/15 rounded-full blur-3xl pointer-events-none"/>
 
@@ -163,7 +165,7 @@ export const AboutCvb = () => {
               </div>
 
               <p className="text-xs sm:text-sm text-[#F4F2E6]/90 font-normal leading-relaxed mb-5 sm:mb-6 max-w-xl font-sans">
-                {content.aboutBannerText || 'Gemeinsam stark im Netzwerk – wir geben unabhängigen Wohnmobil- und Caravan-Vermietern die besten Werkzeuge an die Hand. 100 % DSGVO-konform, faire Konditionen und 0 % Buchungsprovision.'}
+                {content.aboutBannerText || 'Gemeinsam stark im Netzwerk – wir geben unabhängigen Wohnmobil- und Caravan-Vermietern die besten Werkzeuge an die Hand.'}
               </p>
 
               {/* Action Buttons */}
@@ -185,7 +187,7 @@ export const AboutCvb = () => {
                   <ArrowRight size={12}/>
                 </button>
               </div>
-            </motion.div>
+            </div>
 
           </div>
 

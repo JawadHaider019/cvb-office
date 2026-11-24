@@ -1,5 +1,7 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { watchCtaHalos } from './lib/ctaHalo';
+import { initMotionLite } from './lib/motionLite';
 import { MotionConfig } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/Header';
@@ -16,13 +18,22 @@ import { FaqAccordion } from './components/FaqAccordion';
 import { AboutCvb } from './components/AboutCvb';
 import { Footer } from './components/Footer';
 import { LegalModal } from './components/LegalModals';
-import { AdminPanel } from './components/AdminPanel';
+import dynamic from 'next/dynamic';
+// The admin panel is only downloaded when it is opened, keeping the public page light
+const AdminPanel = dynamic(() => import('./components/AdminPanel').then((m) => m.AdminPanel), {
+    ssr: false,
+    loading: () => <div className="min-h-screen w-full bg-[#1A2304]" aria-busy="true"/>,
+});
 import { NotFoundPage } from './components/NotFoundPage';
 import { FloatingConversionBar } from './components/FloatingConversionBar';
 import { CustomCursor } from './components/CustomCursor';
 import { ArrowLeft } from 'lucide-react';
 const MainLayout = () => {
-    const { currentView, setCurrentView, isAdminLoggedIn } = useApp();
+    const { currentView, setCurrentView, isAdminLoggedIn, isPreview } = useApp();
+    // Size the pulsing halo of the main buttons (GPU animation, see globals.css)
+    useEffect(() => watchCtaHalos(), []);
+    // Scroll reveals, hover lifts and tap effects (lib/motionLite.js)
+    useEffect(() => initMotionLite(), []);
     const [legalModal, setLegalModal] = useState({
         isOpen: false,
         type: 'impressum',
@@ -37,6 +48,12 @@ const MainLayout = () => {
             }}/>);
     }
     return (<div className="min-h-screen flex flex-col bg-[#FFFFFF] text-[#585828] font-sans antialiased selection:bg-[#A09048] selection:text-white">
+      {/* Preview of unsaved admin changes: clearly marked, nothing is published */}
+      {isPreview && (<div role="status" className="fixed bottom-0 inset-x-0 z-[60] bg-[#A09048] text-[#172002] px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-spartan font-black uppercase tracking-wider shadow-2xl">
+          <span>Vorschau – diese Änderungen sind noch nicht veröffentlicht</span>
+          <button type="button" onClick={() => window.close()} className="underline cursor-pointer">Vorschau schließen</button>
+        </div>)}
+
       {/* Part 0: Sticky Header */}
       <Header />
 
@@ -100,9 +117,9 @@ const MainLayout = () => {
       <CustomCursor />
     </div>);
 };
-export default function App() {
+export default function App({ initialData = null }) {
     return (<MotionConfig reducedMotion="user">
-      <AppProvider>
+      <AppProvider initialData={initialData}>
         <MainLayout />
       </AppProvider>
     </MotionConfig>);

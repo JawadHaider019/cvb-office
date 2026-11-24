@@ -4,7 +4,9 @@ import { useApp } from '../context/AppContext';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Calendar, Globe, Tag, CheckCircle2, FileSignature, FileText, Users, Truck, Layers, Cpu } from 'lucide-react';
 import { IMAGES } from '../assets/images';
 import { ScrollReveal } from './ScrollReveal';
-import { motion } from 'motion/react';
+import { scrollBehavior } from '../lib/motion';
+import { responsiveImage } from '../lib/responsiveImage';
+import { reveal, hover } from '../lib/motionLite';
 const featureIconMap = {
     Calendar,
     Globe,
@@ -17,13 +19,13 @@ const featureIconMap = {
 };
 export const Features = () => {
     const { features, content } = useApp();
-    const visibleFeatures = features.filter((f) => f.visible);
+    const visibleFeatures = features.filter((f) => f && f.visible !== false);
     const carouselRef = useRef(null);
     const [activeIndex, setActiveIndex] = useState(0);
     const scrollToForm = () => {
         const el = document.getElementById('buchen');
         if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
+            el.scrollIntoView({ behavior: scrollBehavior() });
         }
     };
     const getCardStep = () => {
@@ -39,7 +41,7 @@ export const Features = () => {
             return;
         const cardStep = getCardStep();
         const nextPos = direction === 'next' ? el.scrollLeft + cardStep : el.scrollLeft - cardStep;
-        el.scrollTo({ left: nextPos, behavior: 'smooth' });
+        el.scrollTo({ left: nextPos, behavior: scrollBehavior() });
     };
     const handleCarouselScroll = () => {
         const el = carouselRef.current;
@@ -61,14 +63,14 @@ export const Features = () => {
         {
             num: '2',
             title: 'Digitaler Vertrag',
-            desc: 'Geprüfte Mietverträge papierlos direkt digital unterschreiben & rechtssicher archivieren.',
+            desc: 'Mietverträge papierlos und direkt digital unterschreiben, als PDF abgelegt.',
             image: IMAGES.heroMotorhomeHandover,
             imageAlt: 'Schlüsselübergabe und digitaler Vertrag',
         },
         {
             num: '3',
             title: 'Online-Buchungswidget',
-            desc: 'Live-Verfügbarkeiten & provisionsfreie Direktanfragen auf Deiner eigenen Domain.',
+            desc: 'Live-Verfügbarkeiten und Direktanfragen auf Deiner eigenen Website.',
             image: IMAGES.camperDigitalCockpit,
             imageAlt: 'Online-Buchungskalender auf Website',
         },
@@ -96,7 +98,7 @@ export const Features = () => {
                 </h2>
 
                 <p className="text-sm sm:text-base text-[#585828] font-normal leading-relaxed font-body mb-6 sm:mb-8 max-w-md">
-                  {content.featuresIntro || 'Anfragen, Buchungen, rechtssichere Verträge und Fahrzeugübergaben greifen nahtlos ineinander – speziell entwickelt für Wohnmobil- und Caravan-Vermieter im CVB.'}
+                  {content.featuresIntro || 'Anfragen, Buchungen, digitale Verträge und Fahrzeugübergaben greifen nahtlos ineinander – speziell entwickelt für Wohnmobil- und Caravan-Vermieter im CVB.'}
                 </p>
               </div>
             </ScrollReveal>
@@ -104,7 +106,7 @@ export const Features = () => {
             <ScrollReveal delay={0.12}>
               <div>
                 <button type="button" onClick={scrollToForm} className="inline-flex items-center justify-center gap-3.5 w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#242E05] hover:bg-[#384808] text-white font-spartan font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer group">
-                  <span>{content.featuresCta || 'CVB-Office anfragen'}</span>
+                  <span>{content.featuresCta || 'CVB-Office buchen'}</span>
                   <span className="w-7 h-7 rounded-full bg-[#A09048] text-white flex items-center justify-center font-black group-hover:rotate-45 transition-transform duration-300 shadow-xs">
                     <ArrowUpRight size={14} strokeWidth={3}/>
                   </span>
@@ -115,9 +117,9 @@ export const Features = () => {
 
           {/* Right Column (7 Cols): 3 Clean Vertical Photo Cards */}
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 lg:gap-5">
-            {spotlightModules.map((item, idx) => (<motion.div key={item.num} initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.55, delay: idx * 0.1, ease: 'easeOut' }} whileHover={{ y: -6 }} onClick={scrollToForm} className={`relative min-h-[250px] sm:min-h-[300px] md:min-h-[380px] lg:min-h-[410px] rounded-[22px] sm:rounded-[26px] overflow-hidden shadow-lg hover:shadow-2xl border border-[#A09048]/25 cursor-pointer group flex flex-col justify-between bg-[#172002] ${idx === 2 ? 'sm:col-span-2 md:col-span-1' : ''}`}>
+            {spotlightModules.map((item, idx) => (<div key={item.num} {...reveal({ y: 26, duration: 0.55, delay: idx * 0.1 })} {...hover({ y: -6, duration: 0.55, delay: idx * 0.1 })} onClick={scrollToForm} className={`relative min-h-[250px] sm:min-h-[300px] md:min-h-[380px] lg:min-h-[410px] rounded-[22px] sm:rounded-[26px] overflow-hidden shadow-lg hover:shadow-2xl border border-[#A09048]/25 cursor-pointer group flex flex-col justify-between bg-[#172002] ${idx === 2 ? 'sm:col-span-2 md:col-span-1' : ''}`}>
                 {/* Full-Bleed Photo */}
-                <img src={item.image} alt={item.imageAlt || item.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" referrerPolicy="no-referrer"/>
+                <img loading="lazy" decoding="async" {...responsiveImage(item.image, "(min-width: 1024px) 560px, (min-width: 640px) 50vw, 100vw")} alt={item.imageAlt || item.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" referrerPolicy="no-referrer"/>
 
                 {/* Bottom Gradient Scrim */}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0D1201] via-[#0D1201]/75 to-black/15"/>
@@ -138,7 +140,7 @@ export const Features = () => {
                     {item.desc}
                   </p>
                 </div>
-              </motion.div>))}
+              </div>))}
           </div>
         </div>
 
@@ -183,12 +185,13 @@ export const Features = () => {
 
           {/* Horizontal Scrollable 8-Card Track (Compact Full-Card Gradient) */}
           <ScrollReveal delay={0.1}>
-            <div ref={carouselRef} onScroll={handleCarouselScroll} className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 sm:-mr-10 lg:-mr-14 sm:pr-10 lg:pr-14 pb-4 pt-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {/* No left padding on phones: with "snap-start" the browser would otherwise scroll the carousel by that padding on load (the first card sits flush either way). That automatic scroll ends the browser's LCP measurement. */}
+            <div ref={carouselRef} onScroll={handleCarouselScroll} className="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory -mx-4 pl-0 pr-4 sm:mx-0 sm:px-0 sm:-mr-10 lg:-mr-14 sm:pr-10 lg:pr-14 pb-4 pt-2 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {visibleFeatures.map((feat, index) => {
             const Icon = featureIconMap[feat.icon] || FileText;
             const numLabel = String(index + 1).padStart(2, '0');
             const isAltGradient = index % 2 === 1;
-            return (<motion.div key={feat.id || index} whileHover={{ y: -6 }} transition={{ duration: 0.22 }} className={`relative shrink-0 w-[260px] sm:w-[295px] snap-start rounded-[22px] sm:rounded-[26px] p-6 sm:p-7 text-white border border-[#A09048]/35 shadow-lg hover:shadow-xl hover:border-[#A09048] transition-colors duration-300 overflow-hidden flex flex-col justify-between min-h-[265px] sm:min-h-[310px] group ${isAltGradient
+            return (<div key={feat.id || index} {...hover({ y: -6, duration: 0.22 })} className={`relative shrink-0 w-[260px] sm:w-[295px] snap-start rounded-[22px] sm:rounded-[26px] p-6 sm:p-7 text-white border border-[#A09048]/35 shadow-lg hover:shadow-xl hover:border-[#A09048] transition-colors duration-300 overflow-hidden flex flex-col justify-between min-h-[265px] sm:min-h-[310px] group ${isAltGradient
                     ? 'bg-gradient-to-br from-[#384808] via-[#222E04] to-[#0D1201]'
                     : 'bg-gradient-to-br from-[#283505] via-[#1B2403] to-[#080B01]'}`}>
                     {/* Subtle warm ambient corner glow */}
@@ -220,7 +223,7 @@ export const Features = () => {
                         {feat.text}
                       </p>
                     </div>
-                  </motion.div>);
+                  </div>);
         })}
             </div>
           </ScrollReveal>

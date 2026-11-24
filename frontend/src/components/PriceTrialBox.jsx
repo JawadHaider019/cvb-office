@@ -1,9 +1,10 @@
 'use client';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Check, ArrowRight, ArrowUpRight, Calculator, TrendingUp, ShieldCheck, BadgePercent } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Check, ArrowRight, ArrowUpRight, Calculator, ShieldCheck, BadgePercent } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
+import { Glow } from './Glow';
+import { reveal, tap } from '../lib/motionLite';
 export const PriceTrialBox = () => {
     const { priceSettings, content, generalSettings, selectedVehicleCount, selectVehicleAndScrollToForm } = useApp();
     const [calcVehicles, setCalcVehicles] = useState(selectedVehicleCount || 1);
@@ -24,14 +25,12 @@ export const PriceTrialBox = () => {
         maximumFractionDigits: 2,
     });
     // ROI & Time Savings metrics for conversion
-    const estimatedHoursSavedMonth = Math.round(calcVehicles * 7.5);
-    const estimatedMoneySavedMonth = Math.round(calcVehicles * 280).toLocaleString('de-DE');
     const scrollToForm = () => {
         selectVehicleAndScrollToForm(calcVehicles);
     };
     return (<section id="preis" className="relative py-14 sm:py-20 lg:py-28 bg-[#F4F2E6] text-[#384808] border-b border-[#A09048]/25 overflow-hidden">
       {/* Background ambient lighting */}
-      <div className="absolute top-1/3 left-1/4 w-[600px] h-[600px] bg-[#A09048]/10 rounded-full blur-[150px] pointer-events-none"/>
+      <Glow className="absolute top-1/3 left-1/4" width={600} height={600} color="#A09048" alpha={0.1} blur={150}/>
 
       <div className="relative max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14">
         {/* Section Header: Split Left (Headline) & Right (Editorial Paragraph) */}
@@ -56,7 +55,7 @@ export const PriceTrialBox = () => {
             {/* Right Column: Editorial Paragraph */}
             <div className="lg:col-span-5 xl:col-span-4 flex flex-col justify-end">
               <p className="text-sm sm:text-base text-[#585828] font-normal leading-relaxed font-body">
-                {content.pricesIntro || 'Fair kalkuliert pro Fahrzeug und Monat – ohne Einrichtungsgebühr, ohne Buchungsprovisionen und 14 Tage unverbindlich testbar. Der volle Funktionsumfang gilt von Anfang an für jede Flottengröße und lässt sich jederzeit flexibel anpassen.'}
+                {content.pricesIntro || 'Fair kalkuliert pro Fahrzeug und Monat – und 14 Tage kostenlos testbar. Der volle Funktionsumfang gilt von Anfang an für jede Flottengröße und lässt sich jederzeit flexibel anpassen.'}
               </p>
             </div>
           </div>
@@ -66,7 +65,7 @@ export const PriceTrialBox = () => {
         <ScrollReveal delay={0.12}>
           <div className="relative bg-gradient-to-br from-[#283505] via-[#1C2603] to-[#0D1201] text-white border border-[#A09048]/40 rounded-[24px] sm:rounded-[32px] p-5 sm:p-11 lg:p-14 shadow-[0_25px_70px_rgba(24,32,4,0.28)] overflow-hidden">
             {/* Subtle ambient gold glow inside card */}
-            <div className="absolute -top-24 -right-24 w-[420px] h-[420px] bg-[#A09048]/15 rounded-full blur-[120px] pointer-events-none"/>
+            <Glow className="absolute -top-24 -right-24" width={420} height={420} color="#A09048" alpha={0.15} blur={120}/>
 
             <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-stretch">
               {/* Left (6 cols): Pricing Details */}
@@ -103,7 +102,7 @@ export const PriceTrialBox = () => {
                       'Voller Funktionsumfang & Website-Buchungswidget',
                       'Digitale Vorab-Einweisung per QR-Code & Video',
                       'Unbegrenzte Buchungen, Verträge und Mieterdaten',
-                      '14 Tage kostenlos testen, keine automatische Verlängerung',
+                      '14 Tage kostenlos testen',
                     ]).map((item, cIdx) => (
                       <li key={cIdx} className="flex items-center gap-3">
                         <div className="w-5 h-5 rounded-full bg-[#A09048] text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -143,7 +142,7 @@ export const PriceTrialBox = () => {
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row sm:flex-wrap xl:flex-nowrap gap-3 sm:gap-3.5 pt-2">
                   <button onClick={scrollToForm} className="inline-flex items-center justify-center gap-2.5 sm:gap-3 min-h-[48px] px-4 sm:px-6 py-2.5 sm:py-0 rounded-full bg-white text-[#283505] hover:bg-[#F4F2E6] font-spartan font-extrabold text-xs sm:text-sm tracking-tight transition-all cursor-pointer shadow-lg hover:shadow-xl hover:-translate-y-0.5 sm:whitespace-nowrap text-center">
-                    <span>{content.pricesCtaPrimary || 'CVB-Office unverbindlich anfragen'}</span>
+                    <span>{content.pricesCtaPrimary || 'CVB-Office buchen'}</span>
                     <span className="w-6 h-6 rounded-full bg-[#384808] text-white flex items-center justify-center shrink-0">
                       <ArrowRight size={13}/>
                     </span>
@@ -159,7 +158,7 @@ export const PriceTrialBox = () => {
               </div>
 
               {/* Right (6 cols): Compact Flotten-Rechner & ROI Card */}
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.5, delay: 0.12 }} className="lg:col-span-6 bg-white rounded-[22px] sm:rounded-[28px] p-5 sm:p-8 text-[#384808] shadow-2xl border border-[#A09048]/30 flex flex-col justify-between">
+              <div {...reveal({ y: 20, duration: 0.5, delay: 0.12 })} className="lg:col-span-6 bg-white rounded-[22px] sm:rounded-[28px] p-5 sm:p-8 text-[#384808] shadow-2xl border border-[#A09048]/30 flex flex-col justify-between">
                 <div className="space-y-4 sm:space-y-5">
                   {/* Card Header */}
                   <div className="flex items-center gap-2.5 pb-3.5 sm:pb-4 border-b border-[#A09048]/20">
@@ -184,11 +183,11 @@ export const PriceTrialBox = () => {
 
                     {/* Crisp 1-Click Fleet Presets */}
                     <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mb-3.5">
-                      {[1, 2, 5, 10].map((count) => (<motion.button key={count} type="button" whileTap={{ scale: 0.96 }} onClick={() => setCalcVehicles(count)} className={`py-2 px-1.5 sm:px-2 rounded-xl text-center border font-spartan font-bold text-[11px] sm:text-xs transition-all cursor-pointer ${calcVehicles === count
+                      {[1, 2, 5, 10].map((count) => (<button key={count} type="button" {...tap(0.96)} onClick={() => setCalcVehicles(count)} className={`py-2 px-1.5 sm:px-2 rounded-xl text-center border font-spartan font-bold text-[11px] sm:text-xs transition-all cursor-pointer ${calcVehicles === count
                 ? 'bg-[#384808] text-white border-[#384808] shadow-sm'
                 : 'bg-[#F9F8F3] hover:bg-[#F4F2E6] text-[#384808] border-[#A09048]/25'}`}>
                           {count} Fzg.
-                        </motion.button>))}
+                        </button>))}
                     </div>
 
                     <input id="fleet-slider" type="range" min="1" max="50" value={calcVehicles} onChange={(e) => {
@@ -217,14 +216,6 @@ export const PriceTrialBox = () => {
                       </div>
                     </div>
                   </div>
-
-                  {/* Single-Line ROI Pill */}
-                  <div className="px-3.5 sm:px-4 py-3 bg-[#F9F8F3] border border-[#A09048]/25 rounded-2xl flex items-start sm:items-center gap-2.5 text-xs sm:text-[13px] text-[#585828]">
-                    <TrendingUp size={16} className="text-[#889028] shrink-0 mt-0.5 sm:mt-0"/>
-                    <span>
-                      Zeitersparnis: <strong className="font-bold text-[#384808]">~{estimatedHoursSavedMonth} Std./Monat</strong> (~{estimatedMoneySavedMonth} € Gegenwert)
-                    </span>
-                  </div>
                 </div>
 
                 {/* Calculator Action CTA */}
@@ -243,7 +234,7 @@ export const PriceTrialBox = () => {
                     </span>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </ScrollReveal>

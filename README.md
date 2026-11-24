@@ -22,8 +22,9 @@
 6. [Sicherheit, Spam-Schutz & DSGVO](#-sicherheit-spam-schutz--dsgvo)
 7. [Installation & Schnellstart](#-installation--schnellstart)
 8. [Umgebungsvariablen (.env)](#-umgebungsvariablen-env)
-9. [Verfügbare Skripte & Befehle](#-verfügbare-skripte--befehle)
-10. [Dokumentation](#-dokumentation)
+9. [Betrieb (Produktion)](#-betrieb-produktion)
+10. [Verfügbare Skripte & Befehle](#-verfügbare-skripte--befehle)
+11. [Dokumentation](#-dokumentation)
 
 ---
 
@@ -41,7 +42,6 @@ cvb-office/
 │       ├── app/               # Next.js App Router (Layout & globale Styles)
 │       ├── components/        # Modulare UI-Komponenten (Teil 00–12 + Admin-Center)
 │       │   ├── AdminPanel.jsx # Volles Admin CMS & CRM mit Side-Drawers & Bild-Upload
-│       │   ├── FleetVisualizer3D.jsx # Interaktiver 3D-Flotten-Visualizer (Three.js)
 │       │   ├── ImageUploadField.jsx  # Clientseitiger Bild-Upload & Vorschau
 │       │   └── ...            # Alle Sektions-Komponenten (Hero, FAQ, Tarife, etc.)
 │       ├── context/           # AppContext (State, Persistenz, Admin-Auth, Content-Sync)
@@ -124,112 +124,165 @@ Erreichbar unter `/admin` oder über das Schloss-Symbol im Footer:
 
 ## 🔌 Backend & REST-API
 
-Das Express-Backend (`backend/src/server.js`) läuft standardmäßig auf Port `5000`:
+Das Express-Backend (`backend/src/server.js`) läuft standardmäßig auf `127.0.0.1:5000`. Besucher erreichen es nie direkt: Der Browser ruft `/api/...` auf cvb-office.de auf, Next.js leitet intern weiter (`BACKEND_INTERNAL_URL`).
 
-| Methode | Endpunkt | Funktion |
-|---|---|---|
-| `GET` | `/api/health` | Server-Statusprüfung |
-| `GET` | `/api/content` | Abruf aller Webseitentexte, Preise, Feature-Karten & FAQs |
-| `PUT` | `/api/content` | Aktualisierung von Inhalten mit Revisionshistorie & Backup |
-| `POST` | `/api/requests` | Eingang neuer Buchungsanfragen mit Validierung & Spam-Schutz |
-| `GET` | `/api/requests` | Liste aller Anfragen (Admin) |
-| `PATCH` | `/api/requests/:id` | Status-Update & Bearbeitung interner Notizen |
-| `DELETE` | `/api/requests/:id` | DSGVO-konforme Löschung einer Anfrage |
-| `GET` | `/api/requests/export` | CSV-Export für deutsches Excel (`\uFEFF`, Semikolon-getrennt) |
-| `POST` | `/api/auth/login` | Admin-Authentifizierung mit Rate-Limiting |
-| `GET` | `/api/versions/:key` | Revisions- und Versionshistorie von Inhalten |
+**Admin**-Endpunkte brauchen das Sitzungs-Cookie aus `/api/auth/login`. Jede ändernde Admin-Anfrage (POST/PUT/PATCH/DELETE) muss zusätzlich den Header `X-CVB-Admin: 1` senden (CSRF-Schutz).
+
+| Methode | Endpunkt | Zugriff | Funktion |
+|---|---|---|---|
+| `GET` | `/api/health` | öffentlich | Statusprüfung |
+| `GET` | `/api/content` | öffentlich | Texte, Preise, Einstellungen, Listen (Alarm-E-Mail und Absendername nur für Admins) |
+| `GET` | `/api/settings`, `/api/prices` | öffentlich | Teilmengen davon |
+| `POST` | `/api/requests` | öffentlich | Anmeldeformular (Prüfung, Honeypot, 3-Sekunden-Prüfung, 5/Stunde, 10-Minuten-Duplikatprüfung) |
+| `PUT` | `/api/content` | Admin | Inhalte, Preise, Einstellungen oder Listen speichern (geprüft; Vorversion und Protokoll werden gespeichert) |
+| `GET` | `/api/versions/:key` | Admin | Letzte 20 Versionen eines Teils (`content`, `priceSettings`, `generalSettings`, `features`, `steps`, `faqs`) |
+| `POST` | `/api/versions/restore/:key` | Admin | Version wiederherstellen (`{ "versionId": "..." }`) |
+| `GET` | `/api/requests` | Admin | Anfragen; Filter `status`, `search`, `from`/`to` (JJJJ-MM-TT), `sort=asc` |
+| `PATCH` | `/api/requests/:id` | Admin | Status (`neu`, `in_bearbeitung`, `erledigt`) und interne Notiz |
+| `DELETE` | `/api/requests/:id` | Admin | Anfrage vollständig löschen (Recht auf Löschung) |
+| `GET` | `/api/requests/export` | Admin | CSV für deutsches Excel (BOM, Semikolon) |
+| `POST` | `/api/admin/media` | Admin | Bild-Upload (`{ dataUrl, fileName, alt }`, max. 10 MB, JPG/PNG/WebP/GIF/SVG) |
+| `GET` | `/api/media/:file` | öffentlich | Hochgeladene Bilder |
+| `POST` | `/api/auth/login` · `/logout` | öffentlich | Anmeldung mit E-Mail + Passwort; 15 Min. Sperre nach 5 Fehlversuchen (pro Besucher und pro Konto) |
+| `GET` | `/api/auth/me` | öffentlich | Aktuelle Admin-Sitzung |
+| `POST` | `/api/auth/forgot-password` | öffentlich | Schickt einen Link zum Zurücksetzen (1 Stunde gültig) |
+| `POST` | `/api/auth/reset-password` | öffentlich | Neues Passwort mit dem Link-Token setzen |
+| `POST` | `/api/auth/change-password` · `/change-email` | Admin | Konto-Einstellungen |
+| `POST` | `/api/auth/login/verify` | öffentlich | Zweiter Schritt der Anmeldung: 6-stelliger Code (`{ pendingToken, code, email }`) |
+| `POST` | `/api/auth/2fa/setup` · `/enable` · `/disable` | Admin | Zwei-Schritt-Anmeldung (TOTP, RFC 6238) einrichten / aktivieren / ausschalten |
+| `GET` · `POST` · `DELETE` | `/api/admin/users` (`/:id`) | Admin | Weitere Admin-Benutzer anzeigen, anlegen, löschen (sich selbst nicht) |
+
+Die Formularverarbeitung liegt in einem Modul (`controllers/requests.controller.js` → `createRequest`). Eine spätere Anbindung an das Kundentool (2027, z. B. per Webhook) kommt an genau diese Stelle.
 
 ---
 
 ## 🛡️ Sicherheit, Spam-Schutz & DSGVO
 
-1. **Honeypot-Feld (`company_nickname`)**: Verstecktes Eingabefeld. Füllen Bots dieses Feld aus, wird die Anfrage lautlos abgewiesen.
-2. **Mindestzeitprüfung (Time-Lock)**: Formularübermittlungen unter 3 Sekunden werden als Bot-Aktivität blockiert.
-3. **IP Rate-Limiting**: Max. 5 Anfragen pro IP-Adresse und Stunde.
-4. **Duplikatskontrolle**: Wiederholtes Absenden derselben E-Mail innerhalb von 10 Minuten wird dedupliziert.
-5. **Brute-Force-Schutz**: 15 Minuten Sperre nach 5 fehlerhaften Login-Versuchen im Admin-Bereich.
-6. **DSGVO-Konformität**:
-   - Keine externen Schriftarten (kein Google CDN).
-   - Keine Tracking- oder Werbe-Cookies (kein Cookie-Banner erforderlich).
-   - Vollständiges Recht auf Löschung (Art. 17 DSGVO) über die Admin-Oberfläche.
+1. **Admin-Anmeldung**: Benutzer mit bcrypt-Hash (min. 12 Zeichen). Es gibt keine Standard- oder eingebauten Passwörter. Die Sitzung ist ein HttpOnly-Cookie mit `SameSite=Strict` (in Produktion `Secure`) und endet nach 8 Stunden ohne Aktivität. Eine Passwortänderung beendet alle anderen Sitzungen.
+2. **CSRF**: `SameSite=Strict` plus Pflicht-Header `X-CVB-Admin` bei jeder Admin-Änderung.
+3. **Anmeldeformular**: Honeypot, mindestens 3 Sekunden (fehlender Zeitwert wird ebenfalls abgelehnt), max. 5 Anfragen pro Stunde und Besucher, 10-Minuten-Duplikatprüfung. Der bestätigte Preistext wird **auf dem Server** aus dem aktuellen Preis erzeugt und kann daher nicht gefälscht werden.
+4. **Eingabeprüfung**: Strenge E-Mail- und Zahlenprüfung, erlaubte Statuswerte, keine `javascript:`-Links, HTML in E-Mails maskiert, CSV gegen Formel-Injection geschützt.
+5. **Uploads**: Dateityp anhand des echten Inhalts geprüft, max. 10 MB, zufällige Dateinamen, SVGs mit Skripten abgelehnt, Auslieferung mit Sandbox-CSP.
+6. **Header**: CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, HSTS (Produktion), kein `X-Powered-By`. CORS ist geschlossen, solange `CORS_ORIGINS` nicht gesetzt ist.
+7. **DSGVO**: Schriften werden über `next/font` selbst gehostet (zur Laufzeit keine Google-Server), keine Tracker, keine Cookies für Besucher. IP-Adressen nur als kurzlebiger, gesalzener Hash im Arbeitsspeicher. `backend/data/` und `backend/uploads/` sind im `.gitignore`.
 
 ---
 
 ## 🚀 Installation & Schnellstart
 
 ### Voraussetzungen
-- **Node.js**: Version 18 oder neuer (getestet mit v20 / v24)
-- **npm**: Version 9 oder neuer
+- Node.js 20+
+- Optional: PostgreSQL (ohne Datenbank speichert das Backend alles in `backend/data/db.json`)
 
-### 1. Repository klonen & Abhängigkeiten installieren
-
-```bash
-git clone https://github.com/JawadHaider019/cvb-office.git
-cd cvb-office
-
-# Frontend-Abhängigkeiten installieren
-npm --prefix frontend install
-
-# Backend-Abhängigkeiten installieren
-npm --prefix backend install
-```
-
-### 2. Entwicklungsserver starten
-
-In zwei separaten Terminals ausführen:
+### 1. Abhängigkeiten installieren
 
 ```bash
-# Terminal 1: Backend starten (Port 5000)
-npm --prefix backend run dev
-
-# Terminal 2: Frontend starten (Port 3000)
-npm --prefix frontend run dev
+cd frontend && npm install
+cd ../backend && npm install
 ```
 
-- **Website**: `http://localhost:3000`
-- **Admin-Center**: `http://localhost:3000/admin`
-- **Backend API**: `http://localhost:5000`
+### 2. Ersten Admin anlegen
+
+Entweder `ADMIN_EMAIL` und `ADMIN_PASSWORD` (min. 12 Zeichen) in `backend/.env` setzen (der Admin wird beim ersten Start angelegt) oder:
+
+```bash
+cd backend
+npm run admin:create -- detlef@caravan-vermieter-bund.de "ein-langes-sicheres-Passwort"
+```
+
+Derselbe Befehl setzt für einen bestehenden Admin ein neues Passwort (Notfallzugang).
+
+### 3. Entwicklungsserver starten
+
+```bash
+# Terminal 1: Backend (Port 5000)
+cd backend && npm run dev
+
+# Terminal 2: Frontend (Port 3000)
+cd frontend && npm run dev
+```
+
+- **Landing Page**: `http://localhost:3000`
+- **Admin**: `http://localhost:3000/admin` (auf der öffentlichen Seite nicht verlinkt)
 
 ---
 
 ## 🔑 Umgebungsvariablen (.env)
 
-> **Sicherheitshinweis**: Alle `.env`- und `.env.example`-Dateien sind im `.gitignore` hinterlegt und werden **nicht** ins Repository übertragen.
+> `.env`-Dateien sind im `.gitignore`. Niemals Zugangsdaten committen.
 
-Erstelle bei Bedarf eine lokale `.env`-Datei im Ordner `backend/`:
+`backend/.env`:
 
 ```env
+NODE_ENV=production
 PORT=5000
-NODE_ENV=development
-ADMIN_PASSWORD=cvb-office-2026
+HOST=127.0.0.1                     # nur lokal lauschen; Next.js leitet /api weiter
+PUBLIC_URL=https://cvb-office.de   # für Links in E-Mails
 
-# Optionale SMTP-Konfiguration für echte E-Mail-Alarme
-SMTP_HOST=smtp.dein-provider.de
+# Datenbank (optional; ohne: backend/data/db.json)
+DATABASE_URL=postgresql://user:pass@localhost:5432/cvb_office
+
+# Sitzungen: langer Zufallswert (min. 32 Zeichen), z. B. `openssl rand -hex 32`
+SESSION_SECRET=
+
+# Erster Admin (wird nur verwendet, solange noch kein Admin existiert)
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+
+# E-Mail (authentifizierter SMTP-Dienst, Brief 9.9). Empfänger und Absendername stellt der Kunde im Admin ein.
+SMTP_HOST=
 SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=benachrichtigung@caravan-vermieter-bund.de
-SMTP_PASS=DeinGeheimesPasswort
-ALERT_EMAIL=info@caravan-vermieter-bund.de
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM=no-reply@cvb-office.de
+ALERT_EMAIL=info@caravan-vermieter-bund.de   # Ersatz, falls im Admin keine Alarm-E-Mail gesetzt ist
+
+# Proxy / Netzwerk
+TRUST_PROXY=loopback          # Standard, siehe "Betrieb"
+CORS_ORIGINS=                 # nur nötig, wenn die API von einer anderen Domain aufgerufen wird
+UPLOAD_DIR=                   # Standard: backend/uploads
+COOKIE_SECURE=                # Standard: in Produktion true
 ```
 
-*Hinweis: Sind keine SMTP-Daten konfiguriert, simuliert das System E-Mail-Benachrichtigungen formatiert und fehlerfrei in der Server-Konsole.*
+`frontend/.env` (optional):
+
+```env
+BACKEND_INTERNAL_URL=http://127.0.0.1:5000   # wo Next.js das Backend findet (Build und Laufzeit)
+```
+
+Ohne SMTP werden E-Mails in der Entwicklung nur in der Konsole ausgegeben. In Produktion ohne SMTP wird die Anfrage gespeichert und als „E-Mail nicht gesendet“ markiert.
+
+---
+
+## 🖥 Betrieb (Produktion)
+
+- **Genau ein Backend-Prozess.** Rate-Limits, Login-Sperre und Reset-Links liegen im Arbeitsspeicher. Daher genau eine Backend-Instanz betreiben (z. B. mit systemd oder pm2).
+- **Reverse-Proxy mit HTTPS vor Next.js** (nginx oder Caddy). Er muss die echte Besucher-IP setzen, denn Next.js reicht `X-Forwarded-For` unverändert weiter und ergänzt die IP nicht selbst:
+  - nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` (oder `$remote_addr`)
+  - Caddy: `reverse_proxy` macht das standardmäßig.
+  Ohne einen solchen Proxy könnte ein Besucher seine IP fälschen und das Formular-Limit pro Besucher umgehen.
+- **www-Weiterleitung**: `www.cvb-office.de` → `https://cvb-office.de` (permanent) ist in `next.config.mjs` eingebaut. HTTPS-Zwang zusätzlich im Proxy einrichten.
+- **Backups (täglich, 7 Tage aufbewahren)**: PostgreSQL-Datenbank (bzw. `backend/data/`) und `backend/uploads/`. Einmal eine Wiederherstellung testen.
+- **Hosting**: Das Backend braucht eine dauerhafte Festplatte für `uploads/` (und `data/` im Dateimodus). Serverless-Hosting wie Vercel ist für das Backend nicht geeignet.
 
 ---
 
 ## 📦 Verfügbare Skripte & Befehle
 
 ### Frontend (`frontend/`)
-- `npm run dev` – Startet den Next.js Entwicklungsserver auf Port 3000
-- `npm run build` – Erstellt den optimierten Next.js Produktions-Build
-- `npm run start` – Startet den Produktionsserver auf Port 3000
+- `npm run dev` – Next.js-Entwicklungsserver auf Port 3000
+- `npm run build` – Produktions-Build
+- `npm run start` – Produktionsserver auf Port 3000
 
 ### Backend (`backend/`)
-- `npm run dev` – Startet den Express-Server im Watch-Modus (`node --watch src/server.js`)
-- `npm run start` – Startet den Express-Server für die Produktion
-- `npm run prisma:generate` – Generiert den Prisma-Client
-- `npm run prisma:push` – Synchronisiert das Prisma-Schema mit einer PostgreSQL-Datenbank
+- `npm run dev` – Express im Watch-Modus
+- `npm run start` – Express für die Produktion
+- `npm run admin:create -- <email> <passwort>` – Admin anlegen oder neues Passwort setzen
+- `npm run admin:create -- <email> --disable-2fa` – Zwei-Schritt-Anmeldung ausschalten (Handy verloren)
+- `npm run content:remove-claims` – zeigt unbestätigte Werbeaussagen in bereits gespeicherten Inhalten; mit `-- --apply` werden sie entfernt (vorheriger Stand bleibt in der Versionshistorie)
+- `npm run prisma:generate` / `npm run prisma:push` – Prisma-Client erzeugen / Schema mit PostgreSQL abgleichen
+- `npm run seed` – leere PostgreSQL-Datenbank mit Standardwerten füllen
 
----
 
 ## 📖 Dokumentation
 

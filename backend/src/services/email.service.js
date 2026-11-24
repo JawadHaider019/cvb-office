@@ -1,91 +1,167 @@
 import nodemailer from 'nodemailer';
 import dotenv from 'dotenv';
 dotenv.config();
-export async function sendClientAlertEmail(payload) {
-    const { email, vehicleCount, createdAt, priceConsentText, contactName, phone } = payload;
-    const adminLink = process.env.ADMIN_URL || 'https://cvb-office.de/#admin';
-    const subject = `[CVB-Office] Neue Anfrage: ${vehicleCount} Fahrzeuge – ${email}`;
-    const contactInfo = [
-        contactName ? `Ansprechpartner: ${contactName}` : null,
-        phone ? `Telefon: ${phone}` : null,
-    ]
-        .filter(Boolean)
-        .join('\n');
-    const textBody = `Hallo Detlef,\n\nüber cvb-office.de ist eine neue Anfrage eingegangen.\n\nE-Mail: ${email}\nAnzahl Fahrzeuge: ${vehicleCount}\n${contactInfo ? contactInfo + '\n' : ''}Eingegangen am: ${createdAt}\nPreis bestätigt: Ja (${priceConsentText})\nDatenschutz-Einwilligung: Ja\n\nZur Anfrage im Admin-Bereich: ${adminLink}\n\nViele Grüße\nCVB-Office Vermieter-Office`;
-    const htmlBody = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #384808; border-radius: 12px; background-color: #F4F2E6; color: #384808;">
-      <h2 style="color: #384808; border-bottom: 2px solid #A09048; padding-bottom: 8px;">Neue CVB-Office-Anfrage</h2>
-      <p>Hallo Detlef,</p>
-      <p>über <strong>cvb-office.de</strong> ist eine neue Anfrage eingegangen.</p>
-      <table style="width: 100%; border-collapse: collapse; margin: 16px 0; background-color: #FFFFFF; border-radius: 8px; overflow: hidden;">
-        <tr>
-          <td style="padding: 10px; border-bottom: 1px solid #e0e0e0; font-weight: bold; width: 35%;">E-Mail:</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;">${email}</td>
-        </tr>
-        <tr>
-          <td style="padding: 10px; border-bottom: 1px solid #e0e0e0; font-weight: bold;">Anzahl Fahrzeuge:</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;">${vehicleCount}</td>
-        </tr>
-        ${contactName
-        ? `<tr>
-                <td style="padding: 10px; border-bottom: 1px solid #e0e0e0; font-weight: bold;">Ansprechpartner:</td>
-                <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;">${contactName}</td>
-              </tr>`
-        : ''}
-        ${phone
-        ? `<tr>
-                <td style="padding: 10px; border-bottom: 1px solid #e0e0e0; font-weight: bold;">Telefon:</td>
-                <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;">${phone}</td>
-              </tr>`
-        : ''}
-        <tr>
-          <td style="padding: 10px; border-bottom: 1px solid #e0e0e0; font-weight: bold;">Eingegangen am:</td>
-          <td style="padding: 10px; border-bottom: 1px solid #e0e0e0;">${createdAt}</td>
-        </tr>
-        <tr>
-          <td style="padding: 10px; font-weight: bold; vertical-align: top;">Preis bestätigt:</td>
-          <td style="padding: 10px; font-size: 12px; color: #585828;">Ja (${priceConsentText})</td>
-        </tr>
-      </table>
-      <p style="margin: 20px 0;">
-        <a href="${adminLink}" style="background-color: #384808; color: #FFFFFF; padding: 10px 20px; text-decoration: none; border-radius: 999px; font-weight: bold; font-size: 13px;">
-          Zur Anfrage im Admin-Bereich
-        </a>
-      </p>
-      <p style="font-size: 12px; color: #585828; margin-top: 30px; border-top: 1px solid #A09048; padding-top: 12px;">
-        Viele Grüße<br/>
-        <strong>CVB-Office</strong>
-      </p>
-    </div>
-  `;
+
+/** Escape user-supplied values before they go into HTML email. */
+export function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+/** Strip CR/LF so values cannot inject extra mail headers. */
+const headerSafe = (v) => String(v ?? '').replace(/[\r\n]+/g, ' ').trim();
+
+export function formatGermanDateTime(date) {
+    const d = date instanceof Date ? date : new Date(date);
+    if (Number.isNaN(d.getTime())) return String(date);
+    return d.toLocaleString('de-DE', {
+        timeZone: 'Europe/Berlin',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    }) + ' Uhr';
+}
+
+export function parseRecipientList(value) {
+    const re = /^[^\s@<>()"',;]+@[^\s@<>()"',;]+\.[^\s@<>()"',;]+$/;
+    return String(value || '')
+        .split(/[,;\s]+/)
+        .map((s) => s.trim().toLowerCase())
+        .filter((s) => re.test(s));
+}
+
+let cachedTransport = null;
+function getTransport() {
     const host = process.env.SMTP_HOST;
     const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASS;
-    const port = parseInt(process.env.SMTP_PORT || '587', 10);
-    const recipient = process.env.ALERT_EMAIL || 'info@caravan-vermieter-bund.de';
-    if (!host || !user) {
-        console.log(`[SMTP Notice] Kein externer SMTP-Server konfiguriert. Benachrichtigung simuliert:`);
-        console.log(`[E-Mail an ${recipient}] Betreff: ${subject}`);
-        return { success: true };
-    }
-    try {
-        const transporter = nodemailer.createTransport({
+    if (!host || !user) return null;
+    if (!cachedTransport) {
+        const port = parseInt(process.env.SMTP_PORT || '587', 10);
+        cachedTransport = nodemailer.createTransport({
             host,
             port,
             secure: port === 465,
-            auth: { user, pass },
+            auth: { user, pass: process.env.SMTP_PASS },
         });
-        await transporter.sendMail({
-            from: `"CVB-Office" <${process.env.SMTP_FROM || 'no-reply@cvb-office.de'}>`,
-            to: recipient,
-            subject,
-            text: textBody,
-            html: htmlBody,
+    }
+    return cachedTransport;
+}
+
+/**
+ * Sends one email (plain text + simple HTML, brief 9.9).
+ * Without SMTP settings the email is only logged (development) and counts as sent.
+ */
+export async function sendMail({ to, subject, text, html, senderName }) {
+    const recipients = Array.isArray(to) ? to : [to];
+    const transport = getTransport();
+    if (!transport) {
+        if (process.env.NODE_ENV === 'production') {
+            return { success: false, error: 'Kein SMTP-Server konfiguriert.' };
+        }
+        console.log(`[SMTP Hinweis] Kein SMTP-Server konfiguriert. E-Mail simuliert an ${recipients.join(', ')}: ${subject}`);
+        return { success: true, simulated: true };
+    }
+    try {
+        await transport.sendMail({
+            from: `"${headerSafe(senderName || 'CVB-Office').replace(/"/g, '')}" <${process.env.SMTP_FROM || 'no-reply@cvb-office.de'}>`,
+            to: recipients.join(', '),
+            subject: headerSafe(subject),
+            text,
+            html,
         });
         return { success: true };
     }
     catch (err) {
-        console.error('[SMTP Error] Fehler beim Versenden der Benachrichtigungs-E-Mail:', err);
+        console.error('[SMTP Fehler] E-Mail konnte nicht gesendet werden:', err?.message);
         return { success: false, error: err?.message || 'SMTP-Sendefehler' };
     }
+}
+
+function adminBaseUrl() {
+    return (process.env.PUBLIC_URL || 'https://cvb-office.de').replace(/\/+$/, '');
+}
+
+/** Alert email to the client (Appendix C.1). */
+export async function sendClientAlertEmail(payload, settings = {}) {
+    const { email, vehicleCount, createdAt, priceConsentText } = payload;
+    const adminLink = `${adminBaseUrl()}/admin`;
+    const when = formatGermanDateTime(createdAt);
+    const recipients = parseRecipientList(settings.alertEmail);
+    if (recipients.length === 0) recipients.push(...parseRecipientList(process.env.ALERT_EMAIL || 'info@caravan-vermieter-bund.de'));
+
+    const subject = `Neue CVB-Office-Anfrage: ${email} (${vehicleCount} Fahrzeuge)`;
+
+    const text = [
+        'Hallo Detlef,',
+        '',
+        'über cvb-office.de ist eine neue Anfrage eingegangen.',
+        '',
+        `E-Mail: ${email}`,
+        `Anzahl Fahrzeuge: ${vehicleCount}`,
+        `Eingegangen am: ${when}`,
+        `Preis bestätigt: Ja (${priceConsentText})`,
+        '',
+        `Zur Anfrage im Admin-Bereich: ${adminLink}`,
+        '',
+        'Viele Grüße',
+        'CVB-Office',
+    ].join('\n');
+
+    const row = (label, value, small = false) => `
+        <tr>
+          <td style="padding:10px;border-bottom:1px solid #e0e0e0;font-weight:bold;width:35%;vertical-align:top;">${escapeHtml(label)}</td>
+          <td style="padding:10px;border-bottom:1px solid #e0e0e0;${small ? 'font-size:12px;color:#585828;' : ''}">${escapeHtml(value)}</td>
+        </tr>`;
+
+    const html = `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;border:1px solid #384808;border-radius:12px;background-color:#F4F2E6;color:#384808;">
+      <h2 style="color:#384808;border-bottom:2px solid #A09048;padding-bottom:8px;">Neue CVB-Office-Anfrage</h2>
+      <p>Hallo Detlef,</p>
+      <p>über <strong>cvb-office.de</strong> ist eine neue Anfrage eingegangen.</p>
+      <table style="width:100%;border-collapse:collapse;margin:16px 0;background-color:#FFFFFF;">
+        ${row('E-Mail:', email)}
+        ${row('Anzahl Fahrzeuge:', vehicleCount)}
+        ${row('Eingegangen am:', when)}
+        ${row('Preis bestätigt:', `Ja (${priceConsentText})`, true)}
+      </table>
+      <p style="margin:20px 0;">
+        <a href="${escapeHtml(adminLink)}" style="background-color:#384808;color:#FFFFFF;padding:10px 20px;text-decoration:none;border-radius:999px;font-weight:bold;font-size:13px;">Zur Anfrage im Admin-Bereich</a>
+      </p>
+      <p style="font-size:12px;color:#585828;margin-top:30px;border-top:1px solid #A09048;padding-top:12px;">Viele Grüße<br/><strong>CVB-Office</strong></p>
+    </div>`;
+
+    return sendMail({ to: recipients, subject, text, html, senderName: settings.senderName });
+}
+
+/** Password reset email for the admin. */
+export async function sendPasswordResetEmail(to, token, settings = {}) {
+    const link = `${adminBaseUrl()}/admin?reset=${encodeURIComponent(token)}`;
+    const subject = 'CVB-Office: Passwort zurücksetzen';
+    const text = [
+        'Hallo,',
+        '',
+        'für Deinen Zugang zum CVB-Office-Admin-Bereich wurde ein neues Passwort angefordert.',
+        'Über diesen Link kannst Du ein neues Passwort festlegen (gültig für 1 Stunde):',
+        '',
+        link,
+        '',
+        'Wenn Du das nicht warst, kannst Du diese E-Mail einfach ignorieren.',
+        '',
+        'Viele Grüße',
+        'CVB-Office',
+    ].join('\n');
+    const html = `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;border:1px solid #384808;border-radius:12px;background-color:#F4F2E6;color:#384808;">
+      <h2 style="color:#384808;">Passwort zurücksetzen</h2>
+      <p>Für Deinen Zugang zum CVB-Office-Admin-Bereich wurde ein neues Passwort angefordert.</p>
+      <p style="margin:20px 0;"><a href="${escapeHtml(link)}" style="background-color:#384808;color:#FFFFFF;padding:10px 20px;text-decoration:none;border-radius:999px;font-weight:bold;font-size:13px;">Neues Passwort festlegen</a></p>
+      <p style="font-size:12px;color:#585828;">Der Link ist 1 Stunde gültig. Wenn Du das nicht warst, kannst Du diese E-Mail ignorieren.</p>
+    </div>`;
+    return sendMail({ to, subject, text, html, senderName: settings.senderName });
 }

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { useApp, parseRequestContact } from '../context/AppContext';
+import { useApp, parseRequestContact, PREVIEW_STORAGE_KEY } from '../context/AppContext';
 import {
   LayoutDashboard,
   Inbox,
@@ -30,6 +30,7 @@ import {
   Sparkles,
   ExternalLink,
   ChevronDown,
+  ChevronUp,
   Sliders,
   Settings,
   Image as ImageIcon,
@@ -54,6 +55,7 @@ import {
 
 // Live Homepage Section Components
 import ImageUploadField from './ImageUploadField';
+import { AdminAccountTools } from './AdminAccountTools';
 import { Header } from './Header';
 import { Hero } from './Hero';
 import { ProblemSolution } from './ProblemSolution';
@@ -67,12 +69,157 @@ import { SignUpForm } from './SignUpForm';
 import { FaqAccordion, FAQ_CATEGORIES, inferFaqCategory } from './FaqAccordion';
 import { AboutCvb } from './AboutCvb';
 import { Footer } from './Footer';
+import { defaultSiteContent } from '../data/defaultContent';
+import { scrollBehavior } from '../lib/motion';
+
+/** Dates are stored as ISO strings; older records use "YYYY-MM-DD HH:MM" (Safari needs the "T"). */
+const parseRequestDate = (value) => {
+  if (!value) return null;
+  const d = new Date(String(value).replace(/^(\d{4}-\d{2}-\d{2}) /, '$1T'));
+  return Number.isNaN(d.getTime()) ? null : d;
+};
+
+/** German date and time, e.g. "12.11.2026, 10:41 Uhr". */
+const formatGermanDateTime = (value) => {
+  const d = parseRequestDate(value);
+  return d ? `${d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })} Uhr` : '–';
+};
+
+/** Move a list item up (-1) or down (+1); order numbers are renumbered so the page shows the new order. */
+const moveItem = (list, index, dir) => {
+  const j = index + dir;
+  if (j < 0 || j >= list.length) return list;
+  const next = [...list];
+  [next[index], next[j]] = [next[j], next[index]];
+  return next.map((item, i) => ({ ...item, sort_order: i + 1, ...(item.number !== undefined ? { number: i + 1 } : {}) }));
+};
+
+/**
+ * Controls for one list item: move up/down, show/hide, delete (with "Wirklich löschen?").
+ * Leave out onToggle or onDelete to hide that button.
+ */
+const ListItemControls = ({ index, count, onMove, visible, onToggle, onDelete, itemLabel = 'Eintrag', minItems = 1 }) => {
+  const btn = 'p-1 text-stone-400 hover:text-[#384808] cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed';
+  return (
+    <div className="flex items-center gap-0.5 shrink-0">
+      <button type="button" className={btn} disabled={index === 0} onClick={() => onMove(-1)} title="Nach oben" aria-label={`${itemLabel} ${index + 1} nach oben verschieben`}>
+        <ChevronUp size={16} />
+      </button>
+      <button type="button" className={btn} disabled={index === count - 1} onClick={() => onMove(1)} title="Nach unten" aria-label={`${itemLabel} ${index + 1} nach unten verschieben`}>
+        <ChevronDown size={16} />
+      </button>
+      {onToggle && (
+        <button type="button" className={btn} onClick={onToggle} title={visible ? 'Ausblenden' : 'Einblenden'} aria-label={`${itemLabel} ${index + 1} ${visible ? 'ausblenden' : 'einblenden'}`}>
+          {visible ? <Eye size={16} /> : <EyeOff size={16} />}
+        </button>
+      )}
+      {onDelete && (
+        <button
+          type="button"
+          className="p-1 text-stone-400 hover:text-red-600 cursor-pointer"
+          title={`${itemLabel} löschen`}
+          aria-label={`${itemLabel} ${index + 1} löschen`}
+          onClick={() => {
+            if (count <= minItems) {
+              window.alert(`Mindestens ${minItems === 1 ? 'ein Eintrag muss' : `${minItems} Einträge müssen`} erhalten bleiben.`);
+              return;
+            }
+            if (window.confirm(`Wirklich löschen?\n\n${itemLabel} ${index + 1} wird entfernt, sobald Du speicherst.`)) onDelete();
+          }}
+        >
+          <Trash2 size={15} />
+        </button>
+      )}
+    </div>
+  );
+};
+
+/** Editor for simple tile lists (benefits, audience): edit, reorder, show/hide, delete, add. */
+const TileListEditor = ({ items, onChange, itemLabel, newItem, max = 8, numbered = false }) => (
+  <>
+    {items.map((item, idx) => {
+      const update = (patch) => {
+        const next = [...items];
+        next[idx] = { ...next[idx], ...patch };
+        onChange(next);
+      };
+      return (
+        <div key={idx} className={`p-3 bg-[#F9F8F3] rounded-xl border border-stone-200 space-y-1.5${item.visible === false ? ' opacity-60' : ''}`}>
+          <div className="flex items-center gap-2">
+            {numbered && <span className="font-mono text-xs font-bold text-[#889028] w-6 shrink-0">{String(idx + 1).padStart(2, '0')}.</span>}
+            <input
+              type="text"
+              value={item.title || ''}
+              onChange={(e) => update({ title: e.target.value })}
+              aria-label={`${itemLabel} ${idx + 1} Titel`}
+              className="w-full px-2.5 py-1 rounded border border-stone-300 text-xs font-bold text-[#242E05] bg-white"
+            />
+            <ListItemControls
+              index={idx}
+              count={items.length}
+              itemLabel={itemLabel}
+              onMove={(dir) => onChange(moveItem(items, idx, dir))}
+              visible={item.visible !== false}
+              onToggle={() => update({ visible: item.visible === false })}
+              onDelete={() => onChange(items.filter((_, i) => i !== idx))}
+            />
+          </div>
+          <input
+            type="text"
+            value={item.text || ''}
+            onChange={(e) => update({ text: e.target.value })}
+            aria-label={`${itemLabel} ${idx + 1} Text`}
+            className="w-full px-2.5 py-1 rounded border border-stone-300 text-xs text-[#585828] bg-white"
+          />
+        </div>
+      );
+    })}
+    {items.length < max && (
+      <button
+        type="button"
+        onClick={() => onChange([...items, { ...newItem, visible: true }])}
+        className="w-full py-2.5 rounded-xl border-2 border-dashed border-[#A09048]/40 text-xs font-bold text-[#384808] hover:bg-[#F4F2E6] transition-colors cursor-pointer"
+      >
+        + {itemLabel} hinzufügen
+      </button>
+    )}
+  </>
+);
+
+/** One settings field with label and help text (brief 8.1: short help under every field). */
+const SettingInput = ({ label, help, value, onChange, type = 'text', multiline = false }) => {
+  const id = React.useId();
+  const cls = 'w-full px-4 py-3 rounded-2xl border border-[#A09048]/35 text-sm font-medium bg-white';
+  return (
+    <div>
+      <label htmlFor={id} className="block font-spartan font-bold text-xs uppercase tracking-wider text-[#242E05] mb-1.5">
+        {label}
+      </label>
+      {multiline ? (
+        <textarea id={id} rows={3} value={value || ''} onChange={(e) => onChange(e.target.value)} className={`${cls} leading-relaxed`} />
+      ) : (
+        <input id={id} type={type} value={value || ''} onChange={(e) => onChange(e.target.value)} className={`${cls}${type === 'url' ? ' font-mono text-xs' : ''}`} />
+      )}
+      {help && <span className="text-[11px] text-[#585828] mt-1 block">{help}</span>}
+    </div>
+  );
+};
+
+// Testimonials: three editable slots. Only real, approved quotes belong here; empty slots are
+// not shown on the public page.
+const testimonialSlots = (list) => (Array.isArray(list) && list.length > 0
+  ? list
+  : [1, 2, 3].map((i) => ({ num: '0' + i, title: '', region: '', quote: '' })));
 
 export const AdminPanel = () => {
   const {
     isAdminLoggedIn,
+    authChecked,
     loginAdmin,
+    verifyLoginCode,
     changeAdminPassword,
+    requestPasswordReset,
+    resetAdminPassword,
     logoutAdmin,
     setCurrentView,
     requests,
@@ -102,15 +249,34 @@ export const AdminPanel = () => {
   const [editingSection, setEditingSection] = useState(null);
 
   // Login form state
-  const [loginEmail, setLoginEmail] = useState('detlef@caravan-vermieter-bund.de');
-  const [loginPassword, setLoginPassword] = useState('cvb-office-2026');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loginError, setLoginError] = useState(null);
   const [showForgotNotice, setShowForgotNotice] = useState(false);
+  const [forgotNoticeText, setForgotNoticeText] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  // Two-step login: password was right, code still needed
+  const [twoStepToken, setTwoStepToken] = useState(null);
+  const [twoStepCode, setTwoStepCode] = useState('');
+  // Password reset link from the email: /admin?reset=<token>
+  const [resetToken, setResetToken] = useState(null);
+  const [resetPassword, setResetPasswordValue] = useState('');
+  const [resetPasswordConfirm, setResetPasswordConfirm] = useState('');
+
+  useEffect(() => {
+    try {
+      const token = new URLSearchParams(window.location.search).get('reset');
+      if (token) setResetToken(token);
+    } catch {}
+  }, []);
 
   // Request CRM state
   const [searchEmail, setSearchEmail] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [sortOrder, setSortOrder] = useState('desc');
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [tempNote, setTempNote] = useState('');
 
@@ -145,6 +311,17 @@ export const AdminPanel = () => {
     setSettingsDraft(generalSettings);
   }, [generalSettings]);
 
+  // While no editing drawer is open, all drafts follow the saved data. Otherwise a screen opened
+  // before the server data arrived could save outdated values over the client's content.
+  useEffect(() => {
+    if (editingSection) return;
+    setContentDraft(content);
+    setPriceDraft(priceSettings);
+    setFeaturesDraft(features);
+    setStepsDraft(steps);
+    setFaqsDraft(faqs);
+  }, [editingSection, content, priceSettings, features, steps, faqs]);
+
   // Sync all drawer drafts whenever drawer opens
   useEffect(() => {
     if (editingSection) {
@@ -160,8 +337,9 @@ export const AdminPanel = () => {
   // Mobile navigation drawer toggle
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const showSaveNotice = useCallback((msg = 'Änderungen erfolgreich gespeichert.') => {
-    setSaveSuccessMsg(msg);
+  // Brief 8.1: after saving, show "Gespeichert"
+  const showSaveNotice = useCallback((msg = 'Änderungen übernommen.') => {
+    setSaveSuccessMsg(/^Gespeichert/.test(msg) ? msg : `Gespeichert – ${msg}`);
   }, []);
 
   useEffect(() => {
@@ -183,9 +361,15 @@ export const AdminPanel = () => {
         (r.notes && r.notes.toLowerCase().includes(q)) ||
         (r.id && r.id.toLowerCase().includes(q));
       const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
-      return matchesSearch && matchesStatus;
+      const created = parseRequestDate(r.created_at);
+      const matchesFrom = !dateFrom || (created && created >= new Date(`${dateFrom}T00:00:00`));
+      const matchesTo = !dateTo || (created && created <= new Date(`${dateTo}T23:59:59.999`));
+      return matchesSearch && matchesStatus && matchesFrom && matchesTo;
+    }).sort((a, b) => {
+      const diff = (parseRequestDate(a.created_at)?.getTime() || 0) - (parseRequestDate(b.created_at)?.getTime() || 0);
+      return sortOrder === 'asc' ? diff : -diff;
     });
-  }, [requests, searchEmail, statusFilter]);
+  }, [requests, searchEmail, statusFilter, dateFrom, dateTo, sortOrder]);
 
   const newRequestsCount = useMemo(() => requests.filter((r) => r.status === 'neu').length, [requests]);
   const inProgressCount = useMemo(() => requests.filter((r) => r.status === 'in_bearbeitung').length, [requests]);
@@ -275,14 +459,23 @@ export const AdminPanel = () => {
       localStorage.setItem('cvb_office_content_backup_v1', JSON.stringify(snapshot));
       setHasBackup(true);
     } catch {}
-    updateContent(contentDraft);
-    updatePriceSettings(priceDraft);
-    updateGeneralSettings(settingsDraft);
-    setAllFeatures(featuresDraft);
-    setAllSteps(stepsDraft);
-    setAllFaqs(faqsDraft);
-    showSaveNotice(`${sectionName} erfolgreich aktualisiert und auf der Startseite angewendet!`);
+    // Only parts that really changed are saved, so the version history stays meaningful
+    const changed = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
+    const saves = [];
+    if (changed(contentDraft, content)) saves.push(updateContent(contentDraft));
+    if (changed(priceDraft, priceSettings)) saves.push(updatePriceSettings(priceDraft));
+    if (changed(settingsDraft, generalSettings)) saves.push(updateGeneralSettings(settingsDraft));
+    if (changed(featuresDraft, features)) saves.push(setAllFeatures(featuresDraft));
+    if (changed(stepsDraft, steps)) saves.push(setAllSteps(stepsDraft));
+    if (changed(faqsDraft, faqs)) saves.push(setAllFaqs(faqsDraft));
     setEditingSection(null);
+    if (saves.length === 0) {
+      setSaveSuccessMsg('Keine Änderungen – nichts zu speichern.');
+      return;
+    }
+    Promise.all(saves).then((results) => {
+      if (results.every((r) => r?.success)) showSaveNotice(`${sectionName} ist jetzt live.`);
+    });
   };
 
   // Restore snapshot from previous update
@@ -313,7 +506,7 @@ export const AdminPanel = () => {
     if (el) {
       const yOffset = -140;
       const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+      window.scrollTo({ top: y, behavior: scrollBehavior() });
     }
   };
 
@@ -333,6 +526,11 @@ export const AdminPanel = () => {
     { id: 'section-about', anchorId: 'sec-about', num: '11', label: 'Über den CVB', title: 'Teil 11: Über den Caravan-Vermieter-Bund', icon: Building2, component: <AboutCvb /> },
     { id: 'section-footer', anchorId: 'sec-footer', num: '12', label: 'Footer & Kontakt', title: 'Teil 12: Footer & Abschluss', icon: Compass, component: <Footer onOpenImpressum={() => {}} onOpenPrivacy={() => {}} /> },
   ];
+
+  // While the session is being checked, show only the background (no login-screen flash)
+  if (!isAdminLoggedIn && !authChecked) {
+    return <div className="min-h-screen w-full bg-[#1A2304]" aria-busy="true" />;
+  }
 
   // If not logged in, show Executive Login Screen
   if (!isAdminLoggedIn) {
@@ -364,17 +562,139 @@ export const AdminPanel = () => {
 
           {showForgotNotice && (
             <div className="mb-5 p-4 bg-[#F9F8F3] border border-[#A09048]/40 text-[#384808] text-xs font-medium rounded-2xl leading-relaxed">
-              Ein sicherer Anmelde-Link wurde an <strong>{loginEmail}</strong> gesendet (Simulation).
+              {forgotNoticeText}
             </div>
           )}
 
+          {resetToken ? (
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               setLoginError(null);
-              const res = loginAdmin(loginPassword);
-              if (!res.success) {
-                setLoginError(res.error || 'Ungültiges Passwort.');
+              if (resetPassword.length < 12) {
+                setLoginError('Das neue Passwort muss mindestens 12 Zeichen lang sein.');
+                return;
+              }
+              if (resetPassword !== resetPasswordConfirm) {
+                setLoginError('Die beiden Passwörter stimmen nicht überein.');
+                return;
+              }
+              setIsLoggingIn(true);
+              const res = await resetAdminPassword(resetToken, resetPassword);
+              setIsLoggingIn(false);
+              if (res.success) {
+                setResetToken(null);
+                window.history.replaceState({}, '', '/admin');
+              } else {
+                setLoginError(res.error);
+              }
+            }}
+            className="space-y-4"
+          >
+            <div>
+              <label htmlFor="reset-password" className="block font-spartan font-bold text-xs uppercase tracking-wider text-[#384808] mb-1.5">
+                Neues Passwort
+              </label>
+              <input
+                id="reset-password"
+                type="password"
+                autoComplete="new-password"
+                value={resetPassword}
+                onChange={(e) => setResetPasswordValue(e.target.value)}
+                placeholder="Mind. 12 Zeichen..."
+                className="w-full px-4 py-3 rounded-2xl border border-[#A09048]/35 text-sm font-medium text-[#242E05] bg-white focus:outline-none focus:border-[#384808] focus:ring-2 focus:ring-[#384808]/15"
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="reset-password-confirm" className="block font-spartan font-bold text-xs uppercase tracking-wider text-[#384808] mb-1.5">
+                Passwort bestätigen
+              </label>
+              <input
+                id="reset-password-confirm"
+                type="password"
+                autoComplete="new-password"
+                value={resetPasswordConfirm}
+                onChange={(e) => setResetPasswordConfirm(e.target.value)}
+                placeholder="Passwort wiederholen..."
+                className="w-full px-4 py-3 rounded-2xl border border-[#A09048]/35 text-sm font-medium text-[#242E05] bg-white focus:outline-none focus:border-[#384808] focus:ring-2 focus:ring-[#384808]/15"
+                required
+              />
+            </div>
+            <button type="submit" disabled={isLoggingIn} className="tech-cta-primary w-full justify-between h-13 text-sm mt-2">
+              <span>NEUES PASSWORT SPEICHERN</span>
+              <span className="tech-ci">
+                <ArrowRight size={17} />
+              </span>
+            </button>
+          </form>
+          ) : twoStepToken ? (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (isLoggingIn) return;
+              setLoginError(null);
+              setIsLoggingIn(true);
+              const res = await verifyLoginCode(twoStepToken, twoStepCode.replace(/\s/g, ''), loginEmail);
+              setIsLoggingIn(false);
+              if (res.success) {
+                setTwoStepToken(null);
+                setTwoStepCode('');
+              } else {
+                if (res.expired) setTwoStepToken(null);
+                setLoginError(res.error);
+              }
+            }}
+            className="space-y-4"
+          >
+            <div>
+              <label htmlFor="login-code" className="block font-spartan font-bold text-xs uppercase tracking-wider text-[#384808] mb-1.5">
+                Code aus der Authenticator-App
+              </label>
+              <input
+                id="login-code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={7}
+                autoFocus
+                value={twoStepCode}
+                onChange={(e) => setTwoStepCode(e.target.value)}
+                placeholder="123 456"
+                className="w-full px-4 py-3 rounded-2xl border border-[#A09048]/35 text-lg font-mono tracking-[0.3em] text-[#242E05] bg-white focus:outline-none focus:border-[#384808] focus:ring-2 focus:ring-[#384808]/15"
+                required
+              />
+              <span className="text-[11px] text-[#585828] mt-1 block">Öffne die App auf Deinem Handy und gib den 6-stelligen Code für CVB-Office ein.</span>
+            </div>
+            <button type="submit" disabled={isLoggingIn} className="tech-cta-primary w-full justify-between h-13 text-sm mt-2">
+              <span>CODE BESTÄTIGEN</span>
+              <span className="tech-ci">
+                <ArrowRight size={17} />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setTwoStepToken(null); setTwoStepCode(''); setLoginError(null); }}
+              className="w-full py-2.5 text-xs font-bold text-[#585828] hover:text-[#384808] text-center block cursor-pointer"
+            >
+              ← Zurück zur Anmeldung
+            </button>
+          </form>
+          ) : (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (isLoggingIn) return;
+              setLoginError(null);
+              setIsLoggingIn(true);
+              const res = await loginAdmin(loginEmail, loginPassword);
+              setIsLoggingIn(false);
+              if (res.twoStepRequired) {
+                setTwoStepToken(res.pendingToken);
+                setLoginPassword('');
+              } else if (!res.success) {
+                setLoginError(res.error || 'E-Mail oder Passwort ist falsch.');
+              } else {
+                setLoginPassword('');
               }
             }}
             className="space-y-4"
@@ -399,7 +719,22 @@ export const AdminPanel = () => {
                 </label>
                 <button
                   type="button"
-                  onClick={() => setShowForgotNotice(true)}
+                  onClick={async () => {
+                    setLoginError(null);
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail.trim())) {
+                      setShowForgotNotice(false);
+                      setLoginError('Bitte gib zuerst Deine Administrator-E-Mail-Adresse ein.');
+                      return;
+                    }
+                    const res = await requestPasswordReset(loginEmail.trim());
+                    if (res.success) {
+                      setForgotNoticeText(res.message || 'Wenn die E-Mail-Adresse bei uns hinterlegt ist, haben wir Dir einen Link zum Zurücksetzen geschickt.');
+                      setShowForgotNotice(true);
+                    } else {
+                      setShowForgotNotice(false);
+                      setLoginError(res.error);
+                    }
+                  }}
                   className="text-[11px] text-[#A09048] hover:text-[#384808] font-bold underline cursor-pointer"
                 >
                   Passwort vergessen?
@@ -427,19 +762,9 @@ export const AdminPanel = () => {
               </div>
             </div>
 
-            <div className="p-3 bg-white/80 border border-[#A09048]/30 rounded-2xl text-[11px] text-[#585828] flex items-center justify-between">
-              <span>Standard: <strong className="font-mono text-[#242E05]">cvb-office-2026</strong></span>
-              <button
-                type="button"
-                onClick={() => setLoginPassword('cvb-office-2026')}
-                className="text-[10px] font-black uppercase text-[#384808] hover:text-[#A09048] bg-[#F4F2E6] px-2.5 py-1 rounded-lg border border-[#A09048]/30 cursor-pointer"
-              >
-                Einfügen
-              </button>
-            </div>
-
             <button
               type="submit"
+              disabled={isLoggingIn}
               className="tech-cta-primary w-full justify-between h-13 text-sm mt-2"
             >
               <span>SICHER ANMELDEN</span>
@@ -456,6 +781,7 @@ export const AdminPanel = () => {
               ← Zurück zur öffentlichen Startseite
             </button>
           </form>
+          )}
         </div>
       </div>
     );
@@ -565,17 +891,19 @@ export const AdminPanel = () => {
 
         {/* Right Action Controls: Public Website & Logout */}
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setCurrentView('public')}
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener"
             className="tech-cta-primary h-10 text-xs px-3 sm:px-4 cursor-pointer"
-            title="Öffentliche Website im neuen Tab ansehen"
+            title="Öffentliche Seite im neuen Tab ansehen"
           >
-            <span className="hidden sm:inline">LIVE-WEBSITE</span>
-            <span className="sm:hidden">LIVE</span>
+            <span className="hidden sm:inline">SEITE ANSEHEN</span>
+            <span className="sm:hidden">SEITE</span>
             <span className="tech-ci w-6 h-6">
               <ArrowUpRight size={13} />
             </span>
-          </button>
+          </a>
 
           <button
             onClick={logoutAdmin}
@@ -661,7 +989,7 @@ export const AdminPanel = () => {
             type="button"
             onClick={() => {
               setSaveSuccessMsg(null);
-              setCurrentView('public');
+              window.open('/', '_blank', 'noopener');
             }}
             className="ml-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#A09048] hover:bg-[#8D7F3E] text-[#172002] font-spartan font-black text-[11px] uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
           >
@@ -1032,6 +1360,31 @@ export const AdminPanel = () => {
               </div>
             </div>
 
+            {/* Date filter & sorting (brief 8.2) */}
+            <div className="flex flex-wrap items-end gap-3 mb-6 text-xs">
+              <div>
+                <label htmlFor="req-date-from" className="block font-spartan font-bold uppercase tracking-wider text-[#384808] mb-1">Von</label>
+                <input id="req-date-from" type="date" value={dateFrom} max={dateTo || undefined} onChange={(e) => setDateFrom(e.target.value)} className="px-3 py-2 rounded-xl border border-[#A09048]/35 bg-white text-[#242E05]" />
+              </div>
+              <div>
+                <label htmlFor="req-date-to" className="block font-spartan font-bold uppercase tracking-wider text-[#384808] mb-1">Bis</label>
+                <input id="req-date-to" type="date" value={dateTo} min={dateFrom || undefined} onChange={(e) => setDateTo(e.target.value)} className="px-3 py-2 rounded-xl border border-[#A09048]/35 bg-white text-[#242E05]" />
+              </div>
+              <div>
+                <label htmlFor="req-sort" className="block font-spartan font-bold uppercase tracking-wider text-[#384808] mb-1">Sortierung</label>
+                <select id="req-sort" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="px-3 py-2 rounded-xl border border-[#A09048]/35 bg-white text-[#242E05] font-bold">
+                  <option value="desc">Neueste zuerst</option>
+                  <option value="asc">Älteste zuerst</option>
+                </select>
+              </div>
+              {(dateFrom || dateTo) && (
+                <button type="button" onClick={() => { setDateFrom(''); setDateTo(''); }} className="px-3 py-2 rounded-xl text-[#585828] hover:text-[#384808] underline cursor-pointer">
+                  Zeitraum zurücksetzen
+                </button>
+              )}
+              <span className="ml-auto text-[#585828]">{filteredRequests.length} Treffer</span>
+            </div>
+
             {/* Inquiries Table */}
             <div className="overflow-x-auto rounded-2xl border border-[#A09048]/25">
               <table className="w-full text-left text-xs sm:text-sm font-body">
@@ -1239,6 +1592,13 @@ export const AdminPanel = () => {
                       </div>
                     </div>
 
+                    {selectedRequest.email_sent === false && (
+                      <div role="alert" className="mb-5 p-4 bg-red-50 border border-red-200 text-red-800 text-xs font-semibold rounded-2xl flex items-center gap-3">
+                        <AlertTriangle size={18} className="shrink-0 text-red-600" />
+                        <span>E-Mail nicht gesendet: Die Benachrichtigung zu dieser Anfrage konnte nicht verschickt werden. Die Anfrage ist trotzdem gespeichert.</span>
+                      </div>
+                    )}
+
                     <div>
                       <label className="block font-spartan font-bold text-xs uppercase tracking-wider text-[#242E05] mb-1.5">
                         Bearbeitungsstatus
@@ -1261,11 +1621,17 @@ export const AdminPanel = () => {
 
                     <div>
                       <label className="block font-spartan font-bold text-xs uppercase tracking-wider text-[#585828] mb-1.5">
-                        Bestätigte Preiseinwilligung (BGB Nachweis):
+                        Bestätigter Preistext (Nachweis):
                       </label>
                       <div className="p-4 bg-white rounded-2xl border border-[#A09048]/30 text-xs text-[#585828] leading-relaxed italic">
                         „{selectedRequest.price_consent_text}“
                       </div>
+                      <dl className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-[#585828]">
+                        <div><dt className="inline font-bold">Preis bestätigt am: </dt><dd className="inline">{formatGermanDateTime(selectedRequest.price_consent_at || selectedRequest.created_at)}</dd></div>
+                        <div><dt className="inline font-bold">Datenschutz bestätigt am: </dt><dd className="inline">{formatGermanDateTime(selectedRequest.privacy_consent_at || selectedRequest.created_at)}</dd></div>
+                        <div><dt className="inline font-bold">Eingegangen am: </dt><dd className="inline">{formatGermanDateTime(selectedRequest.created_at)}</dd></div>
+                        <div><dt className="inline font-bold">Preis zum Zeitpunkt: </dt><dd className="inline">{Number(selectedRequest.price_monthly_net_at_signup || 0).toFixed(2).replace('.', ',')} € / {Number(selectedRequest.price_yearly_net_at_signup || 0).toFixed(2).replace('.', ',')} € netto pro Fahrzeug</dd></div>
+                      </dl>
                     </div>
 
                     <div>
@@ -1503,7 +1869,7 @@ export const AdminPanel = () => {
                                   'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
                                   '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
                                   'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
-                                  'SMARLPS GO! // 100 % DSGVO IN DEUTSCHLAND',
+                                  'TECHNOLOGIEPARTNER: SMARLPS',
                                 ];
                                 setContentDraft({
                                   ...contentDraft,
@@ -1520,7 +1886,7 @@ export const AdminPanel = () => {
                             'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
                             '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
                             'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
-                            'SMARLPS GO! // 100 % DSGVO IN DEUTSCHLAND',
+                            'TECHNOLOGIEPARTNER: SMARLPS',
                           ]).map((item, idx) => (
                             <div key={idx} className="flex items-center gap-2">
                               <span className="font-mono text-xs font-bold text-[#A09048] w-6 shrink-0">
@@ -1534,7 +1900,7 @@ export const AdminPanel = () => {
                                     'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
                                     '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
                                     'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
-                                    'SMARLPS GO! // 100 % DSGVO IN DEUTSCHLAND',
+                                    'TECHNOLOGIEPARTNER: SMARLPS',
                                   ])];
                                   list[idx] = e.target.value;
                                   setContentDraft({ ...contentDraft, tickerItems: list });
@@ -1548,7 +1914,7 @@ export const AdminPanel = () => {
                                     'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
                                     '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
                                     'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
-                                    'SMARLPS GO! // 100 % DSGVO IN DEUTSCHLAND',
+                                    'TECHNOLOGIEPARTNER: SMARLPS',
                                   ])];
                                   if (list.length > 1) {
                                     list.splice(idx, 1);
@@ -1594,7 +1960,7 @@ export const AdminPanel = () => {
                           </label>
                           <input
                             type="text"
-                            value={contentDraft.navCtaText || '14 Tage testen'}
+                            value={contentDraft.navCtaText || '14 Tage kostenlos testen'}
                             onChange={(e) => setContentDraft({ ...contentDraft, navCtaText: e.target.value })}
                             className="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-xs font-bold text-[#242E05] bg-white"
                           />
@@ -1741,7 +2107,7 @@ export const AdminPanel = () => {
                             </label>
                             <input
                               type="text"
-                              value={contentDraft.heroCtaPrimary || 'CVB-Office anfragen'}
+                              value={contentDraft.heroCtaPrimary || 'CVB-Office buchen'}
                               onChange={(e) => setContentDraft({ ...contentDraft, heroCtaPrimary: e.target.value })}
                               className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-bold text-[#242E05] bg-white"
                             />
@@ -1766,9 +2132,9 @@ export const AdminPanel = () => {
                           4 Sicherheits- &amp; Vertrauenspunkte (Trust Bar)
                         </span>
                         {(contentDraft.heroTrustItems || [
-                          { title: 'Serverstandort Deutschland', subtitle: 'Hosting in Frankfurt am Main · Höchste Ausfallsicherheit' },
-                          { title: '100 % DSGVO-konform', subtitle: 'Keine Datenweitergabe · Verschlüsselte Übertragung' },
-                          { title: 'Rechtssichere BGB-Muster', subtitle: 'Speziell für Reisemobil- & Caravan-Vermietung' },
+                          { title: 'Ein Angebot des CVB', subtitle: 'Caravan-Vermieter-Bund · über 1.000 betreute Fahrzeuge' },
+                          { title: 'Technologiepartner Smarlps', subtitle: 'Die Software hinter CVB-Office' },
+                          { title: 'Digitale Verträge', subtitle: 'Speziell für Reisemobil- & Caravan-Vermietung' },
                           { title: 'Offizieller CVB-Standard', subtitle: 'Entwickelt von Vermietern für Vermieter' },
                         ]).map((item, tIdx) => (
                           <div key={tIdx} className="p-3 bg-[#F9F8F3] rounded-xl border border-stone-200 space-y-2">
@@ -1781,9 +2147,9 @@ export const AdminPanel = () => {
                                 value={item.title}
                                 onChange={(e) => {
                                   const list = [...(contentDraft.heroTrustItems || [
-                                    { title: 'Serverstandort Deutschland', subtitle: 'Hosting in Frankfurt am Main · Höchste Ausfallsicherheit' },
-                                    { title: '100 % DSGVO-konform', subtitle: 'Keine Datenweitergabe · Verschlüsselte Übertragung' },
-                                    { title: 'Rechtssichere BGB-Muster', subtitle: 'Speziell für Reisemobil- & Caravan-Vermietung' },
+                                    { title: 'Ein Angebot des CVB', subtitle: 'Caravan-Vermieter-Bund · über 1.000 betreute Fahrzeuge' },
+                                    { title: 'Technologiepartner Smarlps', subtitle: 'Die Software hinter CVB-Office' },
+                                    { title: 'Digitale Verträge', subtitle: 'Speziell für Reisemobil- & Caravan-Vermietung' },
                                     { title: 'Offizieller CVB-Standard', subtitle: 'Entwickelt von Vermietern für Vermieter' },
                                   ])];
                                   list[tIdx] = { ...list[tIdx], title: e.target.value };
@@ -1798,9 +2164,9 @@ export const AdminPanel = () => {
                               value={item.subtitle}
                               onChange={(e) => {
                                 const list = [...(contentDraft.heroTrustItems || [
-                                  { title: 'Serverstandort Deutschland', subtitle: 'Hosting in Frankfurt am Main · Höchste Ausfallsicherheit' },
-                                  { title: '100 % DSGVO-konform', subtitle: 'Keine Datenweitergabe · Verschlüsselte Übertragung' },
-                                  { title: 'Rechtssichere BGB-Muster', subtitle: 'Speziell für Reisemobil- & Caravan-Vermietung' },
+                                  { title: 'Ein Angebot des CVB', subtitle: 'Caravan-Vermieter-Bund · über 1.000 betreute Fahrzeuge' },
+                                  { title: 'Technologiepartner Smarlps', subtitle: 'Die Software hinter CVB-Office' },
+                                  { title: 'Digitale Verträge', subtitle: 'Speziell für Reisemobil- & Caravan-Vermietung' },
                                   { title: 'Offizieller CVB-Standard', subtitle: 'Entwickelt von Vermietern für Vermieter' },
                                 ])];
                                 list[tIdx] = { ...list[tIdx], subtitle: e.target.value };
@@ -2051,7 +2417,7 @@ export const AdminPanel = () => {
                           </label>
                           <input
                             type="text"
-                            value={contentDraft.featuresCta || 'CVB-Office anfragen'}
+                            value={contentDraft.featuresCta || 'CVB-Office buchen'}
                             onChange={(e) => setContentDraft({ ...contentDraft, featuresCta: e.target.value })}
                             className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-bold text-[#242E05] bg-white"
                           />
@@ -2065,8 +2431,8 @@ export const AdminPanel = () => {
                         </span>
                         {(contentDraft.featuresSpotlightModules || [
                           { num: '1', title: 'Flotten-Cockpit', desc: 'Alle Buchungen, Termine und Fahrzeugzustände in Echtzeit an einem zentralen Ort.', image: '/images/luxury_cockpit_tablet.jpg', imageAlt: 'Flotten-Cockpit Übersicht' },
-                          { num: '2', title: 'Digitaler Vertrag', desc: 'Geprüfte Mietverträge papierlos direkt digital unterschreiben & rechtssicher archivieren.', image: '/images/hero_motorhome_handover.jpg', imageAlt: 'Schlüsselübergabe' },
-                          { num: '3', title: 'Online-Buchungswidget', desc: 'Live-Verfügbarkeiten & provisionsfreie Direktanfragen auf Deiner eigenen Domain.', image: '/images/camper_digital_cockpit.jpg', imageAlt: 'Buchungskalender' },
+                          { num: '2', title: 'Digitaler Vertrag', desc: 'Mietverträge papierlos und direkt digital unterschreiben, als PDF abgelegt.', image: '/images/hero_motorhome_handover.jpg', imageAlt: 'Schlüsselübergabe' },
+                          { num: '3', title: 'Online-Buchungswidget', desc: 'Live-Verfügbarkeiten und Direktanfragen auf Deiner eigenen Website.', image: '/images/camper_digital_cockpit.jpg', imageAlt: 'Buchungskalender' },
                         ]).map((mod, mIdx) => (
                           <div key={mIdx} className="p-4 bg-[#F9F8F3] rounded-xl border border-stone-200 space-y-3">
                             <div className="flex items-center gap-2">
@@ -2079,8 +2445,8 @@ export const AdminPanel = () => {
                                 onChange={(e) => {
                                   const list = [...(contentDraft.featuresSpotlightModules || [
                                     { num: '1', title: 'Flotten-Cockpit', desc: 'Alle Buchungen, Termine und Fahrzeugzustände in Echtzeit an einem zentralen Ort.', image: '/images/luxury_cockpit_tablet.jpg', imageAlt: 'Flotten-Cockpit Übersicht' },
-                                    { num: '2', title: 'Digitaler Vertrag', desc: 'Geprüfte Mietverträge papierlos direkt digital unterschreiben & rechtssicher archivieren.', image: '/images/hero_motorhome_handover.jpg', imageAlt: 'Schlüsselübergabe' },
-                                    { num: '3', title: 'Online-Buchungswidget', desc: 'Live-Verfügbarkeiten & provisionsfreie Direktanfragen auf Deiner eigenen Domain.', image: '/images/camper_digital_cockpit.jpg', imageAlt: 'Buchungskalender' },
+                                    { num: '2', title: 'Digitaler Vertrag', desc: 'Mietverträge papierlos und direkt digital unterschreiben, als PDF abgelegt.', image: '/images/hero_motorhome_handover.jpg', imageAlt: 'Schlüsselübergabe' },
+                                    { num: '3', title: 'Online-Buchungswidget', desc: 'Live-Verfügbarkeiten und Direktanfragen auf Deiner eigenen Website.', image: '/images/camper_digital_cockpit.jpg', imageAlt: 'Buchungskalender' },
                                   ])];
                                   list[mIdx] = { ...list[mIdx], title: e.target.value };
                                   setContentDraft({ ...contentDraft, featuresSpotlightModules: list });
@@ -2094,8 +2460,8 @@ export const AdminPanel = () => {
                               onChange={(e) => {
                                 const list = [...(contentDraft.featuresSpotlightModules || [
                                   { num: '1', title: 'Flotten-Cockpit', desc: 'Alle Buchungen, Termine und Fahrzeugzustände in Echtzeit an einem zentralen Ort.', image: '/images/luxury_cockpit_tablet.jpg', imageAlt: 'Flotten-Cockpit Übersicht' },
-                                  { num: '2', title: 'Digitaler Vertrag', desc: 'Geprüfte Mietverträge papierlos direkt digital unterschreiben & rechtssicher archivieren.', image: '/images/hero_motorhome_handover.jpg', imageAlt: 'Schlüsselübergabe' },
-                                  { num: '3', title: 'Online-Buchungswidget', desc: 'Live-Verfügbarkeiten & provisionsfreie Direktanfragen auf Deiner eigenen Domain.', image: '/images/camper_digital_cockpit.jpg', imageAlt: 'Buchungskalender' },
+                                  { num: '2', title: 'Digitaler Vertrag', desc: 'Mietverträge papierlos und direkt digital unterschreiben, als PDF abgelegt.', image: '/images/hero_motorhome_handover.jpg', imageAlt: 'Schlüsselübergabe' },
+                                  { num: '3', title: 'Online-Buchungswidget', desc: 'Live-Verfügbarkeiten und Direktanfragen auf Deiner eigenen Website.', image: '/images/camper_digital_cockpit.jpg', imageAlt: 'Buchungskalender' },
                                 ])];
                                 list[mIdx] = { ...list[mIdx], desc: e.target.value };
                                 setContentDraft({ ...contentDraft, featuresSpotlightModules: list });
@@ -2109,8 +2475,8 @@ export const AdminPanel = () => {
                               onChange={(newImg) => {
                                 const list = [...(contentDraft.featuresSpotlightModules || [
                                   { num: '1', title: 'Flotten-Cockpit', desc: 'Alle Buchungen, Termine und Fahrzeugzustände in Echtzeit an einem zentralen Ort.', image: '/images/luxury_cockpit_tablet.jpg', imageAlt: 'Flotten-Cockpit Übersicht' },
-                                  { num: '2', title: 'Digitaler Vertrag', desc: 'Geprüfte Mietverträge papierlos direkt digital unterschreiben & rechtssicher archivieren.', image: '/images/hero_motorhome_handover.jpg', imageAlt: 'Schlüsselübergabe' },
-                                  { num: '3', title: 'Online-Buchungswidget', desc: 'Live-Verfügbarkeiten & provisionsfreie Direktanfragen auf Deiner eigenen Domain.', image: '/images/camper_digital_cockpit.jpg', imageAlt: 'Buchungskalender' },
+                                  { num: '2', title: 'Digitaler Vertrag', desc: 'Mietverträge papierlos und direkt digital unterschreiben, als PDF abgelegt.', image: '/images/hero_motorhome_handover.jpg', imageAlt: 'Schlüsselübergabe' },
+                                  { num: '3', title: 'Online-Buchungswidget', desc: 'Live-Verfügbarkeiten und Direktanfragen auf Deiner eigenen Website.', image: '/images/camper_digital_cockpit.jpg', imageAlt: 'Buchungskalender' },
                                 ])];
                                 list[mIdx] = { ...list[mIdx], image: newImg };
                                 setContentDraft({ ...contentDraft, featuresSpotlightModules: list });
@@ -2119,8 +2485,8 @@ export const AdminPanel = () => {
                               onAltChange={(newAlt) => {
                                 const list = [...(contentDraft.featuresSpotlightModules || [
                                   { num: '1', title: 'Flotten-Cockpit', desc: 'Alle Buchungen, Termine und Fahrzeugzustände in Echtzeit an einem zentralen Ort.', image: '/images/luxury_cockpit_tablet.jpg', imageAlt: 'Flotten-Cockpit Übersicht' },
-                                  { num: '2', title: 'Digitaler Vertrag', desc: 'Geprüfte Mietverträge papierlos direkt digital unterschreiben & rechtssicher archivieren.', image: '/images/hero_motorhome_handover.jpg', imageAlt: 'Schlüsselübergabe' },
-                                  { num: '3', title: 'Online-Buchungswidget', desc: 'Live-Verfügbarkeiten & provisionsfreie Direktanfragen auf Deiner eigenen Domain.', image: '/images/camper_digital_cockpit.jpg', imageAlt: 'Buchungskalender' },
+                                  { num: '2', title: 'Digitaler Vertrag', desc: 'Mietverträge papierlos und direkt digital unterschreiben, als PDF abgelegt.', image: '/images/hero_motorhome_handover.jpg', imageAlt: 'Schlüsselübergabe' },
+                                  { num: '3', title: 'Online-Buchungswidget', desc: 'Live-Verfügbarkeiten und Direktanfragen auf Deiner eigenen Website.', image: '/images/camper_digital_cockpit.jpg', imageAlt: 'Buchungskalender' },
                                 ])];
                                 list[mIdx] = { ...list[mIdx], imageAlt: newAlt };
                                 setContentDraft({ ...contentDraft, featuresSpotlightModules: list });
@@ -2192,32 +2558,19 @@ export const AdminPanel = () => {
                                   }}
                                   className="w-full px-2.5 py-1 text-xs font-spartan font-bold text-[#242E05] border border-stone-300 rounded bg-white"
                                 />
-                                <button
-                                  type="button"
-                                  onClick={() => {
+                                <ListItemControls
+                                  index={fIdx}
+                                  count={featuresDraft.length}
+                                  itemLabel="Karte"
+                                  onMove={(dir) => setFeaturesDraft(moveItem(featuresDraft, fIdx, dir))}
+                                  visible={feat.visible !== false}
+                                  onToggle={() => {
                                     const next = [...featuresDraft];
-                                    next[fIdx] = { ...next[fIdx], visible: !next[fIdx].visible };
+                                    next[fIdx] = { ...next[fIdx], visible: next[fIdx].visible === false };
                                     setFeaturesDraft(next);
                                   }}
-                                  className="p-1 text-stone-400 hover:text-[#384808] cursor-pointer"
-                                  title={feat.visible ? 'Ausblenden' : 'Einblenden'}
-                                >
-                                  {feat.visible ? <Eye size={16} /> : <EyeOff size={16} />}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (featuresDraft.length <= 1) {
-                                      alert('Mindestens eine Systemkarte muss erhalten bleiben.');
-                                      return;
-                                    }
-                                    setFeaturesDraft(featuresDraft.filter((item) => item.id !== feat.id));
-                                  }}
-                                  className="p-1 text-stone-400 hover:text-red-600 cursor-pointer"
-                                  title="Karte löschen"
-                                >
-                                  <Trash2 size={15} />
-                                </button>
+                                  onDelete={() => setFeaturesDraft(featuresDraft.filter((item) => item.id !== feat.id))}
+                                />
                               </div>
                               <textarea
                                 rows={2}
@@ -2411,7 +2764,7 @@ export const AdminPanel = () => {
                           </label>
                           {(contentDraft.blockBFeatures || [
                             { num: '01', title: 'Zentrales Cockpit', text: 'Alle Termine, Verträge und Fahrzeugstatus in Echtzeit auf einen Blick.' },
-                            { num: '02', title: 'Digitale Verträge', text: 'Rechtssichere Mietverträge, Protokolle und Rechnungen sekundenschnell als PDF.' },
+                            { num: '02', title: 'Digitale Verträge', text: 'Mietverträge, Bestätigungen und Protokolle als PDF.' },
                             { num: '03', title: 'Standorte & Partnerflotten', text: 'Mehrere Übergabestationen oder Partnerflotten mit klarer Trennung verwalten.' },
                           ]).map((fItem, fIdx) => (
                             <div key={fIdx} className="p-3 bg-[#F9F8F3] rounded-xl border border-stone-200 space-y-1.5">
@@ -2421,7 +2774,7 @@ export const AdminPanel = () => {
                                 onChange={(e) => {
                                   const list = [...(contentDraft.blockBFeatures || [
                                     { num: '01', title: 'Zentrales Cockpit', text: 'Alle Termine, Verträge und Fahrzeugstatus in Echtzeit auf einen Blick.' },
-                                    { num: '02', title: 'Digitale Verträge', text: 'Rechtssichere Mietverträge, Protokolle und Rechnungen sekundenschnell als PDF.' },
+                                    { num: '02', title: 'Digitale Verträge', text: 'Mietverträge, Bestätigungen und Protokolle als PDF.' },
                                     { num: '03', title: 'Standorte & Partnerflotten', text: 'Mehrere Übergabestationen oder Partnerflotten mit klarer Trennung verwalten.' },
                                   ])];
                                   list[fIdx] = { ...list[fIdx], title: e.target.value };
@@ -2435,7 +2788,7 @@ export const AdminPanel = () => {
                                 onChange={(e) => {
                                   const list = [...(contentDraft.blockBFeatures || [
                                     { num: '01', title: 'Zentrales Cockpit', text: 'Alle Termine, Verträge und Fahrzeugstatus in Echtzeit auf einen Blick.' },
-                                    { num: '02', title: 'Digitale Verträge', text: 'Rechtssichere Mietverträge, Protokolle und Rechnungen sekundenschnell als PDF.' },
+                                    { num: '02', title: 'Digitale Verträge', text: 'Mietverträge, Bestätigungen und Protokolle als PDF.' },
                                     { num: '03', title: 'Standorte & Partnerflotten', text: 'Mehrere Übergabestationen oder Partnerflotten mit klarer Trennung verwalten.' },
                                   ])];
                                   list[fIdx] = { ...list[fIdx], text: e.target.value };
@@ -2492,10 +2845,10 @@ export const AdminPanel = () => {
                           Die 4 Prozess-Schritte
                         </span>
                         {stepsDraft.map((st, sIdx) => (
-                          <div key={st.id} className="p-4 bg-[#F9F8F3] rounded-2xl border border-stone-200 space-y-2">
+                          <div key={st.id} className={`p-4 bg-[#F9F8F3] rounded-2xl border border-stone-200 space-y-2${st.visible === false ? ' opacity-60' : ''}`}>
                             <div className="flex items-center gap-2">
                               <span className="w-6 h-6 rounded-full bg-[#384808] text-white font-spartan font-black text-xs flex items-center justify-center shrink-0">
-                                {st.number}
+                                {sIdx + 1}
                               </span>
                               <input
                                 type="text"
@@ -2506,6 +2859,19 @@ export const AdminPanel = () => {
                                   setStepsDraft(next);
                                 }}
                                 className="w-full px-3 py-1 text-xs font-spartan font-bold text-[#242E05] border border-stone-300 rounded-lg bg-white"
+                              />
+                              <ListItemControls
+                                index={sIdx}
+                                count={stepsDraft.length}
+                                itemLabel="Schritt"
+                                onMove={(dir) => setStepsDraft(moveItem(stepsDraft, sIdx, dir))}
+                                visible={st.visible !== false}
+                                onToggle={() => {
+                                  const next = [...stepsDraft];
+                                  next[sIdx] = { ...next[sIdx], visible: next[sIdx].visible === false };
+                                  setStepsDraft(next);
+                                }}
+                                onDelete={() => setStepsDraft(stepsDraft.filter((item) => item.id !== st.id).map((item, i) => ({ ...item, number: i + 1 })))}
                               />
                             </div>
                             <textarea
@@ -2520,6 +2886,18 @@ export const AdminPanel = () => {
                             />
                           </div>
                         ))}
+                        {stepsDraft.length < 8 && (
+                          <button
+                            type="button"
+                            onClick={() => setStepsDraft([
+                              ...stepsDraft,
+                              { id: `s-${Date.now()}`, number: stepsDraft.length + 1, title: 'Neuer Schritt', text: '', icon: 'FileCheck', visible: true },
+                            ])}
+                            className="w-full py-2.5 rounded-xl border-2 border-dashed border-[#A09048]/40 text-xs font-bold text-[#384808] hover:bg-[#F4F2E6] transition-colors cursor-pointer"
+                          >
+                            + Schritt hinzufügen
+                          </button>
+                        )}
                       </div>
 
                       {/* Callout Box Unten */}
@@ -2607,58 +2985,15 @@ export const AdminPanel = () => {
                         {/* 6 Vorteile List */}
                         <div className="space-y-2 pt-2">
                           <label className="block font-spartan font-bold text-xs uppercase text-[#242E05]">
-                            6 durchnummerierte Vorteile
+                            Vorteile (Kacheln)
                           </label>
-                          {(contentDraft.benefitsList || [
-                            { title: 'Weniger Aufwand', text: 'Keine Zettelwirtschaft mehr. Automatisierte Workflows sparen wertvolle Stunden pro Vermietung.' },
-                            { title: 'Schnellere Bearbeitung', text: 'Vom ersten Kundenkontakt bis zum unterschriebenen Vertrag in Minuten statt Tagen.' },
-                            { title: 'Volle Transparenz', text: 'Jederzeit exakter Überblick über Flottenauslastung, Umsätze und anstehende Übergaben.' },
-                            { title: 'Professioneller Auftritt', text: 'Modernes Buchungserlebnis für Deine Mieter und saubere, ansprechende PDF-Dokumente.' },
-                            { title: 'Keine Medienbrüche', text: 'Alle Schritte von der Buchung bis zur Schadensdokumentation in einem nahtlosen System.' },
-                            { title: 'Einfacher Einstieg', text: 'Keine komplexe IT-Installation. Sofort im Browser einsatzbereit mit persönlichem CVB-Support.' },
-                          ]).map((bItem, bIdx) => (
-                            <div key={bIdx} className="p-3 bg-[#F9F8F3] rounded-xl border border-stone-200 space-y-1.5">
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono text-xs font-bold text-[#889028] w-6 shrink-0">
-                                  0{bIdx + 1}.
-                                </span>
-                                <input
-                                  type="text"
-                                  value={bItem.title}
-                                  onChange={(e) => {
-                                    const list = [...(contentDraft.benefitsList || [
-                                      { title: 'Weniger Aufwand', text: 'Keine Zettelwirtschaft mehr. Automatisierte Workflows sparen wertvolle Stunden pro Vermietung.' },
-                                      { title: 'Schnellere Bearbeitung', text: 'Vom ersten Kundenkontakt bis zum unterschriebenen Vertrag in Minuten statt Tagen.' },
-                                      { title: 'Volle Transparenz', text: 'Jederzeit exakter Überblick über Flottenauslastung, Umsätze und anstehende Übergaben.' },
-                                      { title: 'Professioneller Auftritt', text: 'Modernes Buchungserlebnis für Deine Mieter und saubere, ansprechende PDF-Dokumente.' },
-                                      { title: 'Keine Medienbrüche', text: 'Alle Schritte von der Buchung bis zur Schadensdokumentation in einem nahtlosen System.' },
-                                      { title: 'Einfacher Einstieg', text: 'Keine komplexe IT-Installation. Sofort im Browser einsatzbereit mit persönlichem CVB-Support.' },
-                                    ])];
-                                    list[bIdx] = { ...list[bIdx], title: e.target.value };
-                                    setContentDraft({ ...contentDraft, benefitsList: list });
-                                  }}
-                                  className="w-full px-2.5 py-1 rounded border border-stone-300 text-xs font-bold text-[#242E05] bg-white"
-                                />
-                              </div>
-                              <input
-                                type="text"
-                                value={bItem.text}
-                                onChange={(e) => {
-                                  const list = [...(contentDraft.benefitsList || [
-                                    { title: 'Weniger Aufwand', text: 'Keine Zettelwirtschaft mehr. Automatisierte Workflows sparen wertvolle Stunden pro Vermietung.' },
-                                    { title: 'Schnellere Bearbeitung', text: 'Vom ersten Kundenkontakt bis zum unterschriebenen Vertrag in Minuten statt Tagen.' },
-                                    { title: 'Volle Transparenz', text: 'Jederzeit exakter Überblick über Flottenauslastung, Umsätze und anstehende Übergaben.' },
-                                    { title: 'Professioneller Auftritt', text: 'Modernes Buchungserlebnis für Deine Mieter und saubere, ansprechende PDF-Dokumente.' },
-                                    { title: 'Keine Medienbrüche', text: 'Alle Schritte von der Buchung bis zur Schadensdokumentation in einem nahtlosen System.' },
-                                    { title: 'Einfacher Einstieg', text: 'Keine komplexe IT-Installation. Sofort im Browser einsatzbereit mit persönlichem CVB-Support.' },
-                                  ])];
-                                  list[bIdx] = { ...list[bIdx], text: e.target.value };
-                                  setContentDraft({ ...contentDraft, benefitsList: list });
-                                }}
-                                className="w-full px-2.5 py-1 rounded border border-stone-300 text-xs text-[#585828] bg-white"
-                              />
-                            </div>
-                          ))}
+                          <TileListEditor
+                            items={contentDraft.benefitsList || defaultSiteContent.benefitsList || []}
+                            onChange={(list) => setContentDraft({ ...contentDraft, benefitsList: list })}
+                            itemLabel="Vorteil"
+                            numbered
+                            newItem={{ title: 'Neuer Vorteil', text: '', icon: 'Sparkles' }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -2693,11 +3028,7 @@ export const AdminPanel = () => {
                           </div>
                         </div>
 
-                        {(contentDraft.testimonials || [
-                          { num: '01', title: 'Familienbetrieb (6 Fahrzeuge)', region: 'Bayern · 50 % Zeitersparnis', quote: '„Die Video-Einweisung vorab spart uns Samstags pro Übergabe mindestens 30 Minuten. Die Mieter wissen bereits, wie Toilette und Gas funktionieren.“' },
-                          { num: '02', title: 'Wohnmobilvermietung (14 Mobile)', region: 'NRW · 0 % Provision', quote: '„Mit dem 1-Zeilen-Kalender auf unserer Website buchen Kunden direkt bei uns statt über teure Vermittlungsportale. 0 % Provision ab Tag eins.“' },
-                          { num: '03', title: 'Camper-Station (3 Vans)', region: 'Norddeutschland · Rechtssicher', quote: '„Die CVB Mietverträge und die digitale Unterschrift auf dem Tablet oder Smartphone geben uns und unseren Mietern absolute Sicherheit.“' },
-                        ]).map((testi, tIdx) => (
+                        {(testimonialSlots(contentDraft.testimonials)).map((testi, tIdx) => (
                           <div key={tIdx} className="p-3 bg-[#F9F8F3] rounded-xl border border-stone-200 space-y-2">
                             <div className="flex items-center gap-2">
                               <span className="font-mono text-xs font-bold text-[#A09048] w-6 shrink-0">
@@ -2707,11 +3038,7 @@ export const AdminPanel = () => {
                                 type="text"
                                 value={testi.title}
                                 onChange={(e) => {
-                                  const list = [...(contentDraft.testimonials || [
-                                    { num: '01', title: 'Familienbetrieb (6 Fahrzeuge)', region: 'Bayern · 50 % Zeitersparnis', quote: '„Die Video-Einweisung vorab spart uns Samstags pro Übergabe mindestens 30 Minuten. Die Mieter wissen bereits, wie Toilette und Gas funktionieren.“' },
-                                    { num: '02', title: 'Wohnmobilvermietung (14 Mobile)', region: 'NRW · 0 % Provision', quote: '„Mit dem 1-Zeilen-Kalender auf unserer Website buchen Kunden direkt bei uns statt über teure Vermittlungsportale. 0 % Provision ab Tag eins.“' },
-                                    { num: '03', title: 'Camper-Station (3 Vans)', region: 'Norddeutschland · Rechtssicher', quote: '„Die CVB Mietverträge und die digitale Unterschrift auf dem Tablet oder Smartphone geben uns und unseren Mietern absolute Sicherheit.“' },
-                                  ])];
+                                  const list = [...(testimonialSlots(contentDraft.testimonials))];
                                   list[tIdx] = { ...list[tIdx], title: e.target.value };
                                   setContentDraft({ ...contentDraft, testimonials: list });
                                 }}
@@ -2722,11 +3049,7 @@ export const AdminPanel = () => {
                                 type="text"
                                 value={testi.region}
                                 onChange={(e) => {
-                                  const list = [...(contentDraft.testimonials || [
-                                    { num: '01', title: 'Familienbetrieb (6 Fahrzeuge)', region: 'Bayern · 50 % Zeitersparnis', quote: '„Die Video-Einweisung vorab spart uns Samstags pro Übergabe mindestens 30 Minuten. Die Mieter wissen bereits, wie Toilette und Gas funktionieren.“' },
-                                    { num: '02', title: 'Wohnmobilvermietung (14 Mobile)', region: 'NRW · 0 % Provision', quote: '„Mit dem 1-Zeilen-Kalender auf unserer Website buchen Kunden direkt bei uns statt über teure Vermittlungsportale. 0 % Provision ab Tag eins.“' },
-                                    { num: '03', title: 'Camper-Station (3 Vans)', region: 'Norddeutschland · Rechtssicher', quote: '„Die CVB Mietverträge und die digitale Unterschrift auf dem Tablet oder Smartphone geben uns und unseren Mietern absolute Sicherheit.“' },
-                                  ])];
+                                  const list = [...(testimonialSlots(contentDraft.testimonials))];
                                   list[tIdx] = { ...list[tIdx], region: e.target.value };
                                   setContentDraft({ ...contentDraft, testimonials: list });
                                 }}
@@ -2738,11 +3061,7 @@ export const AdminPanel = () => {
                               rows={2}
                               value={testi.quote}
                               onChange={(e) => {
-                                const list = [...(contentDraft.testimonials || [
-                                  { num: '01', title: 'Familienbetrieb (6 Fahrzeuge)', region: 'Bayern · 50 % Zeitersparnis', quote: '„Die Video-Einweisung vorab spart uns Samstags pro Übergabe mindestens 30 Minuten. Die Mieter wissen bereits, wie Toilette und Gas funktionieren.“' },
-                                  { num: '02', title: 'Wohnmobilvermietung (14 Mobile)', region: 'NRW · 0 % Provision', quote: '„Mit dem 1-Zeilen-Kalender auf unserer Website buchen Kunden direkt bei uns statt über teure Vermittlungsportale. 0 % Provision ab Tag eins.“' },
-                                  { num: '03', title: 'Camper-Station (3 Vans)', region: 'Norddeutschland · Rechtssicher', quote: '„Die CVB Mietverträge und die digitale Unterschrift auf dem Tablet oder Smartphone geben uns und unseren Mietern absolute Sicherheit.“' },
-                                ])];
+                                const list = [...(testimonialSlots(contentDraft.testimonials))];
                                 list[tIdx] = { ...list[tIdx], quote: e.target.value };
                                 setContentDraft({ ...contentDraft, testimonials: list });
                               }}
@@ -2808,32 +3127,14 @@ export const AdminPanel = () => {
                         {/* 4 Audience Pills */}
                         <div className="space-y-2 pt-2">
                           <label className="block font-spartan font-bold text-xs uppercase text-[#242E05]">
-                            4 Zielgruppen-Pills
+                            Zielgruppen (Kacheln)
                           </label>
-                          {(contentDraft.audienceList || [
-                            { title: 'Wohnmobil- und Camper-Vermieter', text: 'Kleine und mittelgroße Betreiber sowie ambitionierte private Vermieter mit 1 bis 50+ Fahrzeugen.' },
-                            { title: 'Vermieter von Fahrzeugen & Objekten', text: 'Auch ideal geeignet für Wohnwagen, Anhänger, Camping-Equipment, Dachzelte und Zubehör.' },
-                            { title: 'Betriebe mit digitalen Buchungsprozessen', text: 'Vermieter, die ihren Kunden moderne Online-Buchung und direkte Verfügbarkeitsabfrage bieten wollen.' },
-                            { title: 'Mehrere Standorte und Flotten', text: 'Unternehmen mit mehreren Übergabestationen oder Vermiet-Partnerschaften mit klarer Rechtestruktur.' },
-                          ]).map((aud, aIdx) => (
-                            <div key={aIdx} className="p-3 bg-[#F9F8F3] rounded-xl border border-stone-200 space-y-1">
-                              <input
-                                type="text"
-                                value={aud.title}
-                                onChange={(e) => {
-                                  const list = [...(contentDraft.audienceList || [
-                                    { title: 'Wohnmobil- und Camper-Vermieter', text: 'Kleine und mittelgroße Betreiber sowie ambitionierte private Vermieter mit 1 bis 50+ Fahrzeugen.' },
-                                    { title: 'Vermieter von Fahrzeugen & Objekten', text: 'Auch ideal geeignet für Wohnwagen, Anhänger, Camping-Equipment, Dachzelte und Zubehör.' },
-                                    { title: 'Betriebe mit digitalen Buchungsprozessen', text: 'Vermieter, die ihren Kunden moderne Online-Buchung und direkte Verfügbarkeitsabfrage bieten wollen.' },
-                                    { title: 'Mehrere Standorte und Flotten', text: 'Unternehmen mit mehreren Übergabestationen oder Vermiet-Partnerschaften mit klarer Rechtestruktur.' },
-                                  ])];
-                                  list[aIdx] = { ...list[aIdx], title: e.target.value };
-                                  setContentDraft({ ...contentDraft, audienceList: list });
-                                }}
-                                className="w-full px-2.5 py-1 rounded border border-stone-300 text-xs font-bold text-[#242E05] bg-white"
-                              />
-                            </div>
-                          ))}
+                          <TileListEditor
+                            items={contentDraft.audienceList || defaultSiteContent.audienceList || []}
+                            onChange={(list) => setContentDraft({ ...contentDraft, audienceList: list })}
+                            itemLabel="Zielgruppe"
+                            newItem={{ title: 'Neue Zielgruppe', text: '', icon: 'Caravan' }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -2948,7 +3249,7 @@ export const AdminPanel = () => {
                           'Voller Funktionsumfang & Website-Buchungswidget',
                           'Digitale Vorab-Einweisung per QR-Code & Video',
                           'Unbegrenzte Buchungen, Verträge und Mieterdaten',
-                          '14 Tage kostenlos testen, keine automatische Verlängerung',
+                          '14 Tage kostenlos testen',
                         ]).map((chk, cIdx) => (
                           <div key={cIdx} className="flex items-center gap-2">
                             <span className="w-5 h-5 rounded-full bg-[#A09048] text-white font-spartan font-black text-xs flex items-center justify-center shrink-0">
@@ -2962,7 +3263,7 @@ export const AdminPanel = () => {
                                   'Voller Funktionsumfang & Website-Buchungswidget',
                                   'Digitale Vorab-Einweisung per QR-Code & Video',
                                   'Unbegrenzte Buchungen, Verträge und Mieterdaten',
-                                  '14 Tage kostenlos testen, keine automatische Verlängerung',
+                                  '14 Tage kostenlos testen',
                                 ])];
                                 list[cIdx] = e.target.value;
                                 setContentDraft({ ...contentDraft, pricesChecklist: list });
@@ -3028,7 +3329,7 @@ export const AdminPanel = () => {
                             <label className="block text-xs font-bold text-[#242E05] mb-1">Haupt-Button (Primary)</label>
                             <input
                               type="text"
-                              value={contentDraft.pricesCtaPrimary || 'CVB-Office unverbindlich anfragen'}
+                              value={contentDraft.pricesCtaPrimary || 'CVB-Office buchen'}
                               onChange={(e) => setContentDraft({ ...contentDraft, pricesCtaPrimary: e.target.value })}
                               className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-bold bg-white"
                             />
@@ -3102,7 +3403,7 @@ export const AdminPanel = () => {
                           </label>
                           <input
                             type="text"
-                            value={contentDraft.formSubmitButton || '14 Tage kostenlos testen & anfragen'}
+                            value={contentDraft.formSubmitButton || 'CVB-Office jetzt anfragen'}
                             onChange={(e) => setContentDraft({ ...contentDraft, formSubmitButton: e.target.value })}
                             className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-bold bg-white"
                           />
@@ -3278,34 +3579,19 @@ export const AdminPanel = () => {
                                   ))}
                                 </select>
                               </div>
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const next = [...faqsDraft];
-                                    next[i] = { ...next[i], visible: !next[i].visible };
-                                    setFaqsDraft(next);
-                                  }}
-                                  className="p-1 text-stone-400 hover:text-[#384808] cursor-pointer"
-                                  title={f.visible ? 'Ausblenden' : 'Einblenden'}
-                                >
-                                  {f.visible ? <Eye size={16} /> : <EyeOff size={16} />}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (faqsDraft.length <= 1) {
-                                      alert('Mindestens eine FAQ muss erhalten bleiben.');
-                                      return;
-                                    }
-                                    setFaqsDraft(faqsDraft.filter((item) => item.id !== f.id));
-                                  }}
-                                  className="p-1 text-stone-400 hover:text-red-600 cursor-pointer"
-                                  title="Frage löschen"
-                                >
-                                  <Trash2 size={16} />
-                                </button>
-                              </div>
+                              <ListItemControls
+                                index={i}
+                                count={faqsDraft.length}
+                                itemLabel="Frage"
+                                onMove={(dir) => setFaqsDraft(moveItem(faqsDraft, i, dir))}
+                                visible={f.visible !== false}
+                                onToggle={() => {
+                                  const next = [...faqsDraft];
+                                  next[i] = { ...next[i], visible: next[i].visible === false };
+                                  setFaqsDraft(next);
+                                }}
+                                onDelete={() => setFaqsDraft(faqsDraft.filter((item) => item.id !== f.id))}
+                              />
                             </div>
                             <input
                               type="text"
@@ -3374,7 +3660,7 @@ export const AdminPanel = () => {
                         <span className="font-spartan font-black text-xs uppercase text-[#384808] block pb-2 border-b border-[#A09048]/20">
                           3 Feature-Pills
                         </span>
-                        {(contentDraft.aboutPills || ['1.000+ Fahrzeuge', 'BGB-Musterverträge', 'Starkes Netzwerk']).map((pill, pIdx) => (
+                        {(contentDraft.aboutPills || ['1.000+ Fahrzeuge', 'Versicherungen & Vorlagen', 'Starkes Netzwerk']).map((pill, pIdx) => (
                           <div key={pIdx} className="flex items-center gap-2">
                             <span className="w-5 h-5 rounded-full bg-[#889028] text-white font-spartan font-black text-xs flex items-center justify-center shrink-0">
                               ✓
@@ -3383,7 +3669,7 @@ export const AdminPanel = () => {
                               type="text"
                               value={pill}
                               onChange={(e) => {
-                                const list = [...(contentDraft.aboutPills || ['1.000+ Fahrzeuge', 'BGB-Musterverträge', 'Starkes Netzwerk'])];
+                                const list = [...(contentDraft.aboutPills || ['1.000+ Fahrzeuge', 'Versicherungen & Vorlagen', 'Starkes Netzwerk'])];
                                 list[pIdx] = e.target.value;
                                 setContentDraft({ ...contentDraft, aboutPills: list });
                               }}
@@ -3458,7 +3744,7 @@ export const AdminPanel = () => {
                           <label className="block text-xs font-bold text-[#242E05] mb-1">Banner Text</label>
                           <textarea
                             rows={3}
-                            value={contentDraft.aboutBannerText || 'Gemeinsam stark im Netzwerk – wir geben unabhängigen Wohnmobil- und Caravan-Vermietern die besten Werkzeuge an die Hand. 100 % DSGVO-konform, faire Konditionen und 0 % Buchungsprovision.'}
+                            value={contentDraft.aboutBannerText || 'Gemeinsam stark im Netzwerk – wir geben unabhängigen Wohnmobil- und Caravan-Vermietern die besten Werkzeuge an die Hand.'}
                             onChange={(e) => setContentDraft({ ...contentDraft, aboutBannerText: e.target.value })}
                             className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs text-[#585828] bg-white leading-relaxed"
                           />
@@ -3516,7 +3802,8 @@ export const AdminPanel = () => {
                             <label className="block text-xs font-bold text-[#242E05] mb-1">Serverstandort</label>
                             <input
                               type="text"
-                              value={contentDraft.footerServerLocation || 'Frankfurt am Main'}
+                              value={contentDraft.footerServerLocation || ''}
+                              placeholder="Leer lassen, solange nicht bestätigt"
                               onChange={(e) => setContentDraft({ ...contentDraft, footerServerLocation: e.target.value })}
                               className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white font-bold"
                             />
@@ -3566,7 +3853,7 @@ export const AdminPanel = () => {
                             <label className="block text-xs font-bold text-[#242E05] mb-1">Button-Text Testphase</label>
                             <input
                               type="text"
-                              value={contentDraft.footerCtaText || '14 Tage testen'}
+                              value={contentDraft.footerCtaText || '14 Tage kostenlos testen'}
                               onChange={(e) => setContentDraft({ ...contentDraft, footerCtaText: e.target.value })}
                               className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs font-bold bg-white"
                             />
@@ -3590,7 +3877,7 @@ export const AdminPanel = () => {
                         </div>
                         <div>
                           <label className="block text-xs font-bold text-[#242E05] mb-1">Compliance Badges (3 Badges)</label>
-                          {(contentDraft.footerBadges || ['100 % DSGVO-KONFORM', 'HOSTING IN DEUTSCHLAND', '0 % PROVISION']).map((badge, bIdx) => (
+                          {(contentDraft.footerBadges || ['EIN ANGEBOT DES CVB', 'ÜBER 1.000 BETREUTE FAHRZEUGE', 'TECHNOLOGIEPARTNER SMARLPS']).map((badge, bIdx) => (
                             <div key={bIdx} className="flex items-center gap-2 mb-2">
                               <span className="font-mono text-xs font-bold text-[#889028] w-6 shrink-0">
                                 0{bIdx + 1}.
@@ -3599,7 +3886,7 @@ export const AdminPanel = () => {
                                 type="text"
                                 value={badge}
                                 onChange={(e) => {
-                                  const list = [...(contentDraft.footerBadges || ['100 % DSGVO-KONFORM', 'HOSTING IN DEUTSCHLAND', '0 % PROVISION'])];
+                                  const list = [...(contentDraft.footerBadges || ['EIN ANGEBOT DES CVB', 'ÜBER 1.000 BETREUTE FAHRZEUGE', 'TECHNOLOGIEPARTNER SMARLPS'])];
                                   list[bIdx] = e.target.value;
                                   setContentDraft({ ...contentDraft, footerBadges: list });
                                 }}
@@ -3621,6 +3908,32 @@ export const AdminPanel = () => {
                     className="px-5 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold cursor-pointer"
                   >
                     Abbrechen
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // Preview before publishing (brief 8.2): opens the page with these unsaved changes in a new tab
+                      try {
+                        localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify({
+                          at: Date.now(),
+                          content: contentDraft,
+                          priceSettings: priceDraft,
+                          generalSettings: settingsDraft,
+                          features: featuresDraft,
+                          steps: stepsDraft,
+                          faqs: faqsDraft,
+                        }));
+                        window.open('/?vorschau=1', '_blank', 'noopener');
+                      } catch {
+                        window.alert('Die Vorschau konnte nicht geöffnet werden (Speicher des Browsers voll oder gesperrt).');
+                      }
+                    }}
+                    className="px-4 py-2.5 rounded-xl border border-[#A09048]/50 text-[#384808] hover:bg-[#F4F2E6] text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
+                    title="Änderungen ansehen, bevor sie live gehen"
+                  >
+                    <Eye size={14} />
+                    <span>Vorschau</span>
                   </button>
 
                   <button
@@ -3677,18 +3990,18 @@ export const AdminPanel = () => {
 
             {/* Change Admin Password Form */}
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 setPwFeedback(null);
-                if (newAdminPassword.trim().length < 4) {
-                  setPwFeedback({ type: 'error', text: 'Das neue Passwort muss mindestens 4 Zeichen lang sein.' });
+                if (newAdminPassword.length < 12) {
+                  setPwFeedback({ type: 'error', text: 'Das neue Passwort muss mindestens 12 Zeichen lang sein.' });
                   return;
                 }
                 if (newAdminPassword !== confirmAdminPassword) {
                   setPwFeedback({ type: 'error', text: 'Die beiden Passwörter stimmen nicht überein.' });
                   return;
                 }
-                const res = changeAdminPassword(newAdminPassword);
+                const res = await changeAdminPassword(newAdminPassword);
                 if (res.success) {
                   setNewAdminPassword('');
                   setConfirmAdminPassword('');
@@ -3726,7 +4039,7 @@ export const AdminPanel = () => {
                     type={showNewPassword ? 'text' : 'password'}
                     value={newAdminPassword}
                     onChange={(e) => setNewAdminPassword(e.target.value)}
-                    placeholder="Mind. 4 Zeichen..."
+                    placeholder="Mind. 12 Zeichen..."
                     className="w-full px-3.5 py-2.5 rounded-xl border border-[#A09048]/35 text-xs sm:text-sm bg-white text-[#242E05] focus:outline-none focus:border-[#384808]"
                   />
                 </div>
@@ -3778,6 +4091,9 @@ export const AdminPanel = () => {
             </div>
           </div>
 
+          {/* Account tools: email, two-step login, admin users, version history */}
+          <AdminAccountTools />
+
           {/* System Settings Box */}
           <div className="bg-white rounded-[32px] p-7 sm:p-10 border border-[#A09048]/30 shadow-xs space-y-6">
             <div className="pb-6 border-b border-[#A09048]/20">
@@ -3828,6 +4144,76 @@ export const AdminPanel = () => {
                   className="w-full px-4 py-3 rounded-2xl border border-[#A09048]/35 text-sm font-medium bg-white"
                 />
               </div>
+
+              <SettingInput
+                label="Absendername der E-Mails"
+                help="So steht der Absender in der Benachrichtigungs-E-Mail, z. B. „CVB-Office“."
+                value={settingsDraft.senderName}
+                onChange={(v) => setSettingsDraft({ ...settingsDraft, senderName: v })}
+              />
+
+              <SettingInput
+                label="Erfolgsmeldung nach dem Absenden"
+                help="Diesen Text sieht ein Besucher, nachdem er das Formular abgeschickt hat."
+                value={contentDraft.successMessage}
+                onChange={(v) => setContentDraft({ ...contentDraft, successMessage: v })}
+                multiline
+              />
+
+              <div className="pt-4 border-t border-[#A09048]/20 space-y-5">
+                <h3 className="font-spartan font-black text-sm uppercase tracking-wider text-[#242E05]">Rechtliches</h3>
+                <SettingInput
+                  type="url"
+                  label="Impressum-Link"
+                  help="Die Seite, die sich im Fußbereich unter „Impressum“ öffnet."
+                  value={settingsDraft.impressumLink}
+                  onChange={(v) => setSettingsDraft({ ...settingsDraft, impressumLink: v })}
+                />
+                <SettingInput
+                  type="url"
+                  label="Datenschutz-Link"
+                  help="Die Seite, die sich im Fußbereich und im Formular unter „Datenschutzerklärung“ öffnet."
+                  value={settingsDraft.privacyLink}
+                  onChange={(v) => setSettingsDraft({ ...settingsDraft, privacyLink: v })}
+                />
+              </div>
+
+              <div className="pt-4 border-t border-[#A09048]/20 space-y-5">
+                <h3 className="font-spartan font-black text-sm uppercase tracking-wider text-[#242E05]">Soziale Netzwerke</h3>
+                <p className="text-[11px] text-[#585828] -mt-3">Leer lassen, wenn ein Netzwerk nicht angezeigt werden soll.</p>
+                <SettingInput type="url" label="Facebook" value={settingsDraft.socialFacebook} onChange={(v) => setSettingsDraft({ ...settingsDraft, socialFacebook: v })} />
+                <SettingInput type="url" label="Instagram" value={settingsDraft.socialInstagram} onChange={(v) => setSettingsDraft({ ...settingsDraft, socialInstagram: v })} />
+                <SettingInput type="url" label="LinkedIn" value={settingsDraft.socialLinkedin} onChange={(v) => setSettingsDraft({ ...settingsDraft, socialLinkedin: v })} />
+              </div>
+
+              <div className="pt-4 border-t border-[#A09048]/20 space-y-5">
+                <h3 className="font-spartan font-black text-sm uppercase tracking-wider text-[#242E05]">Google & Teilen</h3>
+                <SettingInput
+                  label="Seitentitel"
+                  help={`So erscheint die Seite bei Google und im Browser-Tab. Gut sind bis zu 60 Zeichen (jetzt: ${(settingsDraft.pageTitle || '').length}).`}
+                  value={settingsDraft.pageTitle}
+                  onChange={(v) => setSettingsDraft({ ...settingsDraft, pageTitle: v })}
+                />
+                <SettingInput
+                  label="Seitenbeschreibung"
+                  help={`Der kurze Text unter dem Titel bei Google. Gut sind bis zu 160 Zeichen (jetzt: ${(settingsDraft.pageDescription || '').length}).`}
+                  value={settingsDraft.pageDescription}
+                  onChange={(v) => setSettingsDraft({ ...settingsDraft, pageDescription: v })}
+                  multiline
+                />
+                <ImageUploadField
+                  label="Vorschaubild zum Teilen"
+                  helperText="Erscheint, wenn die Seite auf WhatsApp, Facebook oder LinkedIn geteilt wird. Ideal: 1200 × 630 Pixel. Leer = automatisches CVB-Office-Bild."
+                  value={settingsDraft.shareImage || ''}
+                  onChange={(url) => setSettingsDraft({ ...settingsDraft, shareImage: url })}
+                />
+                <ImageUploadField
+                  label="Favicon (kleines Symbol im Browser-Tab)"
+                  helperText="Quadratisches Bild, am besten PNG oder SVG. Leer = CVB-Office-Symbol."
+                  value={settingsDraft.favicon || ''}
+                  onChange={(url) => setSettingsDraft({ ...settingsDraft, favicon: url })}
+                />
+              </div>
             </div>
 
             <div className="pt-6 border-t border-[#A09048]/25 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -3845,9 +4231,12 @@ export const AdminPanel = () => {
               </button>
 
               <button
-                onClick={() => {
-                  updateGeneralSettings(settingsDraft);
-                  showSaveNotice('System-Einstellungen erfolgreich gesichert.');
+                onClick={async () => {
+                  const results = [await updateGeneralSettings(settingsDraft)];
+                  if ((contentDraft.successMessage || '') !== (content.successMessage || '')) {
+                    results.push(await updateContent({ successMessage: contentDraft.successMessage }));
+                  }
+                  if (results.every((r) => r?.success)) showSaveNotice('System-Einstellungen gespeichert.');
                 }}
                 className="tech-cta-primary h-11 text-xs px-5"
               >

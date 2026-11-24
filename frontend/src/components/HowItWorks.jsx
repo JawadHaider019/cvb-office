@@ -2,8 +2,10 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Inbox, CalendarCheck, FileCheck, ClipboardCheck, ArrowRight, Sparkles, Workflow } from 'lucide-react';
-import { motion } from 'motion/react';
 import { ScrollReveal } from './ScrollReveal';
+import { scrollBehavior } from '../lib/motion';
+import { Glow } from './Glow';
+import { reveal, hover } from '../lib/motionLite';
 const iconMap = {
     Inbox,
     CalendarCheck,
@@ -12,17 +14,17 @@ const iconMap = {
 };
 export const HowItWorks = () => {
     const { steps, content } = useApp();
-    const visibleSteps = steps.filter((s) => s.visible);
+    const visibleSteps = steps.filter((s) => s && s.visible !== false);
     const [activeStepHover, setActiveStepHover] = useState(null);
     const scrollToForm = () => {
         const el = document.getElementById('buchen');
         if (el) {
-            el.scrollIntoView({ behavior: 'smooth' });
+            el.scrollIntoView({ behavior: scrollBehavior() });
         }
     };
     return (<section id="ablauf" className="relative py-14 sm:py-24 lg:py-32 bg-[#F4F2E6] text-[#384808] border-b border-[#A09048]/25 overflow-hidden">
       {/* Background radial glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-[#A09048]/10 rounded-full blur-[130px] pointer-events-none"/>
+      <Glow className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" width={700} height={400} color="#A09048" alpha={0.1} blur={130}/>
 
       <div className="relative max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14">
         {/* Section Header: Split Left (Headline) & Right (Editorial Paragraph) */}
@@ -45,7 +47,7 @@ export const HowItWorks = () => {
 
             <div className="lg:col-span-5 xl:col-span-4 flex flex-col justify-end">
               <p className="text-sm sm:text-base text-[#585828] font-normal leading-relaxed font-body">
-                {content.stepsIntro || 'Von der ersten Buchungsanfrage über den rechtssicheren Mietvertrag bis zum digitalen Übergabeprotokoll greifen alle Schritte nahtlos ineinander – ohne Zettelwirtschaft und Medienbrüche.'}
+                {content.stepsIntro || 'Von der ersten Buchungsanfrage über den digitalen Mietvertrag bis zum digitalen Übergabeprotokoll greifen alle Schritte nahtlos ineinander – ohne Zettelwirtschaft und Medienbrüche.'}
               </p>
             </div>
           </div>
@@ -56,7 +58,7 @@ export const HowItWorks = () => {
           {visibleSteps.map((step, index) => {
             const Icon = iconMap[step.icon] || FileCheck;
             const isHovered = activeStepHover === index;
-            return (<motion.div key={step.id || index} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} onMouseEnter={() => setActiveStepHover(index)} onMouseLeave={() => setActiveStepHover(null)} whileHover={{ y: -6 }} transition={{ duration: 0.5, delay: index * 0.08, ease: 'easeOut' }} className={`relative bg-white rounded-[22px] sm:rounded-[28px] p-5 sm:p-8 border transition-all flex flex-col justify-between group overflow-hidden ${isHovered
+            return (<div key={step.id || index} {...reveal({ y: 24, duration: 0.5, delay: index * 0.08 })} onMouseEnter={() => setActiveStepHover(index)} onMouseLeave={() => setActiveStepHover(null)} {...hover({ y: -6, duration: 0.5, delay: index * 0.08 })} className={`relative bg-white rounded-[22px] sm:rounded-[28px] p-5 sm:p-8 border transition-all flex flex-col justify-between group overflow-hidden ${isHovered
                     ? 'border-[#889028] shadow-[0_20px_45px_rgba(56,72,8,0.12)]'
                     : 'border-[#A09048]/25 hover:border-[#889028] shadow-sm'}`}>
                 {/* Top Accent Hairline */}
@@ -72,7 +74,7 @@ export const HowItWorks = () => {
                     </div>
 
                     <span className={`font-spartan font-black text-3xl sm:text-4xl leading-none tracking-tight select-none transition-colors duration-300 ${isHovered ? 'text-[#A09048]/50' : 'text-[#384808]/12'}`}>
-                      0{step.number}
+                      {String(index + 1).padStart(2, '0')}
                     </span>
                   </div>
 
@@ -84,7 +86,7 @@ export const HowItWorks = () => {
                     {step.text}
                   </p>
                 </div>
-              </motion.div>);
+              </div>);
         })}
         </div>
 

@@ -5,9 +5,9 @@ export const defaultSiteContent = {
         'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
         '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
         'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
-        'SMARLPS GO! // 100 % DSGVO IN DEUTSCHLAND',
+        'TECHNOLOGIEPARTNER: SMARLPS',
     ],
-    navCtaText: '14 Tage testen',
+    navCtaText: '14 Tage kostenlos testen',
 
     // 01. Hero
     heroHeadline: 'CVB-Office: Dein digitales Vermiet-Office',
@@ -23,19 +23,19 @@ export const defaultSiteContent = {
         'Digitale Verträge als PDF',
         'Vorab-Einweisung per QR & Video',
     ],
-    heroCtaPrimary: 'CVB-Office anfragen',
+    heroCtaPrimary: 'CVB-Office buchen',
     heroCtaSecondary: '14 Tage kostenlos testen',
     heroTrustItems: [
         {
-            title: 'Serverstandort Deutschland',
-            subtitle: 'Hosting in Frankfurt am Main · Höchste Ausfallsicherheit',
+            title: 'Ein Angebot des CVB',
+            subtitle: 'Caravan-Vermieter-Bund · über 1.000 betreute Fahrzeuge',
         },
         {
-            title: '100 % DSGVO-konform',
-            subtitle: 'Keine Datenweitergabe · Verschlüsselte Übertragung',
+            title: 'Technologiepartner Smarlps',
+            subtitle: 'Die Software hinter CVB-Office',
         },
         {
-            title: 'Rechtssichere BGB-Muster',
+            title: 'Digitale Verträge',
             subtitle: 'Speziell für Reisemobil- & Caravan-Vermietung',
         },
         {
@@ -69,8 +69,8 @@ export const defaultSiteContent = {
     // 03. Funktions-Module
     featuresTag: 'HAUPTFUNKTIONEN & SYSTEM',
     featuresHeadline: 'DIE KOMPLETTLÖSUNG FÜR VERMIETER IM BUND.',
-    featuresIntro: 'Anfragen, Buchungen, rechtssichere Verträge und Fahrzeugübergaben greifen nahtlos ineinander – speziell entwickelt für Wohnmobil- und Caravan-Vermieter im CVB.',
-    featuresCta: 'CVB-Office anfragen',
+    featuresIntro: 'Anfragen, Buchungen, digitale Verträge und Fahrzeugübergaben greifen nahtlos ineinander – speziell entwickelt für Wohnmobil- und Caravan-Vermieter im CVB.',
+    featuresCta: 'CVB-Office buchen',
     featuresSpotlightModules: [
         {
             num: '1',
@@ -82,14 +82,14 @@ export const defaultSiteContent = {
         {
             num: '2',
             title: 'Digitaler Vertrag',
-            desc: 'Geprüfte Mietverträge papierlos direkt digital unterschreiben & rechtssicher archivieren.',
+            desc: 'Mietverträge papierlos und direkt digital unterschreiben, als PDF abgelegt.',
             image: '/images/hero_motorhome_handover.jpg',
             imageAlt: 'Schlüsselübergabe und digitaler Vertrag',
         },
         {
             num: '3',
             title: 'Online-Buchungswidget',
-            desc: 'Live-Verfügbarkeiten & provisionsfreie Direktanfragen auf Deiner eigenen Domain.',
+            desc: 'Live-Verfügbarkeiten und Direktanfragen auf Deiner eigenen Website.',
             image: '/images/camper_digital_cockpit.jpg',
             imageAlt: 'Online-Buchungskalender auf Website',
         },
@@ -138,7 +138,7 @@ export const defaultSiteContent = {
         {
             num: '02',
             title: 'Digitale Verträge',
-            text: 'Rechtssichere Mietverträge, Protokolle und Rechnungen sekundenschnell als PDF.',
+            text: 'Mietverträge, Bestätigungen und Protokolle als PDF.',
         },
         {
             num: '03',
@@ -150,7 +150,7 @@ export const defaultSiteContent = {
     // 05. 4-Schritte-Ablauf
     stepsTag: 'DER VERMIETPROZESS',
     stepsHeadline: 'IN 4 SCHRITTEN VON DER ANFRAGE ZUR ÜBERGABE.',
-    stepsIntro: 'Von der ersten Buchungsanfrage über den rechtssicheren Mietvertrag bis zum digitalen Übergabeprotokoll greifen alle Schritte nahtlos ineinander – ohne Zettelwirtschaft und Medienbrüche.',
+    stepsIntro: 'Von der ersten Buchungsanfrage über den digitalen Mietvertrag bis zum digitalen Übergabeprotokoll greifen alle Schritte nahtlos ineinander – ohne Zettelwirtschaft und Medienbrüche.',
     stepsCalloutTitle: 'KEIN SYSTEMBRUCH MEHR:',
     stepsCalloutText: 'Alle Schritte von der ersten Buchungsanfrage bis zum unterschriebenen Übergabeprotokoll greifen nahtlos ineinander.',
     stepsCalloutCta: 'Jetzt Prozess digitalisieren',
@@ -158,7 +158,7 @@ export const defaultSiteContent = {
     // 06. Vorteile & Zielgruppe
     benefitsTag: 'VORTEILE FÜR VERMIETER',
     benefitsHeadline: 'WARUM SICH CVB-OFFICE FÜR DEINEN BETRIEB AUSZAHLT.',
-    benefitsIntro: 'Automatisierte Abläufe, volle Kostenkontrolle und digitale Rechtssicherheit – entwickelt für den Vermietalltag ohne IT-Ballast.',
+    benefitsIntro: 'Automatisierte Abläufe, volle Kostenkontrolle und klare digitale Abläufe – entwickelt für den Vermietalltag ohne IT-Ballast.',
     benefitsCta: 'Jetzt starten',
     benefitsList: [
         {
@@ -194,26 +194,8 @@ export const defaultSiteContent = {
     ],
     testimonialsTag: 'STIMMEN AUS DER VERMIETPRAXIS',
     testimonialsHeadline: 'WAS VERMIETER AN CVB-OFFICE SCHÄTZEN.',
-    testimonials: [
-        {
-            num: '01',
-            title: 'Familienbetrieb (6 Fahrzeuge)',
-            region: 'Bayern · 50 % Zeitersparnis',
-            quote: '„Die Video-Einweisung vorab spart uns Samstags pro Übergabe mindestens 30 Minuten. Die Mieter wissen bereits, wie Toilette und Gas funktionieren.“',
-        },
-        {
-            num: '02',
-            title: 'Wohnmobilvermietung (14 Mobile)',
-            region: 'NRW · 0 % Provision',
-            quote: '„Mit dem 1-Zeilen-Kalender auf unserer Website buchen Kunden direkt bei uns statt über teure Vermittlungsportale. 0 % Provision ab Tag eins.“',
-        },
-        {
-            num: '03',
-            title: 'Camper-Station (3 Vans)',
-            region: 'Norddeutschland · Rechtssicher',
-            quote: '„Die CVB Mietverträge und die digitale Unterschrift auf dem Tablet oder Smartphone geben uns und unseren Mietern absolute Sicherheit.“',
-        },
-    ],
+    // Only real, approved customer quotes belong here (added by the client in the admin panel)
+    testimonials: [],
     audienceTag: 'ZIELGRUPPEN & FLOTTEN',
     audienceHeadline: 'FÜR JEDE VERMIETUNG GEBAUT. VOM EINZELCAMPER BIS ZUR FLOTTE.',
     audienceIntro: 'Ob Wohnmobile, Wohnwagen, Anhänger oder Dachzelte – konzipiert für digitale Direktbuchungen und einen oder mehrere Standorte mit klarer Rechtestruktur.',
@@ -245,21 +227,21 @@ export const defaultSiteContent = {
     // 07. Preise & Tarife
     pricesTag: 'TARIFE & EXKLUSIVKONDITIONEN',
     pricesHeadline: 'EINFACHE, TRANSPARENTE PREISSTRUKTUR FÜR CVB-MITGLIEDER.',
-    pricesIntro: 'Fair kalkuliert pro Fahrzeug und Monat – ohne Einrichtungsgebühr, ohne Buchungsprovisionen und 14 Tage unverbindlich testbar. Der volle Funktionsumfang gilt von Anfang an für jede Flottengröße und lässt sich jederzeit flexibel anpassen.',
+    pricesIntro: 'Fair kalkuliert pro Fahrzeug und Monat – und 14 Tage kostenlos testbar. Der volle Funktionsumfang gilt von Anfang an für jede Flottengröße und lässt sich jederzeit flexibel anpassen.',
     pricesBadge: 'CVB-MITGLIEDSTARIF',
     pricesUnit: 'netto / Fahrzeug / Monat',
     pricesChecklist: [
         'Voller Funktionsumfang & Website-Buchungswidget',
         'Digitale Vorab-Einweisung per QR-Code & Video',
         'Unbegrenzte Buchungen, Verträge und Mieterdaten',
-        '14 Tage kostenlos testen, keine automatische Verlängerung',
+        '14 Tage kostenlos testen',
     ],
-    trialPromiseLine: '14 Tage kostenlos testen, keine automatische Verlängerung',
+    trialPromiseLine: '14 Tage kostenlos testen',
     membershipTitle: 'Voraussetzung: CVB-Mitgliedschaft',
     membershipText: 'CVB-Office gibt es exklusiv für CVB-Mitglieder. Noch kein Mitglied? CVB-Mitglied wirst Du schon ab 249 € netto pro Fahrzeug und Jahr.',
     membershipLinkText: 'Jetzt Mitglied werden',
     membershipLinkUrl: 'https://caravan-vermieter-bund.de/mitglied-werden',
-    pricesCtaPrimary: 'CVB-Office unverbindlich anfragen',
+    pricesCtaPrimary: 'CVB-Office buchen',
     pricesCtaSecondary: '14 Tage kostenlos testen',
     calcTitle: 'FLOTTEN-RECHNER & ROI',
 
@@ -274,13 +256,13 @@ export const defaultSiteContent = {
     ],
     formLogo: '/images/cvb_office_logo.png',
     formLogoAlt: 'CVB-Office Logo',
-    formSubmitButton: 'Jetzt unverbindlich anfragen',
+    formSubmitButton: 'CVB-Office jetzt anfragen',
     successMessage: 'Vielen Dank! Deine Anfrage ist bei uns eingegangen. Wir melden uns in Kürze bei Dir und richten Deinen Zugang ein.',
 
     // 09. FAQ Wissensbasis
     faqTag: 'HÄUFIG GESTELLTE FRAGEN',
     faqHeadline: 'ALLES, WAS DU ZU CVB-OFFICE WISSEN MUSST.',
-    faqIntro: 'Hier findest Du verlässliche Antworten auf die wichtigsten Fragen rund um die Einführung, Mitgliedstarife, die digitale Vorab-Einweisung und die rechtssichere Digitalisierung Deiner Vermietung.',
+    faqIntro: 'Hier findest Du verlässliche Antworten auf die wichtigsten Fragen rund um die Einführung, Mitgliedstarife, die digitale Vorab-Einweisung und die Digitalisierung Deiner Vermietung.',
     faqBoxTitle: 'Noch Fragen offen?',
     faqBoxText: 'Unser CVB-Team hilft Dir gerne bei Fragen zu Funktionen, Preisen und der Umstellung Deiner Vermietung.',
     faqBoxCta: 'Team kontaktieren',
@@ -289,7 +271,7 @@ export const defaultSiteContent = {
     aboutTag: 'ÜBER DAS CVB-NETZWERK',
     aboutHeadline: 'MIT WEITSICHT GEGRÜNDET. FÜR VERMIETER GEBAUT.',
     aboutText: 'Der Caravan-Vermieter-Bund (CVB) stärkt unabhängige Vermieter mit Praxiswissen, Spezialversicherungen und einem starken Netzwerk von über 1.000 betreuten Fahrzeugen in ganz Deutschland.',
-    aboutPills: ['1.000+ Fahrzeuge', 'BGB-Musterverträge', 'Starkes Netzwerk'],
+    aboutPills: ['1.000+ Fahrzeuge', 'Versicherungen & Vorlagen', 'Starkes Netzwerk'],
     aboutLinkText: 'Mehr über den CVB erfahren',
     aboutLinkUrl: 'https://caravan-vermieter-bund.de',
     aboutImage: '/images/luxury_cockpit_tablet.jpg',
@@ -297,7 +279,7 @@ export const defaultSiteContent = {
     aboutCompany: 'Caravan-Vermieter-Bund (CVB)',
     aboutLocation: 'DS-Caravaning GmbH, Detlef Scheer · Niederkrüchten',
     aboutBannerTitle: 'Offizielles Vermieter-Office',
-    aboutBannerText: 'Gemeinsam stark im Netzwerk – wir geben unabhängigen Wohnmobil- und Caravan-Vermietern die besten Werkzeuge an die Hand. 100 % DSGVO-konform, faire Konditionen und 0 % Buchungsprovision.',
+    aboutBannerText: 'Gemeinsam stark im Netzwerk – wir geben unabhängigen Wohnmobil- und Caravan-Vermietern die besten Werkzeuge an die Hand.',
     aboutFounder: 'Detlef Scheer (Gründer & Geschäftsführer)',
     aboutFact: 'Über 1.000 betreute Fahrzeuge in Deutschland',
 
@@ -306,13 +288,13 @@ export const defaultSiteContent = {
     partnerNote: 'Technologiepartner: Smarlps',
     footerLogo: '/images/cvb_office_logo.png',
     footerLogoAlt: 'CVB-Office Logo',
-    footerDescription: 'Das offizielle digitale Vermiet-Office des Caravan-Vermieter-Bund (CVB). Entwickelt für unabhängige Wohnmobil- und Caravan-Vermieter in ganz Deutschland: rechtssichere BGB-Musterverträge, digitale Vorab-Einweisung per QR & Video, Website-Widget und zentrales Cockpit.',
-    footerServerLocation: 'Frankfurt am Main',
+    footerDescription: 'Das offizielle digitale Vermiet-Office des Caravan-Vermieter-Bund (CVB). Entwickelt für unabhängige Wohnmobil- und Caravan-Vermieter in ganz Deutschland: digitale Verträge, digitale Vorab-Einweisung per QR & Video, Website-Widget und zentrales Cockpit.',
+    footerServerLocation: '', // only shown when the client confirms a server location
     footerContactName: 'Caravan-Vermieter-Bund',
     footerContactRole: 'Detlef Scheer (Vorstand)',
-    footerCtaText: '14 Tage testen',
+    footerCtaText: '14 Tage kostenlos testen',
     footerCopyright: 'CARAVAN-VERMIETER-BUND (CVB). ALLE RECHTE VORBEHALTEN.',
-    footerBadges: ['100 % DSGVO-KONFORM', 'HOSTING IN DEUTSCHLAND', '0 % PROVISION'],
+    footerBadges: ['EIN ANGEBOT DES CVB', 'ÜBER 1.000 BETREUTE FAHRZEUGE', 'TECHNOLOGIEPARTNER SMARLPS'],
 };
 
 export const defaultPriceSettings = {
@@ -330,6 +312,15 @@ export const defaultGeneralSettings = {
     contactEmail: 'info@caravan-vermieter-bund.de',
     pageTitle: 'CVB-Office: Dein digitales Vermiet-Office',
     pageDescription: 'Anfrage, Buchung, Vertrag und Übergabe an einem Ort. Entwickelt für Wohnmobil- und Caravan-Vermieter im Caravan-Vermieter-Bund.',
+    // Legal pages: the CVB pages are used until cvb-office.de has its own (brief Q4)
+    impressumLink: 'https://caravan-vermieter-bund.de/impressum',
+    privacyLink: 'https://caravan-vermieter-bund.de/datenschutzerklaerung',
+    // Social links as on the CVB website (empty = not shown)
+    socialFacebook: 'https://www.facebook.com/CaravanVermieterBund',
+    socialInstagram: 'https://www.instagram.com/caravan_vermieter_bund',
+    socialLinkedin: 'https://www.linkedin.com/company/caravan-vermieter-bund/',
+    shareImage: '',
+    favicon: '',
 };
 
 export const defaultFeatures = [
@@ -368,7 +359,7 @@ export const defaultFeatures = [
     {
         id: 'f5',
         title: 'Digitaler Vertragsabschluss',
-        text: 'Rechtssichere Mietverträge werden direkt digital unterschrieben – papierlos und zeitsparend.',
+        text: 'Mietverträge werden direkt digital unterschrieben – papierlos.',
         icon: 'FileSignature',
         sort_order: 5,
         visible: true,
@@ -529,7 +520,7 @@ export const defaultFaqs = [
     {
         id: 'faq5',
         question: 'Kann ich CVB-Office erst testen?',
-        answer: 'Ja, Du kannst CVB-Office über unseren Technologiepartner Smarlps 14 Tage unverbindlich testen. Es gibt keine automatische Verlängerung.',
+        answer: 'Ja, Du kannst CVB-Office über unseren Technologiepartner Smarlps 14 Tage unverbindlich testen.',
         sort_order: 5,
         visible: true,
     },
