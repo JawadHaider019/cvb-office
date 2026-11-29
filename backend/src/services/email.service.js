@@ -39,16 +39,26 @@ export function parseRecipientList(value) {
 let cachedTransport = null;
 function getTransport() {
     const host = process.env.SMTP_HOST;
-    const user = process.env.SMTP_USER;
-    if (!host || !user) return null;
+    if (!host) return null;
     if (!cachedTransport) {
         const port = parseInt(process.env.SMTP_PORT || '587', 10);
-        cachedTransport = nodemailer.createTransport({
+        const user = process.env.SMTP_USER;
+        const pass = process.env.SMTP_PASS;
+
+        const transportConfig = {
             host,
             port,
             secure: port === 465,
-            auth: { user, pass: process.env.SMTP_PASS },
-        });
+        };
+
+        // Only attach auth if user and pass are provided (supports passwordless relays)
+        if (user && pass) {
+            transportConfig.auth = { user, pass };
+        } else if (user) {
+            transportConfig.auth = { user, pass: '' };
+        }
+
+        cachedTransport = nodemailer.createTransport(transportConfig);
     }
     return cachedTransport;
 }
