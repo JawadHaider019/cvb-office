@@ -229,7 +229,11 @@ SESSION_SECRET=
 ADMIN_EMAIL=
 ADMIN_PASSWORD=
 
-# E-Mail (authentifizierter SMTP-Dienst, Brief 9.9). Empfänger und Absendername stellt der Kunde im Admin ein.
+# E-Mail-Dienst: Resend (empfohlen) oder authentifizierter SMTP-Dienst
+RESEND_API_KEY=                      # von https://resend.com/api-keys
+RESEND_FROM=CVB-Office <onboarding@resend.dev> # bzw. notifications@cvb-office.de
+
+# Alternative: SMTP-Dienst
 SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=

@@ -64,19 +64,79 @@ function getTransport() {
 }
 
 /**
+ * Sends an email via Resend REST API (https://resend.com).
+ * Uses native fetch (Node 18+). Requires RESEND_API_KEY.
+ */
+async function sendViaResend({ to, subject, text, html, senderName }) {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) return null;
+
+    const recipients = Array.isArray(to) ? to : [to];
+    const defaultFrom = process.env.NODE_ENV === 'production'
+        ? 'CVB-Office <notifications@cvb-office.de>'
+        : 'CVB-Office <onboarding@resend.dev>';
+    const baseFrom = process.env.RESEND_FROM || process.env.SMTP_FROM || defaultFrom;
+    const formattedFrom = senderName && !baseFrom.includes('<')
+        ? `"${headerSafe(senderName).replace(/"/g, '')}" <${baseFrom}>`
+        : baseFrom;
+
+    try {
+        const response = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${apiKey.trim()}`,
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                from: formattedFrom,
+                to: recipients,
+                subject: headerSafe(subject),
+                text,
+                html,
+            }),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            const errorMsg = data?.message || data?.error || `HTTP ${response.status}: ${response.statusText}`;
+            console.error('[Resend Fehler] E-Mail konnte nicht gesendet werden:', errorMsg);
+            return { success: false, error: errorMsg };
+        }
+
+        console.log(`[Resend] E-Mail erfolgreich versendet an ${recipients.join(', ')} (ID: ${data.id})`);
+        return { success: true, id: data.id };
+    } catch (err) {
+        console.error('[Resend Netzwerkfehler]:', err?.message);
+        return { success: false, error: err?.message || 'Resend Netzwerkfehler' };
+    }
+}
+
+/**
  * Sends one email (plain text + simple HTML, brief 9.9).
- * Without SMTP settings the email is only logged (development) and counts as sent.
+ * Priority:
+ * 1. Resend API (if RESEND_API_KEY is configured)
+ * 2. SMTP Transport (if SMTP_HOST is configured)
+ * 3. Development simulation (logs to console)
  */
 export async function sendMail({ to, subject, text, html, senderName }) {
     const recipients = Array.isArray(to) ? to : [to];
+
+    // 1. Check Resend API first
+    if (process.env.RESEND_API_KEY) {
+        return sendViaResend({ to, subject, text, html, senderName });
+    }
+
+    // 2. Check SMTP transport
     const transport = getTransport();
     if (!transport) {
         if (process.env.NODE_ENV === 'production') {
-            return { success: false, error: 'Kein SMTP-Server konfiguriert.' };
+            return { success: false, error: 'Kein E-Mail-Dienst (weder RESEND_API_KEY noch SMTP_HOST) konfiguriert.' };
         }
-        console.log(`[SMTP Hinweis] Kein SMTP-Server konfiguriert. E-Mail simuliert an ${recipients.join(', ')}: ${subject}`);
+        console.log(`[E-Mail Hinweis] Weder Resend noch SMTP konfiguriert. E-Mail simuliert an ${recipients.join(', ')}: ${subject}`);
         return { success: true, simulated: true };
     }
+
     try {
         await transport.sendMail({
             from: `"${headerSafe(senderName || 'CVB-Office').replace(/"/g, '')}" <${process.env.SMTP_FROM || 'no-reply@cvb-office.de'}>`,
