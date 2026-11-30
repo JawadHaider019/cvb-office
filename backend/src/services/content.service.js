@@ -276,6 +276,82 @@ async function applySiteUpdateNow(patch, user, action) {
             }
             else {
                 await writeBlock(BLOCK_KEY[key], next, 'json', user);
+                // Dual-write to relational tables so pgAdmin / SQL queries show live state
+                if (key === 'priceSettings') {
+                    if (next.monthlyNet !== undefined) {
+                        await prisma.setting.upsert({
+                            where: { key: 'monthly_net_per_vehicle' },
+                            update: { value: String(next.monthlyNet) },
+                            create: { key: 'monthly_net_per_vehicle', value: String(next.monthlyNet) },
+                        }).catch(() => {});
+                    }
+                    if (next.yearlyNet !== undefined) {
+                        await prisma.setting.upsert({
+                            where: { key: 'yearly_net_per_vehicle' },
+                            update: { value: String(next.yearlyNet) },
+                            create: { key: 'yearly_net_per_vehicle', value: String(next.yearlyNet) },
+                        }).catch(() => {});
+                    }
+                    if (next.noteText !== undefined) {
+                        await prisma.setting.upsert({
+                            where: { key: 'price_note_text' },
+                            update: { value: String(next.noteText) },
+                            create: { key: 'price_note_text', value: String(next.noteText) },
+                        }).catch(() => {});
+                    }
+                } else if (key === 'generalSettings') {
+                    const mapping = {
+                        alertEmail: 'alert_email',
+                        senderName: 'sender_name',
+                        trialLink: 'trial_link',
+                        cvbWebsiteLink: 'cvb_website_link',
+                        contactEmail: 'contact_email',
+                        pageTitle: 'page_title',
+                        pageDescription: 'page_description',
+                    };
+                    for (const [prop, sKey] of Object.entries(mapping)) {
+                        if (next[prop] !== undefined) {
+                            await prisma.setting.upsert({
+                                where: { key: sKey },
+                                update: { value: String(next[prop]) },
+                                create: { key: sKey, value: String(next[prop]) },
+                            }).catch(() => {});
+                        }
+                    }
+                } else if (key === 'faqs' && Array.isArray(next)) {
+                    for (let i = 0; i < next.length; i++) {
+                        const item = next[i];
+                        if (item && item.id && item.question) {
+                            await prisma.faqItem.upsert({
+                                where: { id: String(item.id) },
+                                update: { question: item.question, answer: item.answer || '', sort_order: i, visible: item.visible !== false },
+                                create: { id: String(item.id), question: item.question, answer: item.answer || '', sort_order: i, visible: item.visible !== false },
+                            }).catch(() => {});
+                        }
+                    }
+                } else if (key === 'features' && Array.isArray(next)) {
+                    for (let i = 0; i < next.length; i++) {
+                        const item = next[i];
+                        if (item && item.id && item.title) {
+                            await prisma.featureCard.upsert({
+                                where: { id: String(item.id) },
+                                update: { title: item.title, text: item.text || '', icon: item.icon || 'Star', sort_order: i, visible: item.visible !== false },
+                                create: { id: String(item.id), title: item.title, text: item.text || '', icon: item.icon || 'Star', sort_order: i, visible: item.visible !== false },
+                            }).catch(() => {});
+                        }
+                    }
+                } else if (key === 'steps' && Array.isArray(next)) {
+                    for (let i = 0; i < next.length; i++) {
+                        const item = next[i];
+                        if (item && item.id && item.title) {
+                            await prisma.stepItem.upsert({
+                                where: { id: String(item.id) },
+                                update: { title: item.title, text: item.text || '', icon: item.icon || 'Step', number: item.number || (i + 1), visible: item.visible !== false },
+                                create: { id: String(item.id), title: item.title, text: item.text || '', icon: item.icon || 'Step', number: item.number || (i + 1), visible: item.visible !== false },
+                            }).catch(() => {});
+                        }
+                    }
+                }
             }
         }
     }
