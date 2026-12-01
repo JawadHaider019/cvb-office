@@ -162,7 +162,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
 
         <div className="relative max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14">
           <ScrollReveal>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
               {/* Section 1 (Left 5 cols): Editorial Headline, Trust Stack & Vermieter-Portal Info */}
               <div className="lg:col-span-5 flex flex-col gap-6 sm:gap-7 lg:pr-4">
                 <div>
@@ -268,7 +268,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
               </div>
 
               {/* Section 2 (Right 7 cols): Elevated Light Form Panel */}
-              <div {...reveal({ y: 20, duration: 0.55, delay: 0.1 })} className="lg:col-span-7 bg-white rounded-[24px] sm:rounded-[32px] p-5 sm:p-10 text-[#384808] shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-[#A09048]/35 flex flex-col justify-center">
+              <div {...reveal({ y: 20, duration: 0.55, delay: 0.1 })} className="lg:col-span-7 bg-white rounded-[24px] sm:rounded-[32px] p-6 sm:p-9 text-[#384808] shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-[#A09048]/35 flex flex-col">
                 {isSuccess ? (<motion.div ref={successRef} tabIndex={-1} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="py-8 flex flex-col items-start space-y-4">
                     <div className="w-14 h-14 rounded-2xl bg-[#384808] text-[#A09048] flex items-center justify-center shadow-lg">
                       <CheckCircle2 size={30}/>
@@ -293,6 +293,14 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                       Weitere Anfrage senden
                     </button>
                   </motion.div>) : (<form onSubmit={handleSubmit} noValidate className="space-y-5">
+                    <div className="pb-4 border-b border-[#A09048]/20">
+                      <h3 className="font-spartan text-xl sm:text-2xl font-black uppercase tracking-tight text-[#384808]">
+                        Zugang jetzt anfragen
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#585828] mt-1">
+                        In weniger als 1 Minute ausgefüllt · 14 Tage kostenlos testen
+                      </p>
+                    </div>
                     {/* Honeypot */}
                     <div className="hidden" aria-hidden="true">
                       <label htmlFor="company_nickname">Bitte leer lassen</label>
