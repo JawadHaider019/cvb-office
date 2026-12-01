@@ -67,7 +67,7 @@ export const PriceTrialBox = () => {
             {/* Subtle ambient gold glow inside card */}
             <Glow className="absolute -top-24 -right-24" width={420} height={420} color="#A09048" alpha={0.15} blur={120}/>
 
-            <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-stretch">
+            <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
               {/* Left (6 cols): Pricing Details */}
               <div className="lg:col-span-6 flex flex-col justify-between">
                 <div>
@@ -214,6 +214,18 @@ export const PriceTrialBox = () => {
                       <div className="font-spartan text-lg sm:text-2xl font-black text-[#384808] tabular-nums leading-tight">
                         {totalYearlyCalc} €
                       </div>
+                    </div>
+                  </div>
+
+                  {/* Compact Value Highlights */}
+                  <div className="grid grid-cols-2 gap-2 text-[11px] font-medium text-[#585828]">
+                    <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F9F8F3] border border-[#A09048]/20">
+                      <Check size={13} className="text-[#889028] shrink-0" strokeWidth={3} />
+                      <span>14 Tage gratis testen</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F9F8F3] border border-[#A09048]/20">
+                      <Check size={13} className="text-[#889028] shrink-0" strokeWidth={3} />
+                      <span>0 € Einrichtungsgebühr</span>
                     </div>
                   </div>
                 </div>
