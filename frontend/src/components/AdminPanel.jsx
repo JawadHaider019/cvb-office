@@ -21,7 +21,6 @@ import {
   Car,
   ShieldCheck,
   ArrowRight,
-  ArrowUpRight,
   Clock,
   X,
   TrendingUp,
@@ -921,7 +920,7 @@ export const AdminPanel = () => {
             <span className="hidden sm:inline">SEITE ANSEHEN</span>
             <span className="sm:hidden">SEITE</span>
             <span className="tech-ci w-6 h-6">
-              <ArrowUpRight size={13} />
+              <ArrowRight size={13} />
             </span>
           </a>
 
@@ -1014,7 +1013,7 @@ export const AdminPanel = () => {
             className="ml-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#A09048] hover:bg-[#8D7F3E] text-[#172002] font-spartan font-black text-[11px] uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
           >
             <span>Live-Website öffnen</span>
-            <ArrowUpRight size={12} />
+            <ArrowRight size={12} />
           </button>
           <button
             type="button"

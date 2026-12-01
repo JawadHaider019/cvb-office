@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { Check, ArrowRight, ArrowUpRight, Calculator, ShieldCheck, BadgePercent } from 'lucide-react';
+import { Check, ArrowRight, Calculator, ShieldCheck, BadgePercent } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { Glow } from './Glow';
 import { reveal, tap } from '../lib/motionLite';
@@ -10,20 +10,16 @@ export const PriceTrialBox = () => {
     const [calcVehicles, setCalcVehicles] = useState(selectedVehicleCount || 1);
     const formattedMonthly = priceSettings.monthlyNet.toLocaleString('de-DE', {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
+        maximumFractionDigits: 2 });
     const formattedYearly = priceSettings.yearlyNet.toLocaleString('de-DE', {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
+        maximumFractionDigits: 2 });
     const totalMonthlyCalc = (calcVehicles * priceSettings.monthlyNet).toLocaleString('de-DE', {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
+        maximumFractionDigits: 2 });
     const totalYearlyCalc = (calcVehicles * priceSettings.yearlyNet).toLocaleString('de-DE', {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
+        maximumFractionDigits: 2 });
     // ROI & Time Savings metrics for conversion
     const scrollToForm = () => {
         selectVehicleAndScrollToForm(calcVehicles);
@@ -131,7 +127,7 @@ export const PriceTrialBox = () => {
                         <div>
                           <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-xs hover:-translate-y-0.5 group">
                             <span>{content.membershipLinkText || 'Jetzt Mitglied werden'}</span>
-                            <ArrowUpRight size={13} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
+                            <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform"/>
                           </a>
                         </div>
                       </div>
@@ -150,8 +146,8 @@ export const PriceTrialBox = () => {
 
                   <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2.5 sm:gap-3 min-h-[48px] px-4 sm:px-6 py-2.5 sm:py-0 rounded-full bg-white/[0.06] border border-white/25 text-white hover:bg-white/15 hover:border-white/50 font-sans font-bold text-xs sm:text-sm transition-all sm:whitespace-nowrap group text-center">
                     <span>{content.pricesCtaSecondary || '14 Tage kostenlos testen'}</span>
-                    <span className="w-6 h-6 rounded-full bg-white text-[#283505] flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                      <ArrowUpRight size={13} strokeWidth={2.5}/>
+                    <span className="w-6 h-6 rounded-full bg-white text-[#283505] flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5">
+                      <ArrowRight size={13} strokeWidth={2.5}/>
                     </span>
                   </a>
                 </div>
@@ -241,7 +237,7 @@ export const PriceTrialBox = () => {
                       Exklusiv für CVB-Mitglieder.{' '}
                       <a href="https://caravan-vermieter-bund.de/mitglied-werden" target="_blank" rel="noopener noreferrer" className="text-[#384808] font-bold underline hover:text-[#889028] inline-flex items-center gap-0.5">
                         <span>Jetzt Mitglied werden</span>
-                        <ArrowUpRight size={11}/>
+                        <ArrowRight size={11}/>
                       </a>
                     </span>
                   </div>

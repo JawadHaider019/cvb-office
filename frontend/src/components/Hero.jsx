@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { ArrowRight, ArrowUpRight, Server, ShieldCheck, Scale, Award, Check } from 'lucide-react';
+import { ArrowRight, Server, ShieldCheck, Scale, Award, Check } from 'lucide-react';
 import { IMAGES } from '../assets/images';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { scrollBehavior } from '../lib/motion';
@@ -11,23 +11,19 @@ const heroTrustItems = [
     {
         icon: Server,
         title: 'Ein Angebot des CVB',
-        subtitle: 'Caravan-Vermieter-Bund · über 1.000 betreute Fahrzeuge',
-    },
+        subtitle: 'Caravan-Vermieter-Bund · über 1.000 betreute Fahrzeuge' },
     {
         icon: ShieldCheck,
         title: 'Technologiepartner Smarlps',
-        subtitle: 'Die Software hinter CVB-Office',
-    },
+        subtitle: 'Die Software hinter CVB-Office' },
     {
         icon: Scale,
         title: 'Digitale Verträge',
-        subtitle: 'Speziell für Reisemobil- & Caravan-Vermietung',
-    },
+        subtitle: 'Speziell für Reisemobil- & Caravan-Vermietung' },
     {
         icon: Award,
         title: 'Offizieller CVB-Standard',
-        subtitle: 'Entwickelt von Vermietern für Vermieter',
-    },
+        subtitle: 'Entwickelt von Vermietern für Vermieter' },
 ];
 /**
  * Entrance animation of the hero texts as CSS (same offset, duration and delay as before).
@@ -140,7 +136,7 @@ export const Hero = () => {
 
             <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="tech-cta-ghost group w-full sm:w-auto justify-center">
               <span>{content.heroCtaSecondary || '14 Tage kostenlos testen'}</span>
-              <ArrowUpRight size={15} className="text-[#889028] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
+              <ArrowRight size={15} className="text-[#889028] group-hover:translate-x-0.5 transition-transform"/>
             </a>
           </div>
         </motion.div>

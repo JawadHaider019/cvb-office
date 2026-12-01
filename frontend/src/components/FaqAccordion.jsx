@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
-import { LayoutGrid, Layers, CreditCard, Globe, ShieldCheck, Plus, ArrowRight, ArrowUpRight, HelpCircle } from 'lucide-react';
+import { LayoutGrid, Layers, CreditCard, Globe, ShieldCheck, Plus, ArrowRight, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollReveal } from './ScrollReveal';
 import { scrollBehavior } from '../lib/motion';
@@ -46,8 +46,7 @@ export const FaqAccordion = () => {
     ];
     const [activeCategory, setActiveCategory] = useState('all');
     const [openIds, setOpenIds] = useState({
-        faq1: true,
-    });
+        faq1: true });
     const toggle = (id) => {
         setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
     };
@@ -55,8 +54,7 @@ export const FaqAccordion = () => {
     const categorizedFaqs = useMemo(() => {
         return visibleFaqs.map((faq) => ({
             ...faq,
-            categoryId: inferFaqCategory(faq),
-        }));
+            categoryId: inferFaqCategory(faq) }));
     }, [visibleFaqs]);
     // Filter based on active tab
     const displayCategories = useMemo(() => {
@@ -73,8 +71,7 @@ export const FaqAccordion = () => {
             software: 0,
             pricing: 0,
             features: 0,
-            legal: 0,
-        };
+            legal: 0 };
         categorizedFaqs.forEach((f) => {
             if (counts[f.categoryId] !== undefined) {
                 counts[f.categoryId] += 1;
@@ -229,7 +226,7 @@ export const FaqAccordion = () => {
                                       </span>
                                       <a href="https://caravan-vermieter-bund.de/mitglied-werden" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#384808] hover:bg-[#242E05] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-xs group">
                                         <span>Jetzt Mitglied werden</span>
-                                        <ArrowUpRight size={13} className="text-[#A09048] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
+                                        <ArrowRight size={13} className="text-[#A09048] group-hover:translate-x-0.5 transition-transform"/>
                                       </a>
                                     </div>)}
                                 </div>

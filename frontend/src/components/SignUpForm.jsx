@@ -1,14 +1,14 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
-import { CheckCircle2, AlertCircle, Loader2, ArrowRight, ArrowUpRight, ShieldCheck, Check, X, CalendarCheck } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Loader2, ArrowRight, ShieldCheck, Check, X, CalendarCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollReveal } from './ScrollReveal';
 import { scrollBehavior } from '../lib/motion';
 import { responsiveImage } from '../lib/responsiveImage';
 import { Glow } from './Glow';
 import { reveal, hover } from '../lib/motionLite';
-export const SignUpForm = ({ onOpenPrivacyModal, }) => {
+export const SignUpForm = ({ onOpenPrivacyModal }) => {
     const { content, priceSettings, generalSettings, submitSignUpRequest, selectedVehicleCount } = useApp();
     const [email, setEmail] = useState('');
     const [vehicles, setVehicles] = useState(selectedVehicleCount || 1);
@@ -62,17 +62,14 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
     }, [selectedVehicleCount]);
     const formattedMonthly = priceSettings.monthlyNet.toLocaleString('de-DE', {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
+        maximumFractionDigits: 2 });
     const formattedYearly = priceSettings.yearlyNet.toLocaleString('de-DE', {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
+        maximumFractionDigits: 2 });
     const vCountNumber = typeof vehicles === 'number' && vehicles > 0 ? vehicles : 1;
     const currentTotalMonthly = (vCountNumber * priceSettings.monthlyNet).toLocaleString('de-DE', {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
+        maximumFractionDigits: 2 });
     const priceConsentLabel = `Ich bestätige, dass CVB-Office ${formattedMonthly} € netto pro Fahrzeug und Monat kostet (${formattedYearly} € netto pro Fahrzeug und Jahr) und dass dieser Betrag zusätzlich zur jährlichen CVB-Mitgliedsgebühr berechnet wird.`;
     const serverErrorText = `Das hat leider nicht geklappt. Bitte versuche es später noch einmal oder schreib uns an ${generalSettings.contactEmail || 'info@caravan-vermieter-bund.de'}.`;
     const handleSubmit = async (e) => {
@@ -316,7 +313,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                         </div>
                         <a href="https://caravan-vermieter-bund.de/mitglied-werden" target="_blank" rel="noopener noreferrer" className="font-bold text-[#384808] hover:text-[#889028] underline inline-flex items-center gap-1 shrink-0">
                           <span>Jetzt Mitglied werden</span>
-                          <ArrowUpRight size={12}/>
+                          <ArrowRight size={12}/>
                         </a>
                       </div>
                     </div>
@@ -419,7 +416,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
               <div className="shrink-0">
                 <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-md group whitespace-nowrap">
                   <span>Jetzt Mitglied werden</span>
-                  <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
+                  <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform"/>
                 </a>
               </div>
             </div>

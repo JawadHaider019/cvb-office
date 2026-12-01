@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { ArrowRight, ArrowUpRight, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { scrollBehavior } from '../lib/motion';
 export const FloatingConversionBar = () => {
@@ -31,8 +31,7 @@ export const FloatingConversionBar = () => {
     };
     const formattedMonthly = priceSettings.monthlyNet.toLocaleString('de-DE', {
         minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
+        maximumFractionDigits: 2 });
     return (<AnimatePresence>
       {isVisible && (<motion.aside aria-label="Schnellbuchung" initial={{ y: 100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 100, opacity: 0 }} transition={{ duration: 0.35, ease: 'easeOut' }} className="fixed bottom-3 sm:bottom-5 lg:bottom-6 inset-x-3 sm:inset-x-6 md:inset-x-4 lg:inset-x-8 max-w-4xl mx-auto z-40 bg-[#242E05]/95 backdrop-blur-xl border border-[#A09048]/40 shadow-[0_20px_60px_rgba(36,46,5,0.7)] text-white px-4 md:px-5 lg:px-8 py-3 md:py-3.5 lg:py-4 rounded-2xl md:rounded-full flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 md:gap-3 lg:gap-4">
           {/* Left: Value proposition & Live Tariff */}
@@ -70,7 +69,7 @@ export const FloatingConversionBar = () => {
           <div className="grid grid-cols-2 md:flex items-center gap-2 lg:gap-3 w-full md:w-auto justify-end shrink-0">
             <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3 md:px-3.5 lg:px-4 py-2 rounded-full text-[10.5px] lg:text-[11px] font-bold uppercase tracking-wider text-white hover:text-[#F4F2E6] transition-colors border border-white/20 hover:border-white/50 whitespace-nowrap">
               <span>14 Tage testen</span>
-              <ArrowUpRight size={13} className="text-[#A09048] shrink-0"/>
+              <ArrowRight size={13} className="text-[#A09048] shrink-0"/>
             </a>
 
             <button onClick={scrollToForm} className="group inline-flex items-center justify-center gap-1.5 lg:gap-2 px-3 md:px-4 lg:px-5 py-2 rounded-full text-[10.5px] lg:text-[11px] font-black uppercase tracking-wider text-[#384808] bg-white hover:bg-[#F4F2E6] active:scale-[0.98] transition-all cursor-pointer shadow-md whitespace-nowrap">

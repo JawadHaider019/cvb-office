@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { ArrowUpRight, Mail } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { scrollBehavior } from '../lib/motion';
 import { responsiveImage } from '../lib/responsiveImage';
@@ -145,7 +145,7 @@ export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
               <li>
                 <a href={generalSettings.cvbWebsiteLink} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline transition-colors inline-flex items-center gap-1">
                   <span>Caravan-Vermieter-Bund</span>
-                  <ArrowUpRight size={12} className="text-[#A09048]"/>
+                  <ArrowRight size={12} className="text-[#A09048]"/>
                 </a>
               </li>
               {/* Only shown once the client has confirmed and entered a server location */}
@@ -196,7 +196,7 @@ export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
             <div className="pt-2">
               <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto lg:w-full px-4 py-2.5 sm:py-2 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-colors shadow-sm">
                 <span>{content.footerCtaText || '14 Tage kostenlos testen'}</span>
-                <ArrowUpRight size={13}/>
+                <ArrowRight size={13}/>
               </a>
             </div>
           </div>

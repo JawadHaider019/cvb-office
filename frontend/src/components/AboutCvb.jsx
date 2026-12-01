@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { MapPin, Mail, Copy, Check, ArrowRight, ArrowUpRight, Truck, Scale, Users, ShieldCheck, Building2 } from 'lucide-react';
+import { MapPin, Mail, Copy, Check, ArrowRight, Truck, Scale, Users, ShieldCheck, Building2 } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { scrollBehavior } from '../lib/motion';
 import { Glow } from './Glow';
@@ -73,7 +73,7 @@ export const AboutCvb = () => {
               <a href={generalSettings.cvbWebsiteLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center mb-4 gap-3 px-6 py-3.5 rounded-full bg-[#242E05] hover:bg-[#384808] text-white font-spartan font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 group">
                 <span>{content.aboutLinkText || 'Mehr über den CVB erfahren'}</span>
                 <span className="w-6 h-6 rounded-full bg-[#A09048] text-[#242E05] flex items-center justify-center font-black group-hover:translate-x-0.5 transition-transform duration-300 shadow-sm">
-                  <ArrowUpRight size={13} strokeWidth={3}/>
+                  <ArrowRight size={13} strokeWidth={3}/>
                 </span>
               </a>
             </div>
@@ -173,7 +173,7 @@ export const AboutCvb = () => {
                 {/* Primary Button: "Mehr über den CVB erfahren →" */}
                 <a href={generalSettings.cvbWebsiteLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-white text-[#384808] hover:bg-[#F4F2E6] font-spartan font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-md group">
                   <span>{content.aboutLinkText || 'Mehr über den CVB erfahren'}</span>
-                  <ArrowUpRight size={14} className="text-[#889028] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
+                  <ArrowRight size={14} className="text-[#889028] group-hover:translate-x-0.5 transition-transform"/>
                 </a>
 
                 {/* Secondary Ghost Button: "14 Tage testen" */}
