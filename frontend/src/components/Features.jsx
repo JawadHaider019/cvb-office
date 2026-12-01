@@ -326,20 +326,6 @@ export const Features = () => {
           })}
               </div>
             </div>
-
-            {isDesktop && maxShift > 0 && (
-              <div className="mt-6 flex items-center gap-4">
-                <div className="flex-1 h-1.5 rounded-full bg-[#EAE7DA] overflow-hidden">
-                  <div
-                    className="h-full bg-[#384808] rounded-full transition-[width] duration-75"
-                    style={{ width: `${Math.min(100, Math.max(8, (scrollX / maxShift) * 100))}%` }}
-                  />
-                </div>
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#585828] shrink-0">
-                  Weiter scrollen · {String(activeIndex + 1).padStart(2, '0')} / {String(visibleFeatures.length).padStart(2, '0')}
-                </span>
-              </div>
-            )}
           </div>
         </div>
       </div>
