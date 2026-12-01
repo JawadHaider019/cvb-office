@@ -55,7 +55,6 @@ import {
 
 // Live Homepage Section Components
 import ImageUploadField from './ImageUploadField';
-import { AdminAccountTools } from './AdminAccountTools';
 import { Header } from './Header';
 import { Hero } from './Hero';
 import { ProblemSolution } from './ProblemSolution';
@@ -217,6 +216,7 @@ export const AdminPanel = () => {
     authChecked,
     loginAdmin,
     verifyLoginCode,
+    verifyAdminPassword,
     changeAdminPassword,
     requestPasswordReset,
     resetAdminPassword,
@@ -281,6 +281,10 @@ export const AdminPanel = () => {
   const [tempNote, setTempNote] = useState('');
 
   // Admin password change state
+  const [oldAdminPassword, setOldAdminPassword] = useState('');
+  const [oldPasswordVerified, setOldPasswordVerified] = useState(false);
+  const [verifyingOldPassword, setVerifyingOldPassword] = useState(false);
+  const [showOldPassword, setShowOldPassword] = useState(false);
   const [newAdminPassword, setNewAdminPassword] = useState('');
   const [confirmAdminPassword, setConfirmAdminPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -3959,293 +3963,199 @@ export const AdminPanel = () => {
           5. TAB 4: ADMIN PROFIL & SYSTEM EINSTELLUNGEN
          ========================================================================= */}
       {activeTab === 'profile' && (
-        <main className="flex-1 w-full max-w-4xl mx-auto px-6 sm:px-10 py-8 space-y-8 animate-in fade-in duration-200">
-          {/* Admin Profile Box */}
+        <main className="flex-1 w-full max-w-2xl mx-auto px-6 sm:px-10 py-10 space-y-6 animate-in fade-in duration-200">
           <div className="bg-white rounded-[32px] p-7 sm:p-10 border border-[#A09048]/30 shadow-xs space-y-6">
-            <div className="pb-6 border-b border-[#A09048]/20">
-              <h2 className="font-spartan font-black text-2xl sm:text-3xl uppercase tracking-tight text-[#242E05]">
-                ADMINISTRATOR PROFIL
-              </h2>
-              <p className="text-xs sm:text-sm text-[#585828] mt-1">
-                Sicherheitsangaben und Authentifizierung für Detlef Scheer.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-[#F4F2E6] border border-[#A09048]/30 space-y-4 text-xs sm:text-sm font-body">
-              <div className="flex items-center justify-between pb-3 border-b border-[#A09048]/25">
-                <span className="font-bold text-[#585828]">Angemeldeter Benutzer:</span>
-                <span className="font-spartan font-black text-sm text-[#242E05]">Detlef Scheer (Inhaber)</span>
-              </div>
-              <div className="flex items-center justify-between pb-3 border-b border-[#A09048]/25">
-                <span className="font-bold text-[#585828]">E-Mail-Adresse:</span>
-                <span className="font-mono text-[#384808]">detlef@caravan-vermieter-bund.de</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-[#585828]">Brute-Force-Schutz:</span>
-                <span className="text-emerald-800 font-bold flex items-center gap-1.5">
-                  <ShieldCheck size={16} /> Aktiv (15 Min. Sperre nach 5 Fehlversuchen)
-                </span>
-              </div>
-            </div>
-
-            {/* Change Admin Password Form */}
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                setPwFeedback(null);
-                if (newAdminPassword.length < 12) {
-                  setPwFeedback({ type: 'error', text: 'Das neue Passwort muss mindestens 12 Zeichen lang sein.' });
-                  return;
-                }
-                if (newAdminPassword !== confirmAdminPassword) {
-                  setPwFeedback({ type: 'error', text: 'Die beiden Passwörter stimmen nicht überein.' });
-                  return;
-                }
-                const res = await changeAdminPassword(newAdminPassword);
-                if (res.success) {
-                  setNewAdminPassword('');
-                  setConfirmAdminPassword('');
-                  setPwFeedback({ type: 'success', text: 'Passwort gespeichert und sofort aktiv.' });
-                  showSaveNotice('Administrator-Passwort wurde erfolgreich geändert.');
-                } else {
-                  setPwFeedback({ type: 'error', text: res.error || 'Passwort konnte nicht geändert werden.' });
-                }
-              }}
-              className="p-6 rounded-2xl bg-[#F9F8F3] border border-[#A09048]/30 space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Lock size={16} className="text-[#384808]" />
-                  <h3 className="font-spartan font-black text-sm uppercase tracking-wider text-[#242E05]">
-                    Zugangspasswort ändern
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowNewPassword((prev) => !prev)}
-                  className="text-xs font-bold text-[#585828] hover:text-[#242E05] inline-flex items-center gap-1 cursor-pointer"
-                >
-                  {showNewPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                  <span>{showNewPassword ? 'Verbergen' : 'Anzeigen'}</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-spartan font-bold text-[11px] uppercase tracking-wider text-[#384808] mb-1">
-                    Neues Passwort
-                  </label>
-                  <input
-                    type={showNewPassword ? 'text' : 'password'}
-                    value={newAdminPassword}
-                    onChange={(e) => setNewAdminPassword(e.target.value)}
-                    placeholder="Mind. 12 Zeichen..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#A09048]/35 text-xs sm:text-sm bg-white text-[#242E05] focus:outline-none focus:border-[#384808]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-spartan font-bold text-[11px] uppercase tracking-wider text-[#384808] mb-1">
-                    Passwort bestätigen
-                  </label>
-                  <input
-                    type={showNewPassword ? 'text' : 'password'}
-                    value={confirmAdminPassword}
-                    onChange={(e) => setConfirmAdminPassword(e.target.value)}
-                    placeholder="Passwort wiederholen..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#A09048]/35 text-xs sm:text-sm bg-white text-[#242E05] focus:outline-none focus:border-[#384808]"
-                  />
-                </div>
-              </div>
-
-              {pwFeedback && (
-                <div
-                  className={`text-xs font-semibold px-3.5 py-2 rounded-xl border ${
-                    pwFeedback.type === 'error'
-                      ? 'bg-red-50 text-red-700 border-red-200'
-                      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  }`}
-                >
-                  {pwFeedback.text}
-                </div>
-              )}
-
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#384808] hover:bg-[#242E05] text-white font-spartan font-black text-xs uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer transition-colors"
-                >
-                  <KeyRound size={14} className="text-[#A09048]" />
-                  <span>Passwort aktualisieren</span>
-                </button>
-              </div>
-            </form>
-
-            <div className="space-y-3 pt-2">
-              <button
-                onClick={logoutAdmin}
-                className="w-full py-3.5 px-4 rounded-full bg-red-50 text-red-700 hover:bg-red-100 text-xs font-spartan font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer border border-red-200"
-              >
-                <LogOut size={16} />
-                <span>Aus dem Admin-Bereich abmelden</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Account tools: email, two-step login, admin users, version history */}
-          <AdminAccountTools />
-
-          {/* System Settings Box */}
-          <div className="bg-white rounded-[32px] p-7 sm:p-10 border border-[#A09048]/30 shadow-xs space-y-6">
-            <div className="pb-6 border-b border-[#A09048]/20">
-              <h2 className="font-spartan font-black text-2xl uppercase tracking-tight text-[#242E05]">
-                SYSTEM-EINSTELLUNGEN
-              </h2>
-              <p className="text-xs sm:text-sm text-[#585828] mt-1">
-                E-Mail-Benachrichtigungen, externe Verlinkungen und Systemkontrollen für cvb-office.de.
-              </p>
-            </div>
-
-            <div className="space-y-5 font-body">
+            <div className="pb-5 border-b border-[#A09048]/20 flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-[#384808] text-[#A09048] flex items-center justify-center shrink-0">
+                <Lock size={18} />
+              </span>
               <div>
-                <label className="block font-spartan font-bold text-xs uppercase tracking-wider text-[#242E05] mb-1.5">
-                  Benachrichtigungs-E-Mail (Admin-Alarm)
-                </label>
-                <input
-                  type="email"
-                  value={settingsDraft.alertEmail}
-                  onChange={(e) => setSettingsDraft({ ...settingsDraft, alertEmail: e.target.value })}
-                  className="w-full px-4 py-3 rounded-2xl border border-[#A09048]/35 text-sm font-medium bg-white"
-                />
-                <span className="text-[11px] text-[#585828] mt-1 block">
-                  An diese Adresse wird Detlef unverzüglich informiert, sobald ein Vermieter ein Formular ausfüllt.
-                </span>
-              </div>
-
-              <div>
-                <label className="block font-spartan font-bold text-xs uppercase tracking-wider text-[#242E05] mb-1.5">
-                  Smarlps Testphase-Link (Trial Link)
-                </label>
-                <input
-                  type="url"
-                  value={settingsDraft.trialLink}
-                  onChange={(e) => setSettingsDraft({ ...settingsDraft, trialLink: e.target.value })}
-                  className="w-full px-4 py-3 rounded-2xl border border-[#A09048]/35 text-xs font-mono bg-white"
-                />
-              </div>
-
-              <div>
-                <label className="block font-spartan font-bold text-xs uppercase tracking-wider text-[#242E05] mb-1.5">
-                  CVB Hauptwebsite
-                </label>
-                <input
-                  type="url"
-                  value={settingsDraft.cvbWebsiteLink}
-                  onChange={(e) => setSettingsDraft({ ...settingsDraft, cvbWebsiteLink: e.target.value })}
-                  className="w-full px-4 py-3 rounded-2xl border border-[#A09048]/35 text-sm font-medium bg-white"
-                />
-              </div>
-
-              <SettingInput
-                label="Absendername der E-Mails"
-                help="So steht der Absender in der Benachrichtigungs-E-Mail, z. B. „CVB-Office“."
-                value={settingsDraft.senderName}
-                onChange={(v) => setSettingsDraft({ ...settingsDraft, senderName: v })}
-              />
-
-              <SettingInput
-                label="Erfolgsmeldung nach dem Absenden"
-                help="Diesen Text sieht ein Besucher, nachdem er das Formular abgeschickt hat."
-                value={contentDraft.successMessage}
-                onChange={(v) => setContentDraft({ ...contentDraft, successMessage: v })}
-                multiline
-              />
-
-              <div className="pt-4 border-t border-[#A09048]/20 space-y-5">
-                <h3 className="font-spartan font-black text-sm uppercase tracking-wider text-[#242E05]">Rechtliches</h3>
-                <SettingInput
-                  type="url"
-                  label="Impressum-Link"
-                  help="Die Seite, die sich im Fußbereich unter „Impressum“ öffnet."
-                  value={settingsDraft.impressumLink}
-                  onChange={(v) => setSettingsDraft({ ...settingsDraft, impressumLink: v })}
-                />
-                <SettingInput
-                  type="url"
-                  label="Datenschutz-Link"
-                  help="Die Seite, die sich im Fußbereich und im Formular unter „Datenschutzerklärung“ öffnet."
-                  value={settingsDraft.privacyLink}
-                  onChange={(v) => setSettingsDraft({ ...settingsDraft, privacyLink: v })}
-                />
-              </div>
-
-              <div className="pt-4 border-t border-[#A09048]/20 space-y-5">
-                <h3 className="font-spartan font-black text-sm uppercase tracking-wider text-[#242E05]">Soziale Netzwerke</h3>
-                <p className="text-[11px] text-[#585828] -mt-3">Leer lassen, wenn ein Netzwerk nicht angezeigt werden soll.</p>
-                <SettingInput type="url" label="Facebook" value={settingsDraft.socialFacebook} onChange={(v) => setSettingsDraft({ ...settingsDraft, socialFacebook: v })} />
-                <SettingInput type="url" label="Instagram" value={settingsDraft.socialInstagram} onChange={(v) => setSettingsDraft({ ...settingsDraft, socialInstagram: v })} />
-                <SettingInput type="url" label="LinkedIn" value={settingsDraft.socialLinkedin} onChange={(v) => setSettingsDraft({ ...settingsDraft, socialLinkedin: v })} />
-              </div>
-
-              <div className="pt-4 border-t border-[#A09048]/20 space-y-5">
-                <h3 className="font-spartan font-black text-sm uppercase tracking-wider text-[#242E05]">Google & Teilen</h3>
-                <SettingInput
-                  label="Seitentitel"
-                  help={`So erscheint die Seite bei Google und im Browser-Tab. Gut sind bis zu 60 Zeichen (jetzt: ${(settingsDraft.pageTitle || '').length}).`}
-                  value={settingsDraft.pageTitle}
-                  onChange={(v) => setSettingsDraft({ ...settingsDraft, pageTitle: v })}
-                />
-                <SettingInput
-                  label="Seitenbeschreibung"
-                  help={`Der kurze Text unter dem Titel bei Google. Gut sind bis zu 160 Zeichen (jetzt: ${(settingsDraft.pageDescription || '').length}).`}
-                  value={settingsDraft.pageDescription}
-                  onChange={(v) => setSettingsDraft({ ...settingsDraft, pageDescription: v })}
-                  multiline
-                />
-                <ImageUploadField
-                  label="Vorschaubild zum Teilen"
-                  helperText="Erscheint, wenn die Seite auf WhatsApp, Facebook oder LinkedIn geteilt wird. Ideal: 1200 × 630 Pixel. Leer = automatisches CVB-Office-Bild."
-                  value={settingsDraft.shareImage || ''}
-                  onChange={(url) => setSettingsDraft({ ...settingsDraft, shareImage: url })}
-                />
-                <ImageUploadField
-                  label="Favicon (kleines Symbol im Browser-Tab)"
-                  helperText="Quadratisches Bild, am besten PNG oder SVG. Leer = CVB-Office-Symbol."
-                  value={settingsDraft.favicon || ''}
-                  onChange={(url) => setSettingsDraft({ ...settingsDraft, favicon: url })}
-                />
+                <h2 className="font-spartan font-black text-2xl uppercase tracking-tight text-[#242E05]">
+                  Passwort ändern
+                </h2>
+                <p className="text-xs sm:text-sm text-[#585828] mt-0.5">
+                  Bestätige zuerst Dein aktuelles Passwort, um ein neues festzulegen.
+                </p>
               </div>
             </div>
 
-            <div className="pt-6 border-t border-[#A09048]/25 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <button
-                onClick={() => {
-                  if (window.confirm('Möchtest Du wirklich alle Inhalte auf die Standard-Texte zurücksetzen?')) {
-                    resetAllToDefaults();
-                    showSaveNotice('Inhalte auf Auslieferungszustand zurückgesetzt.');
+            {!oldPasswordVerified ? (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setPwFeedback(null);
+                  if (!oldAdminPassword) {
+                    setPwFeedback({ type: 'error', text: 'Bitte gib Dein aktuelles Passwort ein.' });
+                    return;
+                  }
+                  setVerifyingOldPassword(true);
+                  const res = await verifyAdminPassword(oldAdminPassword);
+                  setVerifyingOldPassword(false);
+                  if (res.success) {
+                    setOldPasswordVerified(true);
+                    setPwFeedback(null);
+                  } else {
+                    setPwFeedback({ type: 'error', text: res.error || 'Das aktuelle Passwort ist falsch.' });
                   }
                 }}
-                className="text-xs text-stone-400 hover:text-red-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="space-y-4"
               >
-                <RotateCcw size={14} />
-                <span>Auf Standardinhalte zurücksetzen</span>
-              </button>
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block font-spartan font-bold text-xs uppercase tracking-wider text-[#384808]">
+                      Aktuelles Passwort
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setShowOldPassword((prev) => !prev)}
+                      className="text-xs font-bold text-[#585828] hover:text-[#242E05] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      {showOldPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                      <span>{showOldPassword ? 'Verbergen' : 'Anzeigen'}</span>
+                    </button>
+                  </div>
+                  <input
+                    type={showOldPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={oldAdminPassword}
+                    onChange={(e) => setOldAdminPassword(e.target.value)}
+                    placeholder="Aktuelles Passwort eingeben..."
+                    className="w-full px-4 py-3 rounded-2xl border border-[#A09048]/35 text-sm bg-white text-[#242E05] focus:outline-none focus:border-[#384808]"
+                  />
+                </div>
 
-              <button
-                onClick={async () => {
-                  const results = [await updateGeneralSettings(settingsDraft)];
-                  if ((contentDraft.successMessage || '') !== (content.successMessage || '')) {
-                    results.push(await updateContent({ successMessage: contentDraft.successMessage }));
+                {pwFeedback && (
+                  <div
+                    className={`text-xs font-semibold px-3.5 py-2 rounded-xl border ${
+                      pwFeedback.type === 'error'
+                        ? 'bg-red-50 text-red-700 border-red-200'
+                        : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    }`}
+                  >
+                    {pwFeedback.text}
+                  </div>
+                )}
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={verifyingOldPassword}
+                    className="px-5 py-2.5 rounded-xl bg-[#384808] hover:bg-[#242E05] text-white font-spartan font-black text-xs uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
+                  >
+                    <ShieldCheck size={14} className="text-[#A09048]" />
+                    <span>{verifyingOldPassword ? 'Wird geprüft...' : 'Verifizieren'}</span>
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setPwFeedback(null);
+                  if (newAdminPassword.length < 12) {
+                    setPwFeedback({ type: 'error', text: 'Das neue Passwort muss mindestens 12 Zeichen lang sein.' });
+                    return;
                   }
-                  if (results.every((r) => r?.success)) showSaveNotice('System-Einstellungen gespeichert.');
+                  if (newAdminPassword !== confirmAdminPassword) {
+                    setPwFeedback({ type: 'error', text: 'Die beiden Passwörter stimmen nicht überein.' });
+                    return;
+                  }
+                  const res = await changeAdminPassword(oldAdminPassword, newAdminPassword);
+                  if (res.success) {
+                    setOldAdminPassword('');
+                    setOldPasswordVerified(false);
+                    setNewAdminPassword('');
+                    setConfirmAdminPassword('');
+                    setPwFeedback({ type: 'success', text: 'Passwort erfolgreich geändert und sofort aktiv.' });
+                    showSaveNotice('Administrator-Passwort wurde erfolgreich geändert.');
+                  } else {
+                    setPwFeedback({ type: 'error', text: res.error || 'Passwort konnte nicht geändert werden.' });
+                  }
                 }}
-                className="tech-cta-primary h-11 text-xs px-5"
+                className="space-y-4"
               >
-                <span>EINSTELLUNGEN SPEICHERN</span>
-                <span className="tech-ci w-7 h-7">
-                  <Save size={14} />
-                </span>
-              </button>
-            </div>
+                <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldCheck size={15} />
+                    Aktuelles Passwort bestätigt
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOldPasswordVerified(false);
+                      setNewAdminPassword('');
+                      setConfirmAdminPassword('');
+                      setPwFeedback(null);
+                    }}
+                    className="text-[#384808] underline cursor-pointer"
+                  >
+                    Abbrechen
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((prev) => !prev)}
+                    className="text-xs font-bold text-[#585828] hover:text-[#242E05] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    {showNewPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                    <span>{showNewPassword ? 'Verbergen' : 'Anzeigen'}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-spartan font-bold text-[11px] uppercase tracking-wider text-[#384808] mb-1">
+                      Neues Passwort
+                    </label>
+                    <input
+                      type={showNewPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={newAdminPassword}
+                      onChange={(e) => setNewAdminPassword(e.target.value)}
+                      placeholder="Mind. 12 Zeichen..."
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#A09048]/35 text-xs sm:text-sm bg-white text-[#242E05] focus:outline-none focus:border-[#384808]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-spartan font-bold text-[11px] uppercase tracking-wider text-[#384808] mb-1">
+                      Neues Passwort bestätigen
+                    </label>
+                    <input
+                      type={showNewPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      value={confirmAdminPassword}
+                      onChange={(e) => setConfirmAdminPassword(e.target.value)}
+                      placeholder="Passwort wiederholen..."
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#A09048]/35 text-xs sm:text-sm bg-white text-[#242E05] focus:outline-none focus:border-[#384808]"
+                    />
+                  </div>
+                </div>
+
+                {pwFeedback && (
+                  <div
+                    className={`text-xs font-semibold px-3.5 py-2 rounded-xl border ${
+                      pwFeedback.type === 'error'
+                        ? 'bg-red-50 text-red-700 border-red-200'
+                        : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    }`}
+                  >
+                    {pwFeedback.text}
+                  </div>
+                )}
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-xl bg-[#384808] hover:bg-[#242E05] text-white font-spartan font-black text-xs uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <KeyRound size={14} className="text-[#A09048]" />
+                    <span>Passwort aktualisieren</span>
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </main>
       )}

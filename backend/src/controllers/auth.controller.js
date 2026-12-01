@@ -172,14 +172,23 @@ export async function resetPassword(req, res) {
     res.json({ success: true, user: publicUser(updated), message: 'Neues Passwort gespeichert.' });
 }
 
+export async function verifyPassword(req, res) {
+    const { currentPassword } = req.body || {};
+    const user = await findUserById(req.admin.id);
+    if (!user) return res.status(401).json({ success: false, error: 'Bitte melde Dich erneut an.' });
+    if (!currentPassword || !(await bcrypt.compare(String(currentPassword), user.password_hash))) {
+        return res.status(400).json({ success: false, error: 'Das aktuelle Passwort ist falsch.' });
+    }
+    res.json({ success: true, message: 'Passwort bestätigt.' });
+}
+
 export async function changePassword(req, res) {
     const { currentPassword, newPassword } = req.body || {};
     const strengthError = validatePasswordStrength(newPassword);
     if (strengthError) return res.status(400).json({ success: false, error: strengthError });
     const user = await findUserById(req.admin.id);
     if (!user) return res.status(401).json({ success: false, error: 'Bitte melde Dich erneut an.' });
-    // The current password is optional for the logged-in user, but checked when sent
-    if (currentPassword !== undefined && !(await bcrypt.compare(String(currentPassword), user.password_hash))) {
+    if (!currentPassword || !(await bcrypt.compare(String(currentPassword), user.password_hash))) {
         return res.status(400).json({ success: false, error: 'Das aktuelle Passwort ist falsch.' });
     }
     const updated = await setPassword(user.id, newPassword);

@@ -456,8 +456,13 @@ export const AppProvider = ({ children, initialData = null }) => {
         return res;
     };
 
-    const changeAdminPassword = async (newPassword) => {
-        const res = await adminFetch('/api/auth/change-password', { method: 'POST', body: { newPassword } });
+    const verifyAdminPassword = async (currentPassword) => {
+        const res = await adminFetch('/api/auth/verify-password', { method: 'POST', body: { currentPassword } });
+        return res.success ? { success: true } : { success: false, error: res.error };
+    };
+
+    const changeAdminPassword = async (currentPassword, newPassword) => {
+        const res = await adminFetch('/api/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } });
         return res.success ? { success: true } : { success: false, error: res.error };
     };
 
@@ -563,6 +568,7 @@ export const AppProvider = ({ children, initialData = null }) => {
             fetchVersions,
             restoreVersion,
             isPreview,
+            verifyAdminPassword,
             changeAdminPassword,
             changeAdminEmail,
             requestPasswordReset,
