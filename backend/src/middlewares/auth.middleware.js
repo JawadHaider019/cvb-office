@@ -9,10 +9,10 @@ export async function loadSession(req, res, next) {
         if (token) {
             const session = await verifySessionToken(token);
             if (session) {
-                req.admin = { id: session.user.id, email: session.user.email };
+                req.admin = { id: session.user.id, email: session.user.email, sid: session.sid };
                 // Sliding 8h idle timeout: refresh the cookie at most once a minute
                 if (session.exp - Date.now() < SESSION_IDLE_MS - 60 * 1000) {
-                    res.append('Set-Cookie', buildSessionCookie(issueSessionToken(session.user)));
+                    res.append('Set-Cookie', buildSessionCookie(issueSessionToken(session.user, session.sid)));
                 }
             }
         }

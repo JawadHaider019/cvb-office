@@ -1,6 +1,7 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import apiRouter from './routes/index.js';
+import { defaultJson } from './middlewares/bodyParser.middleware.js';
 import { securityHeaders, corsPolicy, trustProxySetting, notFoundHandler, errorHandler } from './middlewares/security.middleware.js';
 dotenv.config();
 export function createApp() {
@@ -10,8 +11,8 @@ export function createApp() {
     app.set('trust proxy', trustProxySetting());
     app.use(securityHeaders);
     app.use(corsPolicy);
-    // 10 MB image + base64 overhead
-    app.use(express.json({ limit: '15mb' }));
+    // 100 KB by default; image upload and content save get 15 MB after the admin check
+    app.use(defaultJson);
     app.use('/api', apiRouter);
     app.use(notFoundHandler);
     app.use(errorHandler);

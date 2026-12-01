@@ -136,9 +136,9 @@ export const AboutCvb = () => {
 
                 {/* 2 Action Buttons (Exact Match to "Send an e-mail →" and "Copy") */}
                 <div className="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-[#242E05]/15">
-                  <a href={`mailto:${generalSettings.contactEmail}`} className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#242E05] text-white font-spartan font-bold text-xs uppercase tracking-wider hover:bg-[#384808] transition-colors shadow-xs">
+                  <a href={`mailto:${generalSettings.contactEmail}`} className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#242E05] text-white font-spartan font-bold text-xs uppercase tracking-wider hover:bg-[#384808] transition-colors shadow-xs group">
                     <span>E-Mail senden</span>
-                    <ArrowRight size={11}/>
+                    <ArrowRight size={11} className="-rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
                   </a>
 
                   <button type="button" onClick={handleCopyEmail} className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 hover:bg-white text-[#242E05] font-spartan font-bold text-xs uppercase tracking-wider transition-colors border border-[#242E05]/20 cursor-pointer shadow-2xs">

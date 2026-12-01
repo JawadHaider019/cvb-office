@@ -17,4 +17,5 @@ example.env
 # Runtime data (never commit: contains personal data and password hashes)
 data/db.json
 data/auth.json
+data/revoked_sessions.json
 uploads/

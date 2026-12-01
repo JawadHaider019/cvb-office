@@ -1,10 +1,19 @@
 import assert from 'assert';
+import 'dotenv/config';
+
+// Credentials come from backend/.env (never hard-code them here)
+const ADMIN_EMAIL = process.env.TEST_ADMIN_EMAIL || process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.TEST_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
+if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD (or TEST_ADMIN_EMAIL / TEST_ADMIN_PASSWORD) in backend/.env');
+  process.exit(1);
+}
 import { PrismaClient } from '@prisma/client';
 
 const BASE = 'http://127.0.0.1:5000';
 const prisma = new PrismaClient({
   datasources: {
-    db: { url: process.env.DATABASE_URL || 'postgresql://postgres:11223344@localhost:5432/cvb_office?schema=public' }
+    db: { url: process.env.DATABASE_URL }
   }
 });
 
@@ -53,8 +62,8 @@ async function runQaSuite() {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      email: 'detlef@caravan-vermieter-bund.de',
-      password: 'CVB-Office-2026!'
+      email: ADMIN_EMAIL,
+      password: ADMIN_PASSWORD
     })
   });
   assert.strictEqual(loginRes.status, 200);

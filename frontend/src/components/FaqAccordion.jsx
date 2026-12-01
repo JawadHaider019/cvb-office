@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../context/AppContext';
+import { fillPrices } from '../lib/priceText';
 import { LayoutGrid, Layers, CreditCard, Globe, ShieldCheck, Plus, ArrowRight, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollReveal } from './ScrollReveal';
@@ -35,7 +36,9 @@ export const inferFaqCategory = (faq) => {
 };
 
 export const FaqAccordion = () => {
-    const { faqs, generalSettings, content } = useApp();
+    const { faqs: rawFaqs, generalSettings, content, priceSettings } = useApp();
+    // {monatspreis} / {jahrespreis} in questions and answers show the current price
+    const faqs = rawFaqs.map((f) => (f ? { ...f, question: fillPrices(f.question, priceSettings), answer: fillPrices(f.answer, priceSettings) } : f));
     const visibleFaqs = faqs.filter((f) => f && f.visible !== false);
     const categories = [
         { id: 'all', name: 'Alle Fragen', icon: LayoutGrid },
@@ -224,7 +227,7 @@ export const FaqAccordion = () => {
                                       <span className="text-xs font-bold text-[#384808]">
                                         Noch kein CVB-Mitglied?
                                       </span>
-                                      <a href="https://caravan-vermieter-bund.de/mitglied-werden" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#384808] hover:bg-[#242E05] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-xs group">
+                                      <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#384808] hover:bg-[#242E05] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-xs group">
                                         <span>Jetzt Mitglied werden</span>
                                         <ArrowRight size={13} className="text-[#A09048] -rotate-45 group-hover:translate-x-0.5 transition-transform duration-300"/>
                                       </a>

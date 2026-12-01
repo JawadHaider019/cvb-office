@@ -54,6 +54,8 @@ import {
 
 // Live Homepage Section Components
 import ImageUploadField from './ImageUploadField';
+import { AdminAccountTools } from './AdminAccountTools';
+import { PRICE_PLACEHOLDER_HELP } from '../lib/priceText';
 import { ConfirmDialogHost, showAlertPopup, showConfirmPopup } from './ConfirmDialog';
 import { Header } from './Header';
 import { Hero } from './Hero';
@@ -1845,7 +1847,7 @@ export const AdminPanel = () => {
                                 const currentItems = contentDraft.tickerItems || [
                                   'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
                                   '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
-                                  'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
+                                  'NUR {monatspreis} € NETTO PRO FAHRZEUG & MONAT',
                                   'TECHNOLOGIEPARTNER: SMARLPS',
                                 ];
                                 setContentDraft({
@@ -1862,7 +1864,7 @@ export const AdminPanel = () => {
                           {(contentDraft.tickerItems || [
                             'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
                             '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
-                            'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
+                            'NUR {monatspreis} € NETTO PRO FAHRZEUG & MONAT',
                             'TECHNOLOGIEPARTNER: SMARLPS',
                           ]).map((item, idx) => (
                             <div key={idx} className="flex items-center gap-2">
@@ -1876,7 +1878,7 @@ export const AdminPanel = () => {
                                   const list = [...(contentDraft.tickerItems || [
                                     'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
                                     '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
-                                    'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
+                                    'NUR {monatspreis} € NETTO PRO FAHRZEUG & MONAT',
                                     'TECHNOLOGIEPARTNER: SMARLPS',
                                   ])];
                                   list[idx] = e.target.value;
@@ -1890,7 +1892,7 @@ export const AdminPanel = () => {
                                   const list = [...(contentDraft.tickerItems || [
                                     'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
                                     '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
-                                    'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
+                                    'NUR {monatspreis} € NETTO PRO FAHRZEUG & MONAT',
                                     'TECHNOLOGIEPARTNER: SMARLPS',
                                   ])];
                                   if (list.length > 1) {
@@ -1911,6 +1913,7 @@ export const AdminPanel = () => {
                             </div>
                           ))}
                         </div>
+                        <span className="text-[11px] text-[#585828] block">{PRICE_PLACEHOLDER_HELP}</span>
                       </div>
 
                       {/* Header Logo Upload */}
@@ -3220,6 +3223,7 @@ export const AdminPanel = () => {
                             onChange={(e) => setPriceDraft({ ...priceDraft, noteText: e.target.value })}
                             className="w-full px-4 py-2 rounded-xl border border-stone-300 text-xs text-[#585828] bg-white"
                           />
+                          <span className="text-[11px] text-[#585828] mt-1 block">{PRICE_PLACEHOLDER_HELP}</span>
                         </div>
                       </div>
 
@@ -3279,6 +3283,16 @@ export const AdminPanel = () => {
                             onChange={(e) => setContentDraft({ ...contentDraft, membershipText: e.target.value })}
                             className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs text-[#585828] bg-white"
                           />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[#242E05] mb-1">Kurzhinweis im Anfrageformular</label>
+                          <input
+                            type="text"
+                            value={contentDraft.membershipShortNote ?? 'Exklusiv für CVB-Mitglieder (ab 249 € netto/Fzg./Jahr)'}
+                            onChange={(e) => setContentDraft({ ...contentDraft, membershipShortNote: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs text-[#585828] bg-white"
+                          />
+                          <span className="text-[11px] text-[#585828] mt-1 block">Die kurze Zeile über dem Formular, inkl. Mitgliedsbeitrag. Der Link oben gilt für alle „Mitglied werden“-Links.</span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
@@ -3598,6 +3612,7 @@ export const AdminPanel = () => {
                             />
                           </div>
                         ))}
+                        <span className="text-[11px] text-[#585828] block">{PRICE_PLACEHOLDER_HELP}</span>
                       </div>
                     </div>
                   )}
@@ -3946,7 +3961,7 @@ export const AdminPanel = () => {
           5. TAB 4: ADMIN PROFIL & SYSTEM EINSTELLUNGEN
          ========================================================================= */}
       {activeTab === 'profile' && (
-        <main className="flex-1 w-full max-w-2xl mx-auto px-6 sm:px-10 py-10 space-y-6 animate-in fade-in duration-200">
+        <main className="flex-1 w-full max-w-3xl mx-auto px-6 sm:px-10 py-10 space-y-6 animate-in fade-in duration-200">
           <div className="bg-white rounded-[32px] p-7 sm:p-10 border border-[#A09048]/30 shadow-xs space-y-6">
             <div className="pb-5 border-b border-[#A09048]/20 flex items-center gap-3">
               <span className="w-10 h-10 rounded-xl bg-[#384808] text-[#A09048] flex items-center justify-center shrink-0">
@@ -4139,6 +4154,142 @@ export const AdminPanel = () => {
                 </div>
               </form>
             )}
+          </div>
+
+          {/* Account tools: email, two-step login, admin users, version history */}
+          <AdminAccountTools />
+
+          {/* System settings: notifications, legal links, social networks, Google & sharing */}
+          <div className="bg-white rounded-[32px] p-7 sm:p-10 border border-[#A09048]/30 shadow-xs space-y-6">
+            <div className="pb-5 border-b border-[#A09048]/20 flex items-start gap-3">
+              <span className="w-10 h-10 rounded-xl bg-[#384808] text-[#A09048] flex items-center justify-center shrink-0">
+                <Settings size={18} />
+              </span>
+              <div>
+                <h2 className="font-spartan font-black text-xl uppercase tracking-tight text-[#242E05]">
+                  System-Einstellungen
+                </h2>
+                <p className="text-xs sm:text-sm text-[#585828] mt-1">
+                  E-Mail-Benachrichtigungen, rechtliche Links, soziale Netzwerke und Google-Darstellung.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-5 font-body">
+              <SettingInput
+                type="email"
+                label="E-Mail für neue Anfragen"
+                help="An diese Adresse schickt das System eine Benachrichtigung, sobald ein Vermieter das Formular ausfüllt. Mehrere Adressen mit Komma trennen."
+                value={settingsDraft.alertEmail}
+                onChange={(v) => setSettingsDraft({ ...settingsDraft, alertEmail: v })}
+              />
+              <SettingInput
+                label="Absendername der E-Mails"
+                help="So steht der Absender in der Benachrichtigungs-E-Mail, z. B. „CVB-Office“."
+                value={settingsDraft.senderName}
+                onChange={(v) => setSettingsDraft({ ...settingsDraft, senderName: v })}
+              />
+              <SettingInput
+                label="Erfolgsmeldung nach dem Absenden"
+                help="Diesen Text sieht ein Besucher, nachdem er das Formular abgeschickt hat."
+                value={contentDraft.successMessage}
+                onChange={(v) => setContentDraft({ ...contentDraft, successMessage: v })}
+                multiline
+              />
+
+              <div className="pt-4 border-t border-[#A09048]/20 space-y-5">
+                <h3 className="font-spartan font-black text-sm uppercase tracking-wider text-[#242E05]">Rechtliches</h3>
+                <SettingInput
+                  type="url"
+                  label="Impressum-Link"
+                  help="Die Seite, die sich im Fußbereich unter „Impressum“ öffnet."
+                  value={settingsDraft.impressumLink}
+                  onChange={(v) => setSettingsDraft({ ...settingsDraft, impressumLink: v })}
+                />
+                <SettingInput
+                  type="url"
+                  label="Datenschutz-Link"
+                  help="Die Seite, die sich im Fußbereich und im Formular unter „Datenschutzerklärung“ öffnet."
+                  value={settingsDraft.privacyLink}
+                  onChange={(v) => setSettingsDraft({ ...settingsDraft, privacyLink: v })}
+                />
+              </div>
+
+              <div className="pt-4 border-t border-[#A09048]/20 space-y-5">
+                <h3 className="font-spartan font-black text-sm uppercase tracking-wider text-[#242E05]">Soziale Netzwerke</h3>
+                <p className="text-[11px] text-[#585828] -mt-3">Leer lassen, wenn ein Netzwerk nicht angezeigt werden soll.</p>
+                <SettingInput type="url" label="Facebook" value={settingsDraft.socialFacebook} onChange={(v) => setSettingsDraft({ ...settingsDraft, socialFacebook: v })} />
+                <SettingInput type="url" label="Instagram" value={settingsDraft.socialInstagram} onChange={(v) => setSettingsDraft({ ...settingsDraft, socialInstagram: v })} />
+                <SettingInput type="url" label="LinkedIn" value={settingsDraft.socialLinkedin} onChange={(v) => setSettingsDraft({ ...settingsDraft, socialLinkedin: v })} />
+              </div>
+
+              <div className="pt-4 border-t border-[#A09048]/20 space-y-5">
+                <h3 className="font-spartan font-black text-sm uppercase tracking-wider text-[#242E05]">Google &amp; Teilen</h3>
+                <SettingInput
+                  label="Seitentitel"
+                  help={`So erscheint die Seite bei Google und im Browser-Tab. Gut sind bis zu 60 Zeichen (jetzt: ${(settingsDraft.pageTitle || '').length}).`}
+                  value={settingsDraft.pageTitle}
+                  onChange={(v) => setSettingsDraft({ ...settingsDraft, pageTitle: v })}
+                />
+                <SettingInput
+                  label="Seitenbeschreibung"
+                  help={`Der kurze Text unter dem Titel bei Google. Gut sind bis zu 160 Zeichen (jetzt: ${(settingsDraft.pageDescription || '').length}).`}
+                  value={settingsDraft.pageDescription}
+                  onChange={(v) => setSettingsDraft({ ...settingsDraft, pageDescription: v })}
+                  multiline
+                />
+                <ImageUploadField
+                  label="Vorschaubild zum Teilen"
+                  helperText="Erscheint, wenn die Seite auf WhatsApp, Facebook oder LinkedIn geteilt wird. Ideal: 1200 × 630 Pixel. Leer = automatisches CVB-Office-Bild."
+                  value={settingsDraft.shareImage || ''}
+                  onChange={(url) => setSettingsDraft({ ...settingsDraft, shareImage: url })}
+                />
+                <ImageUploadField
+                  label="Favicon (kleines Symbol im Browser-Tab)"
+                  helperText="Quadratisches Bild, am besten PNG oder SVG. Leer = CVB-Office-Symbol."
+                  value={settingsDraft.favicon || ''}
+                  onChange={(url) => setSettingsDraft({ ...settingsDraft, favicon: url })}
+                />
+              </div>
+            </div>
+
+            <div className="pt-6 border-t border-[#A09048]/25 flex flex-col-reverse sm:flex-row items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={async () => {
+                  const confirmed = await showConfirmPopup({
+                    title: 'Alle Inhalte zurücksetzen?',
+                    message: 'Alle Texte, Listen und Preise werden auf die Standardinhalte zurückgesetzt. Die bisherigen Stände bleiben im Versionsverlauf erhalten.',
+                    confirmText: 'Zurücksetzen',
+                    danger: true,
+                  });
+                  if (!confirmed) return;
+                  const res = await resetAllToDefaults();
+                  if (res?.success) showSaveNotice('Inhalte auf die Standardinhalte zurückgesetzt.');
+                }}
+                className="text-xs text-stone-500 hover:text-red-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <RotateCcw size={14} />
+                <span>Auf Standardinhalte zurücksetzen</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  const results = [await updateGeneralSettings(settingsDraft)];
+                  if ((contentDraft.successMessage || '') !== (content.successMessage || '')) {
+                    results.push(await updateContent({ successMessage: contentDraft.successMessage }));
+                  }
+                  if (results.every((r) => r?.success)) showSaveNotice('System-Einstellungen gespeichert.');
+                }}
+                className="tech-cta-primary group h-11 text-xs px-5"
+              >
+                <span>EINSTELLUNGEN SPEICHERN</span>
+                <span className="tech-ci !w-7 !h-7">
+                  <Save size={14} />
+                </span>
+              </button>
+            </div>
           </div>
         </main>
       )}

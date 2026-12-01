@@ -44,8 +44,16 @@ export function corsPolicy(req, res, next) {
 
 /** Short-lived, salted hash of the client IP. Full IPs are never stored (brief 9.8). */
 const ipSalt = crypto.randomBytes(16).toString('hex');
+const LOOPBACK = /^(127\.|::1$|::ffff:127\.)/;
+let warnedNoClientIp = false;
 export function clientKey(req) {
     const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+    // Next.js does not add the visitor IP itself. Without a reverse proxy (nginx/Caddy) that sets
+    // X-Forwarded-For, every visitor looks like 127.0.0.1 and shares one rate limit (see README "Betrieb").
+    if (!warnedNoClientIp && process.env.NODE_ENV === 'production' && LOOPBACK.test(ip) && !req.headers['x-forwarded-for']) {
+        warnedNoClientIp = true;
+        console.warn('! Keine Besucher-IP erkannt (X-Forwarded-For fehlt). Alle Besucher teilen sich ein Formular-Limit und eine Login-Sperre. Reverse-Proxy (nginx/Caddy) mit X-Forwarded-For einrichten, siehe README "Betrieb".');
+    }
     return crypto.createHash('sha256').update(ipSalt + ip).digest('hex').slice(0, 32);
 }
 
@@ -69,7 +77,7 @@ export function errorHandler(err, req, res, next) {
         return res.status(400).json({ success: false, error: 'Ungültige Anfrage.' });
     }
     if (err?.type === 'entity.too.large') {
-        return res.status(413).json({ success: false, error: 'Die Datei ist zu groß (maximal 10 MB).' });
+        return res.status(413).json({ success: false, error: 'Die Anfrage ist zu groß.' });
     }
     console.error('[API Error]', err);
     res.status(500).json({ success: false, error: 'Interner Serverfehler.' });

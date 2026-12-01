@@ -56,6 +56,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Browsers and crawlers request /favicon.ico directly; the icon is an SVG
+      { source: '/favicon.ico', destination: '/favicon.svg', permanent: true },
       // Brief 9.2: www -> main address, permanent
       {
         source: '/:path*',

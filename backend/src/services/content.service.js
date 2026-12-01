@@ -134,7 +134,11 @@ function parseJson(str, fallback) {
     }
 }
 
-export async function fetchFullSiteData() {
+/**
+ * All stored site data. Sign-up requests are only loaded when asked for
+ * (admin request list): the public page must not slow down as leads grow.
+ */
+export async function fetchFullSiteData({ includeRequests = false } = {}) {
     const fallback = getDb();
     if (!isConnectedToPostgres) {
         return fallback;
@@ -146,7 +150,7 @@ export async function fetchFullSiteData() {
             prisma.featureCard.findMany({ orderBy: { sort_order: 'asc' } }),
             prisma.stepItem.findMany({ orderBy: { number: 'asc' } }),
             prisma.faqItem.findMany({ orderBy: { sort_order: 'asc' } }),
-            prisma.signUpRequest.findMany({ orderBy: { created_at: 'desc' } }),
+            includeRequests ? prisma.signUpRequest.findMany({ orderBy: { created_at: 'desc' } }) : Promise.resolve(null),
         ]);
 
         const blocks = new Map(contentBlocks.map((b) => [b.key, b]));
@@ -185,7 +189,7 @@ export async function fetchFullSiteData() {
             features: pickList('features', features),
             steps: pickList('steps', steps),
             faqs: pickList('faqs', faqs),
-            requests: requests.map((r) => ({
+            requests: requests === null ? undefined : requests.map((r) => ({
                 ...r,
                 created_at: r.created_at.toISOString(),
                 price_consent_at: r.price_consent_at.toISOString(),

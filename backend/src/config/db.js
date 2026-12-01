@@ -18,7 +18,8 @@ const defaultDatabase = {
     priceSettings: {
         monthlyNet: 8.33,
         yearlyNet: 100.0,
-        noteText: '8,33 € netto pro Monat und Fahrzeug bei jährlicher Abrechnung (100 € netto/Jahr). Zzgl. MwSt. Exklusiv für CVB-Mitglieder.',
+        // {monatspreis} / {jahrespreis} are filled in with the current price by the page
+        noteText: '{monatspreis} € netto pro Monat und Fahrzeug bei jährlicher Abrechnung ({jahrespreis} € netto/Jahr). Zzgl. MwSt. Exklusiv für CVB-Mitglieder.',
         currency: '€',
     },
     generalSettings: {
@@ -27,7 +28,8 @@ const defaultDatabase = {
         trialLink: 'https://ausprobieren.smarlps.de',
         cvbWebsiteLink: 'https://caravan-vermieter-bund.de',
         contactEmail: 'info@caravan-vermieter-bund.de',
-        pageTitle: 'CVB-Office – Das offizielle Vermieter-Office für Wohnmobil- & Caravan-Vermieter',
+        // Up to ~60 characters, so Google shows it in full
+        pageTitle: 'CVB-Office – Das digitale Vermiet-Office für Caravan-Vermieter',
         pageDescription: 'Digitale Vorab-Einweisung und zentrales Vermiet-Cockpit für unabhängige Vermieter.',
     },
     features: [],

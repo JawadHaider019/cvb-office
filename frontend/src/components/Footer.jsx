@@ -143,9 +143,9 @@ export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
                 <LegalLink href={generalSettings.privacyLink} onOpen={onOpenPrivacy}>Datenschutzerklärung</LegalLink>
               </li>
               <li>
-                <a href={generalSettings.cvbWebsiteLink} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline transition-colors inline-flex items-center gap-1">
+                <a href={generalSettings.cvbWebsiteLink} target="_blank" rel="noopener noreferrer" className="hover:text-white hover:underline transition-colors inline-flex items-center gap-1 group">
                   <span>Caravan-Vermieter-Bund</span>
-                  <ArrowRight size={12} className="text-[#A09048]"/>
+                  <ArrowRight size={12} className="text-[#A09048] -rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
                 </a>
               </li>
               {/* Only shown once the client has confirmed and entered a server location */}
@@ -194,9 +194,9 @@ export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
             )}
 
             <div className="pt-2">
-              <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto lg:w-full px-4 py-2.5 sm:py-2 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-colors shadow-sm">
+              <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto lg:w-full px-4 py-2.5 sm:py-2 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-colors shadow-sm group">
                 <span>{content.footerCtaText || '14 Tage kostenlos testen'}</span>
-                <ArrowRight size={13} className="-rotate-45"/>
+                <ArrowRight size={13} className="-rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
               </a>
             </div>
           </div>

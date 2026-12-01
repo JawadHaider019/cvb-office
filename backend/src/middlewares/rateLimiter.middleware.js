@@ -24,21 +24,32 @@ setInterval(() => {
     }
 }, 10 * 60 * 1000).unref();
 
-/** Sign-up form: max 5 requests per hour per visitor (brief 6.3 step 5). */
+/**
+ * Sign-up form: max 5 requests per hour per visitor (brief 6.3 step 5).
+ * This only checks the limit. A request is counted with countSignUpRequest() once it has
+ * passed validation, so a visitor fixing typos is never locked out.
+ */
+const MAX_SIGNUPS_PER_HOUR = 5;
 export function requestRateLimiter(req, res, next) {
     const key = clientKey(req);
     const now = Date.now();
     const timestamps = (ipRequestsMap.get(key) || []).filter((t) => t > now - HOUR);
-    if (timestamps.length >= 5) {
-        ipRequestsMap.set(key, timestamps);
+    ipRequestsMap.set(key, timestamps);
+    if (timestamps.length >= MAX_SIGNUPS_PER_HOUR) {
         return res.status(429).json({
             success: false,
             error: 'Du hast zu viele Anfragen gesendet. Bitte versuche es in einer Stunde noch einmal.',
         });
     }
-    timestamps.push(now);
-    ipRequestsMap.set(key, timestamps);
     next();
+}
+
+/** Count one valid sign-up towards the hourly limit. */
+export function countSignUpRequest(req) {
+    const key = clientKey(req);
+    const timestamps = ipRequestsMap.get(key) || [];
+    timestamps.push(Date.now());
+    ipRequestsMap.set(key, timestamps);
 }
 
 /** General limiter for sensitive public endpoints (password reset). */
@@ -57,16 +68,30 @@ export function simpleLimiter(max, windowMs) {
     };
 }
 
+/**
+ * Login lock keys (brief 8.2: 15 minutes after 5 wrong tries).
+ * - per visitor (any account) and per visitor + account: 5 tries
+ * - per account from all visitors together: 25 tries. A high limit on purpose: it stops a
+ *   distributed attack, but a stranger who knows the admin email cannot lock the admin out
+ *   with a few wrong passwords.
+ */
+const ACCOUNT_WIDE_MAX_FAILS = 25;
 function loginKeys(req) {
     const email = String(req.body?.email || '').trim().toLowerCase();
-    return [`ip:${clientKey(req)}`, email ? `acct:${email}` : null].filter(Boolean);
+    const ip = clientKey(req);
+    const keys = [{ key: `ip:${ip}`, max: MAX_LOGIN_FAILS, visitor: true }];
+    if (email) {
+        keys.push({ key: `ipacct:${ip}:${email}`, max: MAX_LOGIN_FAILS, visitor: true });
+        keys.push({ key: `acct:${email}`, max: ACCOUNT_WIDE_MAX_FAILS, visitor: false });
+    }
+    return keys;
 }
 
-/** Login lockout: 15 minutes after 5 wrong tries, per visitor and per account (brief 8.2). */
+/** Refuses login while one of the locks is active. */
 export function checkAdminLockout(req, res, next) {
     const now = Date.now();
-    for (const k of loginKeys(req)) {
-        const d = loginFailures.get(k);
+    for (const { key } of loginKeys(req)) {
+        const d = loginFailures.get(key);
         if (d?.lockUntil && now < d.lockUntil) {
             const minutesLeft = Math.ceil((d.lockUntil - now) / 60000);
             return res.status(429).json({
@@ -78,20 +103,22 @@ export function checkAdminLockout(req, res, next) {
     next();
 }
 
-/** Registers a failed login. Returns { locked, remaining }. */
+/** Registers a failed login. Returns { locked, remaining } (remaining = tries left for this visitor). */
 export function registerLoginFailure(req) {
     const now = Date.now();
-    let worst = 0;
-    for (const k of loginKeys(req)) {
-        const d = loginFailures.get(k);
+    let locked = false;
+    let remaining = MAX_LOGIN_FAILS;
+    for (const { key, max, visitor } of loginKeys(req)) {
+        const d = loginFailures.get(key);
         const count = (d && (!d.lockUntil || d.lockUntil < now) ? d.count : 0) + 1;
-        const lockUntil = count >= MAX_LOGIN_FAILS ? now + LOCK_MS : null;
-        loginFailures.set(k, { count: lockUntil ? 0 : count, lockUntil, last: now });
-        worst = Math.max(worst, lockUntil ? MAX_LOGIN_FAILS : count);
+        const lockUntil = count >= max ? now + LOCK_MS : null;
+        loginFailures.set(key, { count: lockUntil ? 0 : count, lockUntil, last: now });
+        if (lockUntil) locked = true;
+        if (visitor) remaining = Math.min(remaining, Math.max(0, max - count));
     }
-    return { locked: worst >= MAX_LOGIN_FAILS, remaining: Math.max(0, MAX_LOGIN_FAILS - worst) };
+    return { locked, remaining };
 }
 
 export function clearLoginFailures(req) {
-    for (const k of loginKeys(req)) loginFailures.delete(k);
+    for (const { key } of loginKeys(req)) loginFailures.delete(key);
 }

@@ -55,10 +55,12 @@ export const Benefits = () => {
               <button
                 type="button"
                 onClick={scrollToForm}
-                className="inline-flex items-center justify-center gap-3 w-full sm:w-auto h-12 px-6 rounded-full bg-[#242E05] hover:bg-[#384808] text-white font-spartan font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-lg hover:-translate-y-0.5 cursor-pointer"
+                className="inline-flex items-center justify-center gap-3 w-full sm:w-auto h-12 pl-6 pr-2 rounded-full bg-[#242E05] hover:bg-[#384808] text-white font-spartan font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-lg hover:-translate-y-0.5 cursor-pointer group"
               >
                 <span>{content.benefitsCta || 'Jetzt starten'}</span>
-                <ArrowRight size={15} />
+                <span className="w-8 h-8 rounded-full bg-[#A09048] text-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:-rotate-45 shadow-sm">
+                  <ArrowRight size={15} />
+                </span>
               </button>
             </ScrollReveal>
           </div>

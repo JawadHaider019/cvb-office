@@ -264,10 +264,11 @@ Ohne SMTP werden E-Mails in der Entwicklung nur in der Konsole ausgegeben. In Pr
 - **Reverse-Proxy mit HTTPS vor Next.js** (nginx oder Caddy). Er muss die echte Besucher-IP setzen, denn Next.js reicht `X-Forwarded-For` unverändert weiter und ergänzt die IP nicht selbst:
   - nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` (oder `$remote_addr`)
   - Caddy: `reverse_proxy` macht das standardmäßig.
-  Ohne einen solchen Proxy könnte ein Besucher seine IP fälschen und das Formular-Limit pro Besucher umgehen.
+  **Pflicht, nicht optional.** Ohne einen solchen Proxy sieht das Backend jeden Besucher als `127.0.0.1`: alle Besucher teilen sich dann **ein** Formular-Limit (5 Anfragen pro Stunde für die ganze Seite) und eine Login-Sperre, und ein Besucher kann mit einem gefälschten `X-Forwarded-For`-Header das Limit umgehen. Das Backend schreibt in diesem Fall beim ersten betroffenen Aufruf die Warnung „Keine Besucher-IP erkannt“ ins Log.
+  - Läuft das Frontend auf Vercel statt hinter nginx/Caddy (siehe `vercel.json`), kommen die Aufrufe von Vercel-Servern. Dann `TRUST_PROXY` passend setzen und das Backend nur für Vercel erreichbar machen, sonst gilt dasselbe Problem.
 - **www-Weiterleitung**: `www.cvb-office.de` → `https://cvb-office.de` (permanent) ist in `next.config.mjs` eingebaut. HTTPS-Zwang zusätzlich im Proxy einrichten.
 - **Backups (täglich, 7 Tage aufbewahren)**: PostgreSQL-Datenbank (bzw. `backend/data/`) und `backend/uploads/`. Einmal eine Wiederherstellung testen.
-- **Hosting**: Das Backend braucht eine dauerhafte Festplatte für `uploads/` (und `data/` im Dateimodus). Serverless-Hosting wie Vercel ist für das Backend nicht geeignet.
+- **Hosting**: Das Backend braucht eine dauerhafte Festplatte für `uploads/` und `data/` (Dateimodus; in beiden Modi außerdem `data/revoked_sessions.json` für abgemeldete Sitzungen). Serverless-Hosting wie Vercel ist für das Backend nicht geeignet.
 
 ---
 

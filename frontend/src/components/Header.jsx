@@ -4,22 +4,23 @@ import { useApp } from '../context/AppContext';
 import { Menu, X, ArrowRight, Sparkles } from 'lucide-react';
 import { scrollBehavior } from '../lib/motion';
 import { responsiveImage } from '../lib/responsiveImage';
+import { fillPrices } from '../lib/priceText';
 export const Header = () => {
-    const { content, generalSettings } = useApp();
+    const { content, generalSettings, priceSettings } = useApp();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
 
     const defaultTickerItems = [
         'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
         '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
-        'NUR 8,33 € NETTO PRO FAHRZEUG & MONAT',
+        'NUR {monatspreis} € NETTO PRO FAHRZEUG & MONAT',
         'TECHNOLOGIEPARTNER: SMARLPS',
     ];
 
     const tickerVisible = content?.tickerVisible !== false;
     const tickerItems = (content?.tickerItems && content.tickerItems.length > 0)
-        ? content.tickerItems
-        : defaultTickerItems;
+        ? content.tickerItems.map((t) => fillPrices(t, priceSettings))
+        : defaultTickerItems.map((t) => fillPrices(t, priceSettings));
 
     useEffect(() => {
         const handleScroll = () => {

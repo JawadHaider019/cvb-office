@@ -1,6 +1,7 @@
 import { insertSignUpRequest, updateSignUpRequest, deleteSignUpRequest, getFilteredRequests, generateCsvExport, hasRecentRequest, REQUEST_STATUSES, } from '../services/requests.service.js';
 import { fetchFullSiteData } from '../services/content.service.js';
 import { sendClientAlertEmail } from '../services/email.service.js';
+import { countSignUpRequest } from '../middlewares/rateLimiter.middleware.js';
 
 /**
  * Sign-up form handling lives in this module only, so a later connection
@@ -49,6 +50,8 @@ export async function createRequest(req, res) {
     if (privacyConsent !== true) {
         return res.status(400).json({ success: false, field: 'privacyConsent', error: MSG.privacy });
     }
+    // Valid request: now it counts towards the hourly limit (duplicates included)
+    countSignUpRequest(req);
 
     const siteData = await fetchFullSiteData();
     const successMessage = siteData.content?.successMessage || MSG.success;

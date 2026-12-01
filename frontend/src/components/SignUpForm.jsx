@@ -132,7 +132,7 @@ export const SignUpForm = ({ onOpenPrivacyModal }) => {
                 </div>
 
                 <p className="text-xs text-[#F4F2E6]/90 leading-relaxed">
-                  Deine Anfrage für <strong className="text-white font-bold">{toastData.vehicleCount} Fahrzeug(e)</strong> ist eingegangen. Eine Bestätigung ist an <span className="underline decoration-[#A09048] font-bold text-white">{toastData.email}</span> unterwegs.
+                  Deine Anfrage für <strong className="text-white font-bold">{toastData.vehicleCount} {toastData.vehicleCount === 1 ? 'Fahrzeug' : 'Fahrzeuge'}</strong> ist eingegangen. Wir melden uns in Kürze unter <span className="underline decoration-[#A09048] font-bold text-white">{toastData.email}</span>.
                 </p>
 
                 <div className="mt-2 text-[11px] font-mono text-[#F4F2E6] flex items-center gap-1.5 font-bold">
@@ -256,7 +256,7 @@ export const SignUpForm = ({ onOpenPrivacyModal }) => {
                       {content.successMessage}
                     </p>
                     <div className="p-4 bg-[#F4F2E6] rounded-2xl text-xs font-mono text-[#585828] w-full border border-[#A09048]/30">
-                      Bestätigung für: <strong className="text-[#384808]">{email}</strong> ({vehicles} Fahrzeuge)
+                      Anfrage für: <strong className="text-[#384808]">{email}</strong> ({vCountNumber} {vCountNumber === 1 ? 'Fahrzeug' : 'Fahrzeuge'})
                     </div>
                     <button onClick={() => {
                 setIsSuccess(false);
@@ -309,11 +309,11 @@ export const SignUpForm = ({ onOpenPrivacyModal }) => {
                       <div className="px-3.5 sm:px-5 py-2.5 bg-[#EAE6D3]/70 border-t border-[#A09048]/20 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] sm:text-xs text-[#384808]">
                         <div className="flex items-center gap-2 font-medium">
                           <ShieldCheck size={14} className="text-[#889028] shrink-0"/>
-                          <span>Exklusiv für CVB-Mitglieder (ab 249 € netto/Fzg./Jahr)</span>
+                          <span>{content.membershipShortNote || 'Exklusiv für CVB-Mitglieder (ab 249 € netto/Fzg./Jahr)'}</span>
                         </div>
-                        <a href="https://caravan-vermieter-bund.de/mitglied-werden" target="_blank" rel="noopener noreferrer" className="font-bold text-[#384808] hover:text-[#889028] underline inline-flex items-center gap-1 shrink-0">
-                          <span>Jetzt Mitglied werden</span>
-                          <ArrowRight size={12}/>
+                        <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="font-bold text-[#384808] hover:text-[#889028] underline inline-flex items-center gap-1 shrink-0 group">
+                          <span>{content.membershipLinkText || 'Jetzt Mitglied werden'}</span>
+                          <ArrowRight size={12} className="-rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
                         </a>
                       </div>
                     </div>

@@ -126,6 +126,7 @@ Im Reiter **„Preise“** steuerst Du die Tarifangaben für die CVB-Mitglieder:
 > 1. Die große Preisbox auf der öffentlichen Startseite.
 > 2. Der interaktive Schnellrechner.
 > 3. Der rechtlich verbindliche Bestätigungstext direkt über dem Absende-Button im Buchungsformular.
+> 4. Jeder Text mit den Platzhaltern **`{monatspreis}`** oder **`{jahrespreis}`**: im Laufband, in den FAQ-Antworten und im Hinweistext zur Abrechnung. Schreibst Du dort z. B. *„Nur {monatspreis} € netto pro Fahrzeug“*, zeigt die Seite immer den aktuellen Preis. Einen fest eingetippten Betrag (z. B. „8,33 €“) musst Du dagegen selbst anpassen.
 
 ---
 

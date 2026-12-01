@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import { verifyCredentials, issueSessionToken, buildSessionCookie, clearSessionCookie, findUserByEmail, findUserById, createResetToken, consumeResetToken, setPassword, setEmail, validatePasswordStrength, createUser, listUsers, deleteUser, verifyTotp, startTwoStepSetup, confirmTwoStepSetup, disableTwoStep, issuePendingLoginToken, verifyPendingLoginToken, } from '../services/auth.service.js';
+import { verifyCredentials, issueSessionToken, buildSessionCookie, clearSessionCookie, findUserByEmail, findUserById, createResetToken, consumeResetToken, setPassword, setEmail, validatePasswordStrength, createUser, listUsers, deleteUser, verifyTotp, startTwoStepSetup, confirmTwoStepSetup, disableTwoStep, issuePendingLoginToken, verifyPendingLoginToken, revokeSession, } from '../services/auth.service.js';
 import { registerLoginFailure, clearLoginFailures } from '../middlewares/rateLimiter.middleware.js';
 import { sendPasswordResetEmail } from '../services/email.service.js';
 import { fetchFullSiteData } from '../services/content.service.js';
@@ -52,6 +52,8 @@ export async function loginVerifyCode(req, res) {
 }
 
 export function logout(req, res) {
+    // End this session on the server too, so a copied cookie cannot be used any more
+    if (req.admin?.sid) revokeSession(req.admin.sid);
     res.append('Set-Cookie', clearSessionCookie());
     res.json({ success: true, message: 'Erfolgreich abgemeldet' });
 }

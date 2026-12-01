@@ -1,6 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { fillPrices } from '../lib/priceText';
 import { Check, ArrowRight, Calculator, ShieldCheck, BadgePercent } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { Glow } from './Glow';
@@ -88,7 +89,7 @@ export const PriceTrialBox = () => {
                     </div>
 
                     <p className="text-sm sm:text-base text-[#F4F2E6]/80 mt-4 font-normal leading-relaxed max-w-lg">
-                      {priceSettings.noteText}
+                      {fillPrices(priceSettings.noteText, priceSettings)}
                     </p>
                   </div>
 
@@ -127,7 +128,7 @@ export const PriceTrialBox = () => {
                         <div>
                           <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-xs hover:-translate-y-0.5 group">
                             <span>{content.membershipLinkText || 'Jetzt Mitglied werden'}</span>
-                            <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform"/>
+                            <ArrowRight size={13} className="-rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
                           </a>
                         </div>
                       </div>
@@ -233,9 +234,9 @@ export const PriceTrialBox = () => {
                   <div className="mt-2.5 text-center">
                     <span className="text-[11px] text-[#585828]">
                       Exklusiv für CVB-Mitglieder.{' '}
-                      <a href="https://caravan-vermieter-bund.de/mitglied-werden" target="_blank" rel="noopener noreferrer" className="text-[#384808] font-bold underline hover:text-[#889028] inline-flex items-center gap-0.5">
+                      <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="text-[#384808] font-bold underline hover:text-[#889028] inline-flex items-center gap-0.5 group">
                         <span>Jetzt Mitglied werden</span>
-                        <ArrowRight size={11}/>
+                        <ArrowRight size={11} className="-rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
                       </a>
                     </span>
                   </div>

@@ -124,7 +124,7 @@ function berlinDayBoundary(day, endOfDay) {
 }
 
 export async function getFilteredRequests(options) {
-    const siteData = await fetchFullSiteData();
+    const siteData = await fetchFullSiteData({ includeRequests: true });
     let list = [...(siteData.requests || [])];
     if (options.status && options.status !== 'all') {
         list = list.filter((r) => r.status === options.status);

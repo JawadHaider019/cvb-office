@@ -166,8 +166,52 @@ const sign = (data) => crypto.createHmac('sha256', sessionSecret).update(data).d
 /** Password fingerprint: changes when the password changes, which ends old sessions. */
 const pwVersion = (user) => crypto.createHash('sha256').update(user.password_hash).digest('base64url').slice(0, 16);
 
-export function issueSessionToken(user) {
-    const payload = b64(JSON.stringify({ uid: user.id, pv: pwVersion(user), purpose: 'session', exp: Date.now() + SESSION_IDLE_MS }));
+// ---------------------------------------------------------------------------
+// Logged-out sessions. Every session has an id (sid) that stays the same when the cookie is
+// refreshed. On logout the sid is stored here until no token for it can still be valid
+// (8 hours), so a copied cookie stops working right away. Kept in data/ to survive restarts.
+// ---------------------------------------------------------------------------
+const REVOKED_FILE = path.resolve(__dirname, '../../data/revoked_sessions.json');
+let revokedSessions = null; // sid -> time until which it is blocked
+
+function loadRevoked() {
+    if (revokedSessions) return revokedSessions;
+    revokedSessions = new Map();
+    try {
+        if (fs.existsSync(REVOKED_FILE)) {
+            for (const [sid, until] of Object.entries(JSON.parse(fs.readFileSync(REVOKED_FILE, 'utf-8')))) {
+                if (until > Date.now()) revokedSessions.set(sid, until);
+            }
+        }
+    }
+    catch (e) {
+        console.error('Failed to read revoked_sessions.json', e);
+    }
+    return revokedSessions;
+}
+
+export function revokeSession(sid) {
+    if (typeof sid !== 'string' || !sid) return;
+    const map = loadRevoked();
+    const now = Date.now();
+    for (const [k, until] of map) if (until < now) map.delete(k);
+    map.set(sid, now + SESSION_IDLE_MS);
+    try {
+        fs.mkdirSync(path.dirname(REVOKED_FILE), { recursive: true });
+        fs.writeFileSync(REVOKED_FILE, JSON.stringify(Object.fromEntries(map)), { encoding: 'utf-8', mode: 0o600 });
+    }
+    catch (e) {
+        console.error('Failed to write revoked_sessions.json', e);
+    }
+}
+
+function isRevoked(sid) {
+    const until = sid ? loadRevoked().get(sid) : undefined;
+    return Boolean(until && until > Date.now());
+}
+
+export function issueSessionToken(user, sid = crypto.randomUUID()) {
+    const payload = b64(JSON.stringify({ uid: user.id, sid, pv: pwVersion(user), purpose: 'session', exp: Date.now() + SESSION_IDLE_MS }));
     return `${payload}.${sign(payload)}`;
 }
 
@@ -188,9 +232,10 @@ export async function verifySessionToken(token) {
     if (!data?.uid || typeof data.exp !== 'number' || data.exp < Date.now()) return null;
     // Only real session tokens: a "password ok, code missing" token must never count as a login
     if (data.purpose !== 'session') return null;
+    if (isRevoked(data.sid)) return null;
     const user = await findUserById(data.uid);
     if (!user || pwVersion(user) !== data.pv) return null;
-    return { user, exp: data.exp };
+    return { user, exp: data.exp, sid: data.sid };
 }
 
 export function sessionCookieOptions() {
