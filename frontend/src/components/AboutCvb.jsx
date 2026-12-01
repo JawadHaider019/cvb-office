@@ -171,20 +171,23 @@ export const AboutCvb = () => {
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 {/* Primary Button: "Mehr über den CVB erfahren →" */}
-                <a href={generalSettings.cvbWebsiteLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-white text-[#384808] hover:bg-[#F4F2E6] font-spartan font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-md group">
+                <a href={generalSettings.cvbWebsiteLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-white text-[#384808] hover:bg-[#F4F2E6] font-spartan font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-md group">
                   <span>{content.aboutLinkText || 'Mehr über den CVB erfahren'}</span>
-                  <ArrowRight size={14} className="text-[#889028] group-hover:translate-x-0.5 transition-transform"/>
+                  <span className="w-6 h-6 rounded-full bg-[#384808] text-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">
+                    <ArrowRight size={13} strokeWidth={2.5}/>
+                  </span>
                 </a>
 
                 {/* Secondary Ghost Button: "14 Tage testen" */}
-                <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-full bg-transparent hover:bg-white/10 border border-white/35 text-white font-spartan font-bold text-xs uppercase tracking-wider transition-colors">
+                <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-full bg-transparent hover:bg-white/10 border border-white/35 text-white font-spartan font-bold text-xs uppercase tracking-wider transition-colors group">
                   <span>14 Tage testen</span>
+                  <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-0.5"/>
                 </a>
 
                 {/* Tertiary Ghost Button: "CVB-Office anfragen" */}
-                <button type="button" onClick={scrollToForm} className="inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-full bg-transparent hover:bg-white/10 border border-white/35 text-white font-spartan font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer">
+                <button type="button" onClick={scrollToForm} className="inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-full bg-transparent hover:bg-white/10 border border-white/35 text-white font-spartan font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer group">
                   <span>Jetzt anfragen</span>
-                  <ArrowRight size={12}/>
+                  <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-0.5"/>
                 </button>
               </div>
             </div>

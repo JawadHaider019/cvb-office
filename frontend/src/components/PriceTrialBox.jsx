@@ -146,9 +146,7 @@ export const PriceTrialBox = () => {
 
                   <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2.5 sm:gap-3 min-h-[48px] px-4 sm:px-6 py-2.5 sm:py-0 rounded-full bg-white/[0.06] border border-white/25 text-white hover:bg-white/15 hover:border-white/50 font-sans font-bold text-xs sm:text-sm transition-all sm:whitespace-nowrap group text-center">
                     <span>{content.pricesCtaSecondary || '14 Tage kostenlos testen'}</span>
-                    <span className="w-6 h-6 rounded-full bg-white text-[#283505] flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5">
-                      <ArrowRight size={13} strokeWidth={2.5}/>
-                    </span>
+                    <ArrowRight size={14} className="text-[#A09048] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"/>
                   </a>
                 </div>
               </div>
