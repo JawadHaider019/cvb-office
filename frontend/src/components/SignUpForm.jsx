@@ -392,7 +392,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                               <span>Wird übermittelt...</span>
                             </>) : (<span>{content.formSubmitButton || 'CVB-Office jetzt anfragen'}</span>)}
                         </span>
-                        <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#A09048] group-hover:bg-[#889028] text-white flex items-center justify-center shrink-0 transition-all group-hover:-rotate-45 shadow-sm">
+                        <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#A09048] group-hover:bg-[#889028] text-white flex items-center justify-center shrink-0 transition-all duration-300 group-hover:translate-x-0.5 shadow-sm">
                           <ArrowRight size={16}/>
                         </span>
                       </button>

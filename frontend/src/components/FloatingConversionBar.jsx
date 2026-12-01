@@ -75,7 +75,7 @@ export const FloatingConversionBar = () => {
 
             <button onClick={scrollToForm} className="group inline-flex items-center justify-center gap-1.5 lg:gap-2 px-3 md:px-4 lg:px-5 py-2 rounded-full text-[10.5px] lg:text-[11px] font-black uppercase tracking-wider text-[#384808] bg-white hover:bg-[#F4F2E6] active:scale-[0.98] transition-all cursor-pointer shadow-md whitespace-nowrap">
               <span>Jetzt anfragen</span>
-              <div className="w-5 h-5 rounded-full bg-[#384808] text-white flex items-center justify-center group-hover:rotate-[-45deg] transition-transform shrink-0">
+              <div className="w-5 h-5 rounded-full bg-[#384808] text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform duration-300 shrink-0">
                 <ArrowRight size={11}/>
               </div>
             </button>

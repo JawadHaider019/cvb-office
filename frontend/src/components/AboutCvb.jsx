@@ -72,7 +72,7 @@ export const AboutCvb = () => {
             <div>
               <a href={generalSettings.cvbWebsiteLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center mb-4 gap-3 px-6 py-3.5 rounded-full bg-[#242E05] hover:bg-[#384808] text-white font-spartan font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 group">
                 <span>{content.aboutLinkText || 'Mehr über den CVB erfahren'}</span>
-                <span className="w-6 h-6 rounded-full bg-[#A09048] text-[#242E05] flex items-center justify-center font-black group-hover:rotate-45 transition-transform duration-300 shadow-sm">
+                <span className="w-6 h-6 rounded-full bg-[#A09048] text-[#242E05] flex items-center justify-center font-black group-hover:translate-x-0.5 transition-transform duration-300 shadow-sm">
                   <ArrowUpRight size={13} strokeWidth={3}/>
                 </span>
               </a>

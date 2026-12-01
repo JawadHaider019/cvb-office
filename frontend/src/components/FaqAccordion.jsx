@@ -175,7 +175,7 @@ export const FaqAccordion = () => {
 
                 <button onClick={scrollToForm} className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white text-[#384808] hover:bg-[#F4F2E6] font-spartan font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-md group">
                   <span>{content.faqBoxCta || 'Team kontaktieren'}</span>
-                  <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform text-[#889028]"/>
+                  <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform duration-300 text-[#889028]"/>
                 </button>
               </div>
             </div>
@@ -256,7 +256,7 @@ export const FaqAccordion = () => {
                 </div>
                 <button onClick={scrollToForm} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white text-[#384808] hover:bg-[#F4F2E6] font-spartan font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-md group">
                   <span>Team kontaktieren</span>
-                  <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform text-[#889028]"/>
+                  <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform duration-300 text-[#889028]"/>
                 </button>
               </div>
             </div>

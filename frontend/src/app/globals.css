@@ -155,7 +155,7 @@
 }
 
 .tech-cta-primary:hover .tech-ci {
-  transform: rotate(-45deg);
+  transform: translateX(3px);
   background: #889028;
 }
 
