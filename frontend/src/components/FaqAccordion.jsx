@@ -127,7 +127,9 @@ export const FaqAccordion = () => {
           <div {...reveal({ y: 20, duration: 0.5 })} className="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
             {/* Category Navigation Pills (Horizontal scroll pills on mobile/tablet, vertical stack on desktop) */}
             <div className="bg-white/80 backdrop-blur-md p-1.5 sm:p-2 rounded-2xl lg:rounded-[28px] border border-[#A09048]/25 shadow-xs flex lg:flex-col overflow-x-auto lg:overflow-visible gap-1.5 lg:gap-0 lg:space-y-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {categories.map((cat) => {
+              {categories
+                .filter((cat) => (categoryCounts[cat.id] || 0) > 0)
+                .map((cat) => {
             const Icon = cat.icon;
             const isActive = activeCategory === cat.id;
             const count = categoryCounts[cat.id] || 0;
