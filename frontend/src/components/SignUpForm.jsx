@@ -162,9 +162,9 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
 
         <div className="relative max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14">
           <ScrollReveal>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-stretch">
               {/* Section 1 (Left 5 cols): Editorial Headline, Trust Stack & Vermieter-Portal Info */}
-              <div className="lg:col-span-5 flex flex-col gap-6 sm:gap-7 lg:pr-4">
+              <div className="lg:col-span-5 flex flex-col justify-between gap-6 lg:pr-4">
                 <div>
                   <div className="tech-tag mb-4 sm:mb-5 bg-[#384808] border-[#A09048] text-white">
                     <span className="tech-tagn bg-[#A09048] text-white">
@@ -175,7 +175,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                     </span>
                   </div>
 
-                  <h2 className="font-spartan text-[30px] sm:text-5xl lg:text-[54px] font-black uppercase text-white leading-[1.04] sm:leading-[1.03] tracking-tight mb-4 sm:mb-5">
+                  <h2 className="font-spartan text-[28px] sm:text-4xl lg:text-[38px] xl:text-[42px] font-black uppercase text-white leading-[1.06] tracking-tight mb-4 sm:mb-5 lg:whitespace-nowrap">
                     {content.formHeading || 'DEIN DIGITALES OFFICE WARTET.'}
                   </h2>
 
@@ -246,9 +246,8 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                 </div>
               </div>
 
-              {/* Section 2 (Right 7 cols): Elevated Light Form Panel + Membership Callout */}
-              <div className="lg:col-span-7 flex flex-col gap-6">
-              <div {...reveal({ y: 20, duration: 0.55, delay: 0.1 })} className="bg-white rounded-[24px] sm:rounded-[32px] p-6 sm:p-9 text-[#384808] shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-[#A09048]/35 flex flex-col">
+              {/* Section 2 (Right 7 cols): Elevated Light Form Panel */}
+              <div {...reveal({ y: 20, duration: 0.55, delay: 0.1 })} className="lg:col-span-7 bg-white rounded-[24px] sm:rounded-[32px] p-6 sm:p-9 text-[#384808] shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-[#A09048]/35 flex flex-col justify-between">
                 {isSuccess ? (<motion.div ref={successRef} tabIndex={-1} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="py-8 flex flex-col items-start space-y-4">
                     <div className="w-14 h-14 rounded-2xl bg-[#384808] text-[#A09048] flex items-center justify-center shadow-lg">
                       <CheckCircle2 size={30}/>
@@ -272,7 +271,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
             }} className="mt-4 px-6 py-3 rounded-full text-xs font-bold uppercase tracking-wider text-[#384808] border-2 border-[#384808] hover:bg-[#F4F2E6] transition-colors">
                       Weitere Anfrage senden
                     </button>
-                  </motion.div>) : (<form onSubmit={handleSubmit} noValidate className="space-y-5">
+                  </motion.div>) : (<form onSubmit={handleSubmit} noValidate className="flex-1 flex flex-col justify-between gap-5">
                     <div className="pb-4 border-b border-[#A09048]/20">
                       <h3 className="font-spartan text-xl sm:text-2xl font-black uppercase tracking-tight text-[#384808]">
                         Zugang jetzt anfragen
@@ -400,27 +399,28 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                     </div>
                   </form>)}
               </div>
+            </div>
 
-                {/* Exclusive CVB Membership Notice Callout */}
-                <div {...hover({ y: -2, duration: 0.2 })} className="bg-white/[0.08] backdrop-blur-md rounded-[22px] sm:rounded-[26px] border border-[#A09048]/45 p-5 sm:p-6 shadow-xl space-y-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-[#A09048] text-white flex items-center justify-center shrink-0 shadow-sm">
-                      <ShieldCheck size={17} strokeWidth={2.5}/>
-                    </div>
-                    <span className="font-spartan font-black text-xs uppercase tracking-wider text-[#F4F2E6]">
-                      EXKLUSIV FÜR CVB-MITGLIEDER
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#F4F2E6]/95 leading-relaxed">
+            {/* Bottom Full-Width Exclusive CVB Membership Callout */}
+            <div {...hover({ y: -2, duration: 0.2 })} className="mt-8 bg-white/[0.08] backdrop-blur-md rounded-[22px] sm:rounded-[26px] border border-[#A09048]/45 p-5 sm:p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-[#A09048] text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <ShieldCheck size={20} strokeWidth={2.5}/>
+                </div>
+                <div>
+                  <span className="font-spartan font-black text-xs uppercase tracking-wider text-[#F4F2E6] block">
+                    EXKLUSIV FÜR CVB-MITGLIEDER
+                  </span>
+                  <p className="text-xs sm:text-sm text-[#F4F2E6]/95 leading-relaxed mt-0.5">
                     {content.membershipText || 'CVB-Office gibt es exklusiv für CVB-Mitglieder. Noch kein Mitglied? CVB-Mitglied wirst Du schon ab 249 € netto pro Fahrzeug und Jahr.'}
                   </p>
-                  <div>
-                    <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-md group">
-                      <span>Jetzt Mitglied werden</span>
-                      <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
-                    </a>
-                  </div>
                 </div>
+              </div>
+              <div className="shrink-0">
+                <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-md group whitespace-nowrap">
+                  <span>Jetzt Mitglied werden</span>
+                  <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
+                </a>
               </div>
             </div>
           </ScrollReveal>
