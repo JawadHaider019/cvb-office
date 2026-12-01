@@ -136,7 +136,7 @@ export const Hero = () => {
 
             <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="tech-cta-ghost group w-full sm:w-auto justify-center">
               <span>{content.heroCtaSecondary || '14 Tage kostenlos testen'}</span>
-              <ArrowRight size={15} className="text-[#889028] group-hover:translate-x-0.5 transition-transform"/>
+              <ArrowRight size={15} className="text-[#889028] -rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
             </a>
           </div>
         </motion.div>

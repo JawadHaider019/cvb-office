@@ -72,7 +72,7 @@ export const AboutCvb = () => {
             <div>
               <a href={generalSettings.cvbWebsiteLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center mb-4 gap-3 px-6 py-3.5 rounded-full bg-[#242E05] hover:bg-[#384808] text-white font-spartan font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 group">
                 <span>{content.aboutLinkText || 'Mehr über den CVB erfahren'}</span>
-                <span className="w-6 h-6 rounded-full bg-[#A09048] text-[#242E05] flex items-center justify-center font-black group-hover:translate-x-0.5 transition-transform duration-300 shadow-sm">
+                <span className="w-6 h-6 rounded-full bg-[#A09048] text-[#242E05] flex items-center justify-center font-black group-hover:-rotate-45 transition-transform duration-300 shadow-sm">
                   <ArrowRight size={13} strokeWidth={3}/>
                 </span>
               </a>
@@ -173,7 +173,7 @@ export const AboutCvb = () => {
                 {/* Primary Button: "Mehr über den CVB erfahren →" */}
                 <a href={generalSettings.cvbWebsiteLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-full bg-white text-[#384808] hover:bg-[#F4F2E6] font-spartan font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-md group">
                   <span>{content.aboutLinkText || 'Mehr über den CVB erfahren'}</span>
-                  <span className="w-6 h-6 rounded-full bg-[#384808] text-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">
+                  <span className="w-6 h-6 rounded-full bg-[#384808] text-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:-rotate-45">
                     <ArrowRight size={13} strokeWidth={2.5}/>
                   </span>
                 </a>
@@ -181,13 +181,13 @@ export const AboutCvb = () => {
                 {/* Secondary Ghost Button: "14 Tage testen" */}
                 <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-full bg-transparent hover:bg-white/10 border border-white/35 text-white font-spartan font-bold text-xs uppercase tracking-wider transition-colors group">
                   <span>14 Tage testen</span>
-                  <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-0.5"/>
+                  <ArrowRight size={12} className="-rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
                 </a>
 
                 {/* Tertiary Ghost Button: "CVB-Office anfragen" */}
                 <button type="button" onClick={scrollToForm} className="inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-full bg-transparent hover:bg-white/10 border border-white/35 text-white font-spartan font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer group">
                   <span>Jetzt anfragen</span>
-                  <ArrowRight size={12} className="transition-transform duration-300 group-hover:translate-x-0.5"/>
+                  <ArrowRight size={12} className="-rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
                 </button>
               </div>
             </div>

@@ -172,7 +172,7 @@ export const FaqAccordion = () => {
 
                 <button onClick={scrollToForm} className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white text-[#384808] hover:bg-[#F4F2E6] font-spartan font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-md group">
                   <span>{content.faqBoxCta || 'Team kontaktieren'}</span>
-                  <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform duration-300 text-[#889028]"/>
+                  <ArrowRight size={14} className="-rotate-45 group-hover:translate-x-0.5 transition-transform duration-300 text-[#889028]"/>
                 </button>
               </div>
             </div>
@@ -226,7 +226,7 @@ export const FaqAccordion = () => {
                                       </span>
                                       <a href="https://caravan-vermieter-bund.de/mitglied-werden" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#384808] hover:bg-[#242E05] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-xs group">
                                         <span>Jetzt Mitglied werden</span>
-                                        <ArrowRight size={13} className="text-[#A09048] group-hover:translate-x-0.5 transition-transform"/>
+                                        <ArrowRight size={13} className="text-[#A09048] -rotate-45 group-hover:translate-x-0.5 transition-transform duration-300"/>
                                       </a>
                                     </div>)}
                                 </div>
@@ -253,7 +253,7 @@ export const FaqAccordion = () => {
                 </div>
                 <button onClick={scrollToForm} className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white text-[#384808] hover:bg-[#F4F2E6] font-spartan font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-md group">
                   <span>Team kontaktieren</span>
-                  <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform duration-300 text-[#889028]"/>
+                  <ArrowRight size={14} className="-rotate-45 group-hover:translate-x-0.5 transition-transform duration-300 text-[#889028]"/>
                 </button>
               </div>
             </div>

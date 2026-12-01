@@ -187,7 +187,7 @@ export const Features = () => {
               <div>
                 <button type="button" onClick={scrollToForm} className="inline-flex items-center justify-center gap-3.5 w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#242E05] hover:bg-[#384808] text-white font-spartan font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer group">
                   <span>{content.featuresCta || 'CVB-Office buchen'}</span>
-                  <span className="w-7 h-7 rounded-full bg-[#A09048] text-white flex items-center justify-center font-black group-hover:translate-x-0.5 transition-transform duration-300 shadow-xs">
+                  <span className="w-7 h-7 rounded-full bg-[#A09048] text-white flex items-center justify-center font-black group-hover:-rotate-45 transition-transform duration-300 shadow-xs">
                     <ArrowRight size={14} strokeWidth={3}/>
                   </span>
                 </button>

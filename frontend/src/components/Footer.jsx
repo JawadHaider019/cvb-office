@@ -196,7 +196,7 @@ export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
             <div className="pt-2">
               <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto lg:w-full px-4 py-2.5 sm:py-2 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-colors shadow-sm">
                 <span>{content.footerCtaText || '14 Tage kostenlos testen'}</span>
-                <ArrowRight size={13}/>
+                <ArrowRight size={13} className="-rotate-45"/>
               </a>
             </div>
           </div>

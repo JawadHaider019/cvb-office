@@ -389,7 +389,7 @@ export const SignUpForm = ({ onOpenPrivacyModal }) => {
                               <span>Wird übermittelt...</span>
                             </>) : (<span>{content.formSubmitButton || 'CVB-Office jetzt anfragen'}</span>)}
                         </span>
-                        <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#A09048] group-hover:bg-[#889028] text-white flex items-center justify-center shrink-0 transition-all duration-300 group-hover:translate-x-0.5 shadow-sm">
+                        <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#A09048] group-hover:bg-[#889028] text-white flex items-center justify-center shrink-0 transition-all duration-300 group-hover:-rotate-45 shadow-sm">
                           <ArrowRight size={16}/>
                         </span>
                       </button>
@@ -416,7 +416,7 @@ export const SignUpForm = ({ onOpenPrivacyModal }) => {
               <div className="shrink-0">
                 <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-md group whitespace-nowrap">
                   <span>Jetzt Mitglied werden</span>
-                  <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform"/>
+                  <ArrowRight size={14} className="-rotate-45 group-hover:translate-x-0.5 transition-transform duration-300"/>
                 </a>
               </div>
             </div>

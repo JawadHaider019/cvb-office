@@ -156,7 +156,7 @@ export const Audience = () => {
                   className="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto h-12 px-6 rounded-full bg-white hover:bg-[#F4F2E6] text-[#172002] font-spartan font-black text-xs sm:text-sm uppercase tracking-wider transition-all shadow-lg hover:-translate-y-0.5 cursor-pointer group"
                 >
                   <span>{content.audienceCtaPrimary || 'Jetzt anfragen'}</span>
-                  <span className="w-6 h-6 rounded-full bg-[#384808] text-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">
+                  <span className="w-6 h-6 rounded-full bg-[#384808] text-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:-rotate-45">
                     <ArrowRight size={13} strokeWidth={2.5} />
                   </span>
                 </button>
@@ -168,7 +168,7 @@ export const Audience = () => {
                   className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-12 px-7 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/25 text-white font-sans font-bold text-xs sm:text-sm transition-all group"
                 >
                   <span>{content.audienceCtaSecondary || '14 Tage kostenlos testen'}</span>
-                  <ArrowRight size={14} className="text-[#A09048] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  <ArrowRight size={14} className="text-[#A09048] shrink-0 -rotate-45 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </a>
               </div>
             </div>

@@ -114,7 +114,7 @@ export const Header = () => {
             {/* Secondary Rounded Pill Button (Hero Style) */}
             <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="hidden md:inline-flex items-center gap-1.5 xl:gap-2 px-5 lg:px-3.5 xl:px-5 h-[42px] lg:h-[38px] xl:h-[42px] rounded-full text-xs lg:text-[11px] xl:text-xs font-spartan font-extrabold uppercase tracking-[0.04em] text-[#384808] bg-white border-[1.5px] border-[#A09048] hover:bg-[#F4F2E6] hover:border-[#384808] transition-all cursor-pointer group shadow-xs whitespace-nowrap">
               <span>{content?.navCtaText || '14 Tage kostenlos testen'}</span>
-              <ArrowRight size={14} className="text-[#889028] group-hover:translate-x-0.5 transition-transform"/>
+              <ArrowRight size={14} className="text-[#889028] -rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
             </a>
 
             {/* Primary Rounded Pill Button (Hero Style with Gold Circular Arrow) */}

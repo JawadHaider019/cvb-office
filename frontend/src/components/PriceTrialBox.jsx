@@ -139,14 +139,14 @@ export const PriceTrialBox = () => {
                 <div className="flex flex-col sm:flex-row sm:flex-wrap xl:flex-nowrap gap-3 sm:gap-3.5 pt-2">
                   <button onClick={scrollToForm} className="inline-flex items-center justify-center gap-2.5 sm:gap-3 min-h-[48px] px-4 sm:px-6 py-2.5 sm:py-0 rounded-full bg-white text-[#283505] hover:bg-[#F4F2E6] font-spartan font-extrabold text-xs sm:text-sm tracking-tight transition-all cursor-pointer shadow-lg hover:shadow-xl hover:-translate-y-0.5 sm:whitespace-nowrap text-center group">
                     <span>{content.pricesCtaPrimary || 'CVB-Office buchen'}</span>
-                    <span className="w-6 h-6 rounded-full bg-[#384808] text-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">
+                    <span className="w-6 h-6 rounded-full bg-[#384808] text-white flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:-rotate-45">
                       <ArrowRight size={13}/>
                     </span>
                   </button>
 
                   <a href={generalSettings.trialLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2.5 sm:gap-3 min-h-[48px] px-4 sm:px-6 py-2.5 sm:py-0 rounded-full bg-white/[0.06] border border-white/25 text-white hover:bg-white/15 hover:border-white/50 font-sans font-bold text-xs sm:text-sm transition-all sm:whitespace-nowrap group text-center">
                     <span>{content.pricesCtaSecondary || '14 Tage kostenlos testen'}</span>
-                    <ArrowRight size={14} className="text-[#A09048] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"/>
+                    <ArrowRight size={14} className="text-[#A09048] shrink-0 -rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
                   </a>
                 </div>
               </div>
@@ -228,7 +228,7 @@ export const PriceTrialBox = () => {
                 <div className="mt-5">
                   <button onClick={() => selectVehicleAndScrollToForm(calcVehicles)} className="w-full min-h-[48px] px-4 sm:px-5 py-2.5 sm:py-0 rounded-full text-xs sm:text-sm font-spartan font-black uppercase tracking-wider text-white bg-[#384808] hover:bg-[#242E05] transition-all cursor-pointer flex items-center justify-center gap-2.5 shadow-md hover:-translate-y-0.5 text-center group">
                     <span>Für {calcVehicles} {calcVehicles === 1 ? 'Fahrzeug' : 'Fahrzeuge'} anfragen</span>
-                    <ArrowRight size={15} className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5"/>
+                    <ArrowRight size={15} className="shrink-0 -rotate-45 transition-transform duration-300 group-hover:translate-x-0.5"/>
                   </button>
                   <div className="mt-2.5 text-center">
                     <span className="text-[11px] text-[#585828]">

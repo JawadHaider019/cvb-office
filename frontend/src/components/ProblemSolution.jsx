@@ -120,7 +120,7 @@ export const ProblemSolution = () => {
 
             <button type="button" onClick={scrollToForm} className="inline-flex items-center justify-center gap-3 w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#242E05] hover:bg-[#384808] text-white font-spartan font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer shrink-0 group">
               <span>{content.problemBottomCta || 'Jetzt umsteigen'}</span>
-              <span className="w-6 h-6 rounded-full bg-[#A09048] text-white flex items-center justify-center font-black transition-transform group-hover:translate-x-0.5">
+              <span className="w-6 h-6 rounded-full bg-[#A09048] text-white flex items-center justify-center font-black transition-transform duration-300 group-hover:-rotate-45">
                 <ArrowRight size={13} strokeWidth={3}/>
               </span>
             </button>
