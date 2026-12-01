@@ -12,6 +12,7 @@
     "seed": "node src/seed.js",
     "test": "node test_api_suite.js",
     "test:e2e": "node verify_e2e_admin_changes.js",
+    "test:qa": "node qa_full_test.js",
     "admin:create": "node src/scripts/create-admin.js",
     "content:remove-claims": "node src/scripts/remove-unconfirmed-claims.js"
   },
