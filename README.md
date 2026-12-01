@@ -231,7 +231,7 @@ ADMIN_PASSWORD=
 
 # E-Mail-Dienst: Resend (empfohlen) oder authentifizierter SMTP-Dienst
 RESEND_API_KEY=                      # von https://resend.com/api-keys
-RESEND_FROM=CVB-Office <onboarding@resend.dev> # bzw. notifications@cvb-office.de
+RESEND_FROM=CVB-Office <Antwort@caravan-vermieter-bund.de>
 
 # Alternative: SMTP-Dienst
 SMTP_HOST=

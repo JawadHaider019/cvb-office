@@ -67,18 +67,25 @@ function getTransport() {
  * Sends an email via Resend REST API (https://resend.com).
  * Uses native fetch (Node 18+). Requires RESEND_API_KEY.
  */
-async function sendViaResend({ to, subject, text, html, senderName }) {
+async function sendViaResend({ to, subject, text, html, senderName, replyTo }) {
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) return null;
 
     const recipients = Array.isArray(to) ? to : [to];
-    const defaultFrom = process.env.NODE_ENV === 'production'
-        ? 'CVB-Office <notifications@cvb-office.de>'
-        : 'CVB-Office <onboarding@resend.dev>';
+    const defaultFrom = 'CVB-Office <Antwort@caravan-vermieter-bund.de>';
     const baseFrom = process.env.RESEND_FROM || process.env.SMTP_FROM || defaultFrom;
     const formattedFrom = senderName && !baseFrom.includes('<')
         ? `"${headerSafe(senderName).replace(/"/g, '')}" <${baseFrom}>`
         : baseFrom;
+
+    const body = {
+        from: formattedFrom,
+        to: recipients,
+        subject: headerSafe(subject),
+        text,
+        html,
+    };
+    if (replyTo) body.reply_to = headerSafe(replyTo);
 
     try {
         const response = await fetch('https://api.resend.com/emails', {
@@ -87,13 +94,7 @@ async function sendViaResend({ to, subject, text, html, senderName }) {
                 'Authorization': `Bearer ${apiKey.trim()}`,
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-                from: formattedFrom,
-                to: recipients,
-                subject: headerSafe(subject),
-                text,
-                html,
-            }),
+            body: JSON.stringify(body),
         });
 
         const data = await response.json().catch(() => ({}));
@@ -119,12 +120,12 @@ async function sendViaResend({ to, subject, text, html, senderName }) {
  * 2. SMTP Transport (if SMTP_HOST is configured)
  * 3. Development simulation (logs to console)
  */
-export async function sendMail({ to, subject, text, html, senderName }) {
+export async function sendMail({ to, subject, text, html, senderName, replyTo }) {
     const recipients = Array.isArray(to) ? to : [to];
 
     // 1. Check Resend API first
     if (process.env.RESEND_API_KEY) {
-        return sendViaResend({ to, subject, text, html, senderName });
+        return sendViaResend({ to, subject, text, html, senderName, replyTo });
     }
 
     // 2. Check SMTP transport
@@ -139,8 +140,9 @@ export async function sendMail({ to, subject, text, html, senderName }) {
 
     try {
         await transport.sendMail({
-            from: `"${headerSafe(senderName || 'CVB-Office').replace(/"/g, '')}" <${process.env.SMTP_FROM || 'no-reply@cvb-office.de'}>`,
+            from: `"${headerSafe(senderName || 'CVB-Office').replace(/"/g, '')}" <${process.env.SMTP_FROM || 'Antwort@caravan-vermieter-bund.de'}>`,
             to: recipients.join(', '),
+            ...(replyTo ? { replyTo: headerSafe(replyTo) } : {}),
             subject: headerSafe(subject),
             text,
             html,
@@ -206,7 +208,7 @@ export async function sendClientAlertEmail(payload, settings = {}) {
       <p style="font-size:12px;color:#585828;margin-top:30px;border-top:1px solid #A09048;padding-top:12px;">Viele Grüße<br/><strong>CVB-Office</strong></p>
     </div>`;
 
-    return sendMail({ to: recipients, subject, text, html, senderName: settings.senderName });
+    return sendMail({ to: recipients, subject, text, html, senderName: settings.senderName, replyTo: email });
 }
 
 /** Password reset email for the admin. */

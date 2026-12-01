@@ -11,7 +11,7 @@ async function main() {
     
     if (process.env.RESEND_API_KEY) {
         console.log('Modus: Resend REST API (RESEND_API_KEY vorhanden)');
-        console.log('Absender:', process.env.RESEND_FROM || 'CVB-Office <onboarding@resend.dev>');
+        console.log('Absender:', process.env.RESEND_FROM || 'CVB-Office <Antwort@caravan-vermieter-bund.de>');
     } else if (process.env.SMTP_HOST) {
         console.log('Modus: SMTP-Server (Host: ' + process.env.SMTP_HOST + ', Port: ' + (process.env.SMTP_PORT || '587') + ')');
     } else {
