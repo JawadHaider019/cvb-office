@@ -162,7 +162,7 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
 
         <div className="relative max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14">
           <ScrollReveal>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
               {/* Section 1 (Left 5 cols): Editorial Headline, Trust Stack & Vermieter-Portal Info */}
               <div className="lg:col-span-5 flex flex-col gap-6 sm:gap-7 lg:pr-4">
                 <div>
@@ -197,27 +197,6 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                         <span>{point}</span>
                       </div>
                     ))}
-                  </div>
-                </div>
-
-                {/* Exclusive CVB Membership Notice Callout */}
-                <div {...hover({ y: -2, duration: 0.2 })} className="bg-white/[0.08] backdrop-blur-md rounded-[22px] sm:rounded-[26px] border border-[#A09048]/45 p-5 sm:p-6 shadow-xl space-y-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-[#A09048] text-white flex items-center justify-center shrink-0 shadow-sm">
-                      <ShieldCheck size={17} strokeWidth={2.5}/>
-                    </div>
-                    <span className="font-spartan font-black text-xs uppercase tracking-wider text-[#F4F2E6]">
-                      EXKLUSIV FÜR CVB-MITGLIEDER
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-[#F4F2E6]/95 leading-relaxed">
-                    {content.membershipText || 'CVB-Office gibt es exklusiv für CVB-Mitglieder. Noch kein Mitglied? CVB-Mitglied wirst Du schon ab 249 € netto pro Fahrzeug und Jahr.'}
-                  </p>
-                  <div>
-                    <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-md group">
-                      <span>Jetzt Mitglied werden</span>
-                      <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
-                    </a>
                   </div>
                 </div>
 
@@ -267,8 +246,9 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                 </div>
               </div>
 
-              {/* Section 2 (Right 7 cols): Elevated Light Form Panel */}
-              <div {...reveal({ y: 20, duration: 0.55, delay: 0.1 })} className="lg:col-span-7 bg-white rounded-[24px] sm:rounded-[32px] p-6 sm:p-9 text-[#384808] shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-[#A09048]/35 flex flex-col">
+              {/* Section 2 (Right 7 cols): Elevated Light Form Panel + Membership Callout */}
+              <div className="lg:col-span-7 flex flex-col gap-6">
+              <div {...reveal({ y: 20, duration: 0.55, delay: 0.1 })} className="bg-white rounded-[24px] sm:rounded-[32px] p-6 sm:p-9 text-[#384808] shadow-[0_25px_70px_rgba(0,0,0,0.45)] border border-[#A09048]/35 flex flex-col">
                 {isSuccess ? (<motion.div ref={successRef} tabIndex={-1} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="py-8 flex flex-col items-start space-y-4">
                     <div className="w-14 h-14 rounded-2xl bg-[#384808] text-[#A09048] flex items-center justify-center shadow-lg">
                       <CheckCircle2 size={30}/>
@@ -419,6 +399,28 @@ export const SignUpForm = ({ onOpenPrivacyModal, }) => {
                       </button>
                     </div>
                   </form>)}
+              </div>
+
+                {/* Exclusive CVB Membership Notice Callout */}
+                <div {...hover({ y: -2, duration: 0.2 })} className="bg-white/[0.08] backdrop-blur-md rounded-[22px] sm:rounded-[26px] border border-[#A09048]/45 p-5 sm:p-6 shadow-xl space-y-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-xl bg-[#A09048] text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <ShieldCheck size={17} strokeWidth={2.5}/>
+                    </div>
+                    <span className="font-spartan font-black text-xs uppercase tracking-wider text-[#F4F2E6]">
+                      EXKLUSIV FÜR CVB-MITGLIEDER
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#F4F2E6]/95 leading-relaxed">
+                    {content.membershipText || 'CVB-Office gibt es exklusiv für CVB-Mitglieder. Noch kein Mitglied? CVB-Mitglied wirst Du schon ab 249 € netto pro Fahrzeug und Jahr.'}
+                  </p>
+                  <div>
+                    <a href={content.membershipLinkUrl || 'https://caravan-vermieter-bund.de/mitglied-werden'} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#A09048] hover:bg-[#889028] text-white font-spartan font-bold text-xs uppercase tracking-wider transition-all shadow-md group">
+                      <span>Jetzt Mitglied werden</span>
+                      <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"/>
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           </ScrollReveal>
