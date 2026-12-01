@@ -818,40 +818,40 @@ export const AdminPanel = () => {
         </div>
 
         {/* The 4 Main Navigation Buttons (Center) */}
-        <nav className="hidden md:flex items-center gap-1.5 bg-[#F4F2E6] p-1.5 rounded-2xl border border-[#A09048]/25 shadow-xs">
-          {/* 1. Dashboard */}
+        <nav className="hidden md:flex items-center gap-1 bg-[#F4F2E6] p-1.5 rounded-2xl border border-[#A09048]/30 shadow-xs">
+          {/* 1. Übersicht */}
           <button
             onClick={() => {
               setActiveTab('dashboard');
               setEditingSection(null);
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-spartan font-black uppercase tracking-wider transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-spartan font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'dashboard'
                 ? 'bg-[#384808] text-white shadow-sm'
-                : 'text-[#585828] hover:text-[#242E05] hover:bg-white/60'
+                : 'text-[#585828] hover:text-[#242E05] hover:bg-white/80'
             }`}
           >
-            <LayoutDashboard size={16} className={activeTab === 'dashboard' ? 'text-[#A09048]' : 'text-[#585828]'} />
-            <span>Dashboard</span>
+            <LayoutDashboard size={15} className={activeTab === 'dashboard' ? 'text-[#A09048]' : 'text-[#585828]'} />
+            <span>Übersicht</span>
           </button>
 
-          {/* 2. Mietanfragen / Leads ("all those users") */}
+          {/* 2. Anfragen */}
           <button
             onClick={() => {
               setActiveTab('requests');
               setEditingSection(null);
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-spartan font-black uppercase tracking-wider transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-spartan font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'requests'
                 ? 'bg-[#384808] text-white shadow-sm'
-                : 'text-[#585828] hover:text-[#242E05] hover:bg-white/60'
+                : 'text-[#585828] hover:text-[#242E05] hover:bg-white/80'
             }`}
           >
-            <Inbox size={16} className={activeTab === 'requests' ? 'text-[#A09048]' : 'text-[#585828]'} />
-            <span>Mietanfragen</span>
+            <Inbox size={15} className={activeTab === 'requests' ? 'text-[#A09048]' : 'text-[#585828]'} />
+            <span>Anfragen</span>
             {newRequestsCount > 0 && (
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-black ${
+                className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-black leading-none ${
                   activeTab === 'requests' ? 'bg-[#A09048] text-[#172002]' : 'bg-[#384808] text-white'
                 }`}
               >
@@ -860,36 +860,36 @@ export const AdminPanel = () => {
             )}
           </button>
 
-          {/* 3. Content Management (Live Homepage Editor) */}
+          {/* 3. Inhalte (Live Homepage Editor) */}
           <button
             onClick={() => {
               setActiveTab('content');
               setEditingSection(null);
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-spartan font-black uppercase tracking-wider transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-spartan font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'content'
                 ? 'bg-[#384808] text-white shadow-sm'
-                : 'text-[#585828] hover:text-[#242E05] hover:bg-white/60'
+                : 'text-[#585828] hover:text-[#242E05] hover:bg-white/80'
             }`}
           >
-            <Layers size={16} className={activeTab === 'content' ? 'text-[#A09048]' : 'text-[#585828]'} />
-            <span>Content Management</span>
+            <Layers size={15} className={activeTab === 'content' ? 'text-[#A09048]' : 'text-[#585828]'} />
+            <span>Inhalte</span>
           </button>
 
-          {/* 4. Admin Profile */}
+          {/* 4. Passwort */}
           <button
             onClick={() => {
               setActiveTab('profile');
               setEditingSection(null);
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-spartan font-black uppercase tracking-wider transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-spartan font-black uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'profile'
                 ? 'bg-[#384808] text-white shadow-sm'
-                : 'text-[#585828] hover:text-[#242E05] hover:bg-white/60'
+                : 'text-[#585828] hover:text-[#242E05] hover:bg-white/80'
             }`}
           >
-            <User size={16} className={activeTab === 'profile' ? 'text-[#A09048]' : 'text-[#585828]'} />
-            <span>Admin-Profil</span>
+            <Lock size={15} className={activeTab === 'profile' ? 'text-[#A09048]' : 'text-[#585828]'} />
+            <span>Passwort</span>
           </button>
         </nav>
 
@@ -939,7 +939,7 @@ export const AdminPanel = () => {
               activeTab === 'dashboard' ? 'bg-[#384808] text-white' : 'bg-white text-[#242E05]'
             }`}
           >
-            <span>Dashboard</span>
+            <span>Übersicht</span>
             <LayoutDashboard size={16} />
           </button>
 
@@ -952,7 +952,7 @@ export const AdminPanel = () => {
               activeTab === 'requests' ? 'bg-[#384808] text-white' : 'bg-white text-[#242E05]'
             }`}
           >
-            <span>Mietanfragen ({requests.length})</span>
+            <span>Anfragen ({newRequestsCount > 0 ? `${newRequestsCount} neu` : requests.length})</span>
             <Inbox size={16} />
           </button>
 
@@ -965,7 +965,7 @@ export const AdminPanel = () => {
               activeTab === 'content' ? 'bg-[#384808] text-white' : 'bg-white text-[#242E05]'
             }`}
           >
-            <span>Content Management</span>
+            <span>Inhalte</span>
             <Layers size={16} />
           </button>
 
@@ -978,8 +978,8 @@ export const AdminPanel = () => {
               activeTab === 'profile' ? 'bg-[#384808] text-white' : 'bg-white text-[#242E05]'
             }`}
           >
-            <span>Admin-Profil</span>
-            <User size={16} />
+            <span>Passwort</span>
+            <Lock size={16} />
           </button>
         </div>
       )}
