@@ -1719,54 +1719,6 @@ export const AdminPanel = () => {
          ========================================================================= */}
       {activeTab === 'content' && (
         <div className="w-full flex-1 flex flex-col relative animate-in fade-in duration-200">
-          {/* Compact Quick-Jump & Undo Toolbar */}
-          <div className="sticky top-[68px] sm:top-[72px] z-40 w-full bg-[#242E05] text-white px-4 sm:px-8 py-2.5 border-b border-[#A09048]/35 shadow-md flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-spartan font-black text-[11px] uppercase tracking-wider text-[#A09048] hidden sm:inline">
-                SCHNELLZUGRIFF:
-              </span>
-              <select
-                value={quickJumpSection}
-                onChange={(e) => {
-                  const targetId = e.target.value;
-                  setQuickJumpSection(targetId);
-                  const sec = homepageSections.find((s) => s.id === targetId);
-                  if (sec) scrollToSection(sec.anchorId);
-                }}
-                aria-label="Sektion schnell auswählen"
-                className="px-3 py-1.5 rounded-xl bg-[#172002] border border-[#A09048]/45 text-xs font-bold text-[#F4F2E6] focus:outline-none focus:border-[#A09048] cursor-pointer max-w-[240px] sm:max-w-xs"
-              >
-                {homepageSections.map((sec) => (
-                  <option key={sec.id} value={sec.id}>
-                    {sec.title}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => setEditingSection(quickJumpSection)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#A09048] hover:bg-[#8D7F3E] text-[#172002] font-spartan font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
-              >
-                <FileEdit size={12} />
-                <span>Direkt bearbeiten</span>
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2">
-              {hasBackup && (
-                <button
-                  type="button"
-                  onClick={handleUndoLastChange}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-[#F4F2E6] font-spartan font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
-                  title="Letzte Änderung rückgängig machen"
-                >
-                  <Undo2 size={13} className="text-[#A09048]" />
-                  <span>Letzte Änderung rückgängig</span>
-                </button>
-              )}
-            </div>
-          </div>
-
           {/* Full Continuous Homepage View */}
           <div className="w-full bg-white relative">
             {homepageSections.map((sec) => (
