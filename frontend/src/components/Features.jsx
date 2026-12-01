@@ -155,7 +155,7 @@ export const Features = () => {
             imageAlt: 'Online-Buchungskalender auf Website',
         },
     ];
-    return (<section id="funktionen" className="py-14 sm:py-20 lg:py-28 bg-white text-[#242E05] border-b border-[#A09048]/25 relative overflow-x-clip">
+    return (<section id="funktionen" className="pt-14 sm:pt-20 lg:pt-28 pb-12 lg:pb-0 bg-white text-[#242E05] border-b border-[#A09048]/25 relative overflow-x-clip">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14 relative z-10">
 
         {/* TOP PART: Split Left (Site-Matching Heading + Intro + CTA) & Right (3 Vertical Photo Cards) */}
@@ -232,7 +232,7 @@ export const Features = () => {
         >
           <div
             ref={stickyFrameRef}
-            className="lg:sticky lg:top-[84px]"
+            className="lg:sticky lg:top-[84px] lg:min-h-[calc(100vh-84px)] lg:flex lg:flex-col lg:justify-center lg:py-8"
           >
             <ScrollReveal>
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5 sm:gap-6 mb-8 sm:mb-10">
@@ -290,7 +290,7 @@ export const Features = () => {
               const Icon = featureIconMap[feat.icon] || FileText;
               const numLabel = String(index + 1).padStart(2, '0');
               const isAltGradient = index % 2 === 1;
-              return (<div key={feat.id || index} {...hover({ y: -6, duration: 0.22 })} className={`relative shrink-0 w-[260px] sm:w-[295px] snap-start rounded-[22px] sm:rounded-[26px] p-6 sm:p-7 text-white border border-[#A09048]/35 shadow-lg hover:shadow-xl hover:border-[#A09048] transition-colors duration-300 overflow-hidden flex flex-col justify-between min-h-[265px] sm:min-h-[310px] group ${isAltGradient
+              return (<div key={feat.id || index} {...hover({ y: -6, duration: 0.22 })} className={`relative shrink-0 w-[260px] sm:w-[295px] lg:w-[320px] snap-start rounded-[22px] sm:rounded-[26px] p-6 sm:p-7 text-white border border-[#A09048]/35 shadow-lg hover:shadow-xl hover:border-[#A09048] transition-colors duration-300 overflow-hidden flex flex-col justify-between min-h-[265px] sm:min-h-[310px] lg:min-h-[340px] group ${isAltGradient
                       ? 'bg-gradient-to-br from-[#384808] via-[#222E04] to-[#0D1201]'
                       : 'bg-gradient-to-br from-[#283505] via-[#1B2403] to-[#080B01]'}`}>
                       {/* Subtle warm ambient corner glow */}
@@ -326,6 +326,20 @@ export const Features = () => {
           })}
               </div>
             </div>
+
+            {isDesktop && maxShift > 0 && (
+              <div className="mt-6 flex items-center gap-4">
+                <div className="flex-1 h-1.5 rounded-full bg-[#EAE7DA] overflow-hidden">
+                  <div
+                    className="h-full bg-[#384808] rounded-full transition-[width] duration-75"
+                    style={{ width: `${Math.min(100, Math.max(8, (scrollX / maxShift) * 100))}%` }}
+                  />
+                </div>
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#585828] shrink-0">
+                  Weiter scrollen · {String(activeIndex + 1).padStart(2, '0')} / {String(visibleFeatures.length).padStart(2, '0')}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>
