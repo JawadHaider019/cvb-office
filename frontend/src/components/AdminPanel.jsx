@@ -927,7 +927,17 @@ export const AdminPanel = () => {
           </a>
 
           <button
-            onClick={logoutAdmin}
+            type="button"
+            onClick={async () => {
+              const confirmed = await showConfirmPopup({
+                title: 'Abmelden?',
+                message: 'Möchtest Du Dich wirklich aus dem Admin-Bereich abmelden? Nicht gespeicherte Änderungen gehen verloren.',
+                confirmText: 'Abmelden',
+                danger: true,
+              });
+              if (confirmed) logoutAdmin();
+            }}
+            aria-label="Abmelden"
             className="p-2.5 text-[#585828] hover:text-red-700 hover:bg-red-50 rounded-xl transition-colors cursor-pointer border border-[#A09048]/20"
             title="Sicher abmelden"
           >
@@ -1896,6 +1906,13 @@ export const AdminPanel = () => {
                                     'TECHNOLOGIEPARTNER: SMARLPS',
                                   ])];
                                   if (list.length > 1) {
+                                    const confirmed = await showConfirmPopup({
+                                      title: 'Nachricht löschen?',
+                                      message: `Nachricht ${idx + 1} wird aus dem Laufband entfernt, sobald Du speicherst.`,
+                                      confirmText: 'Löschen',
+                                      danger: true,
+                                    });
+                                    if (!confirmed) return;
                                     list.splice(idx, 1);
                                     setContentDraft({ ...contentDraft, tickerItems: list });
                                   } else {
@@ -2280,6 +2297,13 @@ export const AdminPanel = () => {
                                   const p = [...(contentDraft.problems || [])];
                                   const s = [...(contentDraft.solutions || [])];
                                   if (p.length > 1) {
+                                    const confirmed = await showConfirmPopup({
+                                      title: 'Paar löschen?',
+                                      message: `Problem-Lösungs-Paar ${idx + 1} wird entfernt, sobald Du speicherst.`,
+                                      confirmText: 'Löschen',
+                                      danger: true,
+                                    });
+                                    if (!confirmed) return;
                                     p.splice(idx, 1);
                                     s.splice(idx, 1);
                                     setContentDraft({ ...contentDraft, problems: p, solutions: s });

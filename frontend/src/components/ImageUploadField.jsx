@@ -2,6 +2,7 @@
 import React, { useState, useRef } from 'react';
 import { Upload, Image as ImageIcon, X, Check, Link as LinkIcon, RefreshCw, AlertCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { showConfirmPopup } from './ConfirmDialog';
 
 /**
  * ImageUploadField - Drag & Drop / File Browser / Base64 optimizer with integrated Alt-Text input
@@ -189,7 +190,14 @@ export default function ImageUploadField({
     }
   };
 
-  const handleRemoveImage = () => {
+  const handleRemoveImage = async () => {
+    const confirmed = await showConfirmPopup({
+      title: 'Bild entfernen?',
+      message: 'Das Bild wird entfernt, sobald Du speicherst.',
+      confirmText: 'Entfernen',
+      danger: true,
+    });
+    if (!confirmed) return;
     if (onChange) onChange('');
     setImageMeta(null);
     if (fileInputRef.current) {
