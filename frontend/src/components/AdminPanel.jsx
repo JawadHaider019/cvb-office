@@ -55,6 +55,7 @@ import {
 
 // Live Homepage Section Components
 import ImageUploadField from './ImageUploadField';
+import { ConfirmDialogHost, showAlertPopup, showConfirmPopup } from './ConfirmDialog';
 import { Header } from './Header';
 import { Hero } from './Hero';
 import { ProblemSolution } from './ProblemSolution';
@@ -118,12 +119,21 @@ const ListItemControls = ({ index, count, onMove, visible, onToggle, onDelete, i
           className="p-1 text-stone-400 hover:text-red-600 cursor-pointer"
           title={`${itemLabel} löschen`}
           aria-label={`${itemLabel} ${index + 1} löschen`}
-          onClick={() => {
+          onClick={async () => {
             if (count <= minItems) {
-              window.alert(`Mindestens ${minItems === 1 ? 'ein Eintrag muss' : `${minItems} Einträge müssen`} erhalten bleiben.`);
+              await showAlertPopup({
+                title: 'Löschen nicht möglich',
+                message: `Mindestens ${minItems === 1 ? 'ein Eintrag muss' : `${minItems} Einträge müssen`} erhalten bleiben.`,
+              });
               return;
             }
-            if (window.confirm(`Wirklich löschen?\n\n${itemLabel} ${index + 1} wird entfernt, sobald Du speicherst.`)) onDelete();
+            const confirmed = await showConfirmPopup({
+              title: `${itemLabel} löschen?`,
+              message: `${itemLabel} ${index + 1} wird entfernt, sobald Du speicherst.`,
+              confirmText: 'Löschen',
+              danger: true,
+            });
+            if (confirmed) onDelete();
           }}
         >
           <Trash2 size={15} />
@@ -436,9 +446,15 @@ export const AdminPanel = () => {
     faqs,
   ]);
 
-  const handleCloseDrawer = useCallback(() => {
+  const handleCloseDrawer = useCallback(async () => {
     if (hasUnsavedChanges()) {
-      const confirmed = window.confirm('Du hast ungespeicherte Änderungen. Möchtest Du das Fenster wirklich schließen?');
+      const confirmed = await showConfirmPopup({
+        title: 'Ungespeicherte Änderungen',
+        message: 'Du hast ungespeicherte Änderungen. Möchtest Du das Fenster wirklich schließen?',
+        confirmText: 'Verwerfen & schließen',
+        cancelText: 'Weiter bearbeiten',
+        danger: true,
+      });
       if (!confirmed) return;
     }
     setEditingSection(null);
@@ -1665,8 +1681,14 @@ export const AdminPanel = () => {
 
                   <div className="flex justify-between items-center pt-5 border-t border-[#A09048]/25">
                     <button
-                      onClick={() => {
-                        if (window.confirm('Diese Anfrage wirklich unwiderruflich löschen?')) {
+                      onClick={async () => {
+                        const confirmed = await showConfirmPopup({
+                          title: 'Anfrage unwiderruflich löschen?',
+                          message: `Möchtest Du die Anfrage von ${selectedRequest.email} wirklich endgültig löschen?`,
+                          confirmText: 'Endgültig löschen',
+                          danger: true,
+                        });
+                        if (confirmed) {
                           deleteRequest(selectedRequest.id);
                           setSelectedRequest(null);
                           showSaveNotice('Anfrage gelöscht.');
@@ -1913,7 +1935,7 @@ export const AdminPanel = () => {
                               />
                               <button
                                 type="button"
-                                onClick={() => {
+                                onClick={async () => {
                                   const list = [...(contentDraft.tickerItems || [
                                     'OFFIZIELLES DIGITALES VERMIET-OFFICE DES CARAVAN-VERMIETER-BUND (CVB)',
                                     '14 TAGE VOLLSTÄNDIG KOSTENLOS TESTEN',
@@ -1924,7 +1946,10 @@ export const AdminPanel = () => {
                                     list.splice(idx, 1);
                                     setContentDraft({ ...contentDraft, tickerItems: list });
                                   } else {
-                                    alert('Mindestens eine Nachricht muss im Laufband verbleiben.');
+                                    await showAlertPopup({
+                                      title: 'Löschen nicht möglich',
+                                      message: 'Mindestens eine Nachricht muss im Laufband verbleiben.',
+                                    });
                                   }
                                 }}
                                 className="p-2 text-stone-400 hover:text-red-600 rounded-lg cursor-pointer"
@@ -2297,7 +2322,7 @@ export const AdminPanel = () => {
                               <span className="font-mono text-xs font-bold text-[#A09048]">Paar {idx + 1}</span>
                               <button
                                 type="button"
-                                onClick={() => {
+                                onClick={async () => {
                                   const p = [...(contentDraft.problems || [])];
                                   const s = [...(contentDraft.solutions || [])];
                                   if (p.length > 1) {
@@ -2305,7 +2330,10 @@ export const AdminPanel = () => {
                                     s.splice(idx, 1);
                                     setContentDraft({ ...contentDraft, problems: p, solutions: s });
                                   } else {
-                                    alert('Mindestens ein Problem-Lösungs-Paar muss erhalten bleiben.');
+                                    await showAlertPopup({
+                                      title: 'Löschen nicht möglich',
+                                      message: 'Mindestens ein Problem-Lösungs-Paar muss erhalten bleiben.',
+                                    });
                                   }
                                 }}
                                 className="text-stone-400 hover:text-red-600 p-1 cursor-pointer"
@@ -3930,7 +3958,11 @@ export const AdminPanel = () => {
                         }));
                         window.open('/?vorschau=1', '_blank', 'noopener');
                       } catch {
-                        window.alert('Die Vorschau konnte nicht geöffnet werden (Speicher des Browsers voll oder gesperrt).');
+                        showAlertPopup({
+                          title: 'Vorschau nicht möglich',
+                          message: 'Die Vorschau konnte nicht geöffnet werden (Speicher des Browsers voll oder gesperrt).',
+                          tone: 'error',
+                        });
                       }
                     }}
                     className="px-4 py-2.5 rounded-xl border border-[#A09048]/50 text-[#384808] hover:bg-[#F4F2E6] text-xs font-bold cursor-pointer inline-flex items-center gap-1.5"
@@ -4159,6 +4191,7 @@ export const AdminPanel = () => {
           </div>
         </main>
       )}
+      <ConfirmDialogHost />
     </div>
   );
 };

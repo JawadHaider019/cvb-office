@@ -2,6 +2,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Mail, ShieldCheck, Users, History, Trash2, RotateCcw, KeyRound, Smartphone, Copy } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { showConfirmPopup } from './ConfirmDialog';
 
 /**
  * Account tools on the admin profile tab (brief 8.2):
@@ -177,7 +178,13 @@ const TwoStepCard = () => {
           className="space-y-4"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (!window.confirm('Wirklich ausschalten? Danach reicht wieder das Passwort zur Anmeldung.')) return;
+            const confirmed = await showConfirmPopup({
+              title: 'Zwei-Schritt-Anmeldung ausschalten?',
+              message: 'Danach reicht wieder das Passwort zur Anmeldung.',
+              confirmText: 'Ausschalten',
+              danger: true,
+            });
+            if (!confirmed) return;
             setFb(null);
             setBusy(true);
             const res = await disableTwoStep(password, code.replace(/\s/g, ''));
@@ -243,7 +250,13 @@ const AdminUsersCard = () => {
                 aria-label={`${u.email} löschen`}
                 title="Benutzer löschen"
                 onClick={async () => {
-                  if (!window.confirm(`Wirklich löschen?\n\n${u.email} kann sich danach nicht mehr anmelden.`)) return;
+                  const confirmed = await showConfirmPopup({
+                    title: 'Benutzer löschen?',
+                    message: `${u.email} kann sich danach nicht mehr anmelden.`,
+                    confirmText: 'Löschen',
+                    danger: true,
+                  });
+                  if (!confirmed) return;
                   const res = await removeAdminUser(u.id);
                   setFb(res.success ? { type: 'success', text: 'Gespeichert. Benutzer gelöscht.' } : { type: 'error', text: res.error });
                   load();
@@ -343,7 +356,12 @@ const VersionHistoryCard = () => {
                 type="button"
                 className={secondaryBtn}
                 onClick={async () => {
-                  if (!window.confirm('Diesen Stand wiederherstellen? Er ist danach sofort live. Der aktuelle Stand bleibt im Verlauf erhalten.')) return;
+                  const confirmed = await showConfirmPopup({
+                    title: 'Diesen Stand wiederherstellen?',
+                    message: 'Er ist danach sofort live. Der aktuelle Stand bleibt im Verlauf erhalten.',
+                    confirmText: 'Wiederherstellen',
+                  });
+                  if (!confirmed) return;
                   const res = await restoreVersion(part, v.id);
                   setFb(res.success ? { type: 'success', text: 'Gespeichert. Der alte Stand ist wiederhergestellt und live.' } : { type: 'error', text: res.error });
                   load(part);

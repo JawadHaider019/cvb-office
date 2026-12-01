@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { defaultSiteContent, defaultPriceSettings, defaultGeneralSettings, defaultFeatures, defaultSteps, defaultFaqs, } from '../data/defaultContent';
 import { scrollBehavior } from '../lib/motion';
+import { showAlertPopup } from '../components/ConfirmDialog';
 
 /**
  * Global page state.
@@ -162,7 +163,11 @@ export const AppProvider = ({ children, initialData = null }) => {
         setAdminUser(null);
         setRequests([]);
         if (typeof window !== 'undefined') {
-            window.alert('Deine Sitzung ist abgelaufen. Bitte melde Dich erneut an. Die letzte Änderung wurde nicht gespeichert.');
+            showAlertPopup({
+                title: 'Sitzung abgelaufen',
+                message: 'Deine Sitzung ist abgelaufen. Bitte melde Dich erneut an. Die letzte Änderung wurde nicht gespeichert.',
+                tone: 'error',
+            });
         }
     }, []);
 
@@ -238,7 +243,7 @@ export const AppProvider = ({ children, initialData = null }) => {
         const res = await adminFetch('/api/content', { method: 'PUT', body: payload });
         if (!res.success) {
             if (res.status !== 401 && typeof window !== 'undefined') {
-                window.alert(`Nicht gespeichert: ${res.error}`);
+                showAlertPopup({ title: 'Speichern fehlgeschlagen', message: `Nicht gespeichert: ${res.error}`, tone: 'error' });
             }
             reloadSiteData();
         }
@@ -340,7 +345,7 @@ export const AppProvider = ({ children, initialData = null }) => {
         setRequests((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
         const res = await adminFetch(`/api/requests/${encodeURIComponent(id)}`, { method: 'PATCH', body: patch });
         if (!res.success) {
-            if (res.status !== 401) window.alert(`Nicht gespeichert: ${res.error}`);
+            if (res.status !== 401) showAlertPopup({ title: 'Speichern fehlgeschlagen', message: `Nicht gespeichert: ${res.error}`, tone: 'error' });
             reloadRequests();
         }
         return res;
@@ -351,7 +356,7 @@ export const AppProvider = ({ children, initialData = null }) => {
         setRequests((prev) => prev.filter((r) => r.id !== id));
         const res = await adminFetch(`/api/requests/${encodeURIComponent(id)}`, { method: 'DELETE' });
         if (!res.success) {
-            if (res.status !== 401) window.alert(`Nicht gelöscht: ${res.error}`);
+            if (res.status !== 401) showAlertPopup({ title: 'Löschen fehlgeschlagen', message: `Nicht gelöscht: ${res.error}`, tone: 'error' });
             reloadRequests();
         }
         return res;
@@ -362,7 +367,7 @@ export const AppProvider = ({ children, initialData = null }) => {
         const res = await safeApiFetch(`${API_BASE_URL}/api/requests/export`, { cache: 'no-store' }, 30000);
         if (!res || !res.ok) {
             if (res && res.status === 401) handleSessionLost();
-            else window.alert('Der Export hat leider nicht geklappt. Bitte versuche es noch einmal.');
+            else showAlertPopup({ title: 'Export fehlgeschlagen', message: 'Der Export hat leider nicht geklappt. Bitte versuche es noch einmal.', tone: 'error' });
             return;
         }
         const blob = await res.blob();
