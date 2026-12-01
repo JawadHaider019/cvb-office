@@ -88,7 +88,7 @@ export const FaqAccordion = () => {
             el.scrollIntoView({ behavior: scrollBehavior() });
         }
     };
-    return (<section id="faq" className="relative py-12 sm:py-14 lg:py-16 bg-[#fff] text-[#384808] border-b border-[#A09048]/25 overflow-hidden">
+    return (<section id="faq" className="relative py-12 sm:py-14 lg:py-16 bg-[#fff] text-[#384808] border-b border-[#A09048]/25 overflow-x-clip">
       {/* Background glow */}
       <Glow className="absolute top-1/2 right-1/4" width={600} height={600} color="#A09048" alpha={0.1} blur={150}/>
 
@@ -124,7 +124,7 @@ export const FaqAccordion = () => {
         {/* 2-Column Master Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start">
           {/* LEFT COLUMN: Filter Sidebar & "Still have a question?" Bento Card */}
-          <div {...reveal({ y: 20, duration: 0.5 })} className="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
+          <div {...reveal({ y: 20, duration: 0.5 })} className="lg:col-span-4 space-y-5 lg:sticky lg:top-24 lg:self-start">
             {/* Category Navigation Pills (Horizontal scroll pills on mobile/tablet, vertical stack on desktop) */}
             <div className="bg-white/80 backdrop-blur-md p-1.5 sm:p-2 rounded-2xl lg:rounded-[28px] border border-[#A09048]/25 shadow-xs flex lg:flex-col overflow-x-auto lg:overflow-visible gap-1.5 lg:gap-0 lg:space-y-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {categories
