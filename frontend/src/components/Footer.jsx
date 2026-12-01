@@ -17,6 +17,30 @@ const LegalLink = ({ href, onOpen, children }) => {
     return <button type="button" onClick={onOpen} className={cls}>{children}</button>;
 };
 
+const SocialIcon = ({ name }) => {
+    if (name === 'Facebook') {
+        return (
+            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+                <path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.3l.7-3H13v-1.5c0-.28.22-.5.5-.5z" />
+            </svg>
+        );
+    }
+    if (name === 'Instagram') {
+        return (
+            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+        );
+    }
+    return (
+        <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+            <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.21 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z" />
+        </svg>
+    );
+};
+
 export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
     const { generalSettings, content } = useApp();
     const socialLinks = [
@@ -40,10 +64,10 @@ export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
       {/* Main Footer Content Grid */}
       <div className="relative max-w-[1400px] mx-auto px-4 sm:px-10 lg:px-14 pt-12 sm:pt-16 lg:pt-20 pb-10 sm:pb-12">
         <ScrollReveal>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 pb-10 sm:pb-14 border-b border-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 pb-10 sm:pb-14 border-b border-white/10">
 
-          {/* Column 1 (5 cols): Brand Identity, Mission & Logo */}
-          <div className="sm:col-span-2 md:col-span-1 lg:col-span-5 space-y-5">
+          {/* Column 1 (4 cols): Brand Identity, Mission & Logo */}
+          <div className="sm:col-span-2 lg:col-span-4 space-y-5">
             <div className="flex items-center gap-3.5">
               <img loading="lazy" decoding="async" {...responsiveImage(content.footerLogo || "/images/cvb_office_logo.png", "44px")} width={44} height={44} alt={content.footerLogoAlt || "CVB-Office Logo"} className="w-11 h-11 object-contain drop-shadow-md rounded-xl"/>
               <div className="flex flex-col">
@@ -67,8 +91,8 @@ export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
             </div>
           </div>
 
-          {/* Column 2 (2.5 cols): Quick Navigation Links */}
-          <div className="lg:col-span-3 space-y-4">
+          {/* Column 2 (2 cols): Quick Navigation Links */}
+          <div className="lg:col-span-2 space-y-4">
             <h4 className="font-spartan font-black text-xs uppercase tracking-[0.18em] text-[#A09048]">
               NAVIGATION
             </h4>
@@ -106,8 +130,8 @@ export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
             </ul>
           </div>
 
-          {/* Column 3 (2 cols): CVB & Recht */}
-          <div className="lg:col-span-2 space-y-4">
+          {/* Column 3 (3 cols): CVB & Recht */}
+          <div className="lg:col-span-3 space-y-4">
             <h4 className="font-spartan font-black text-xs uppercase tracking-[0.18em] text-[#A09048]">
               RECHT & SICHERHEIT
             </h4>
@@ -134,8 +158,8 @@ export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
             </ul>
           </div>
 
-          {/* Column 4 (2.5 cols): Kontakt & Betreuung */}
-          <div className="lg:col-span-2 space-y-4">
+          {/* Column 4 (3 cols): Kontakt & Betreuung */}
+          <div className="lg:col-span-3 space-y-4">
             <h4 className="font-spartan font-black text-xs uppercase tracking-[0.18em] text-[#A09048]">
               KONTAKT & SUPPORT
             </h4>
@@ -151,13 +175,18 @@ export const Footer = ({ onOpenImpressum, onOpenPrivacy }) => {
             </div>
 
             {socialLinks.length > 0 && (
-              <ul className="flex flex-wrap gap-2 pt-1" aria-label="CVB in sozialen Netzwerken">
+              <ul className="flex flex-wrap gap-2.5 pt-2" aria-label="CVB in sozialen Netzwerken">
                 {socialLinks.map((s) => (
                   <li key={s.label}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] font-mono text-[#F4F2E6]/85 hover:text-white hover:border-[#A09048]/60 transition-colors">
-                      <span>{s.label}</span>
-                      <ArrowUpRight size={11} className="text-[#A09048]" aria-hidden="true"/>
-                      <span className="sr-only">(öffnet in neuem Tab)</span>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${s.label} (öffnet in neuem Tab)`}
+                      title={s.label}
+                      className="w-9 h-9 rounded-full bg-white/8 border border-white/15 flex items-center justify-center text-[#F4F2E6]/90 hover:text-white hover:bg-[#A09048] hover:border-[#A09048] transition-all"
+                    >
+                      <SocialIcon name={s.label} />
                     </a>
                   </li>
                 ))}
