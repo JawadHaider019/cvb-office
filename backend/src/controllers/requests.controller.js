@@ -1,6 +1,6 @@
 import { insertSignUpRequest, updateSignUpRequest, deleteSignUpRequest, getFilteredRequests, generateCsvExport, hasRecentRequest, REQUEST_STATUSES, } from '../services/requests.service.js';
 import { fetchFullSiteData } from '../services/content.service.js';
-import { sendClientAlertEmail } from '../services/email.service.js';
+import { sendClientAlertEmail, sendSignUpConfirmationEmail } from '../services/email.service.js';
 import { countSignUpRequest } from '../middlewares/rateLimiter.middleware.js';
 
 /**
@@ -87,10 +87,29 @@ export async function createRequest(req, res) {
     const emailPatch = emailRes.success
         ? { email_sent: true, email_error: null }
         : { email_sent: false, email_error: String(emailRes.error || 'Unbekannter Fehler').slice(0, 500) };
+
+    // 5b. Confirmation to the person who signed up. This is secondary: the alert
+    // already reached the team, so a failure here is recorded but never turns the
+    // form into an error for the visitor, who would otherwise just submit again.
+    let confirmRes = { success: false, error: 'nicht versucht' };
+    try {
+        confirmRes = await sendSignUpConfirmationEmail({
+            email: trimmedEmail,
+            vehicleCount: vCount,
+            createdAt: created.created_at,
+            priceConsentText,
+        }, siteData.generalSettings);
+    } catch (err) {
+        confirmRes = { success: false, error: err?.message || 'Unbekannter Fehler' };
+    }
+    if (!confirmRes.success) {
+        const note = `Bestätigung an Anfragenden fehlgeschlagen: ${confirmRes.error || 'Unbekannter Fehler'}`;
+        emailPatch.email_error = String(emailPatch.email_error ? emailPatch.email_error + ' | ' + note : note).slice(0, 500);
+    }
     await updateSignUpRequest(created.id, emailPatch);
 
     // 6. Log without personal data
-    console.log(`[Anfrage] ${created.id} gespeichert, ${vCount} Fahrzeuge, E-Mail ${emailRes.success ? 'gesendet' : 'NICHT gesendet'}`);
+    console.log(`[Anfrage] ${created.id} gespeichert, ${vCount} Fahrzeuge, Alert ${emailRes.success ? 'gesendet' : 'NICHT gesendet'}, Bestätigung ${confirmRes.success ? 'gesendet' : 'NICHT gesendet'}`);
 
     return res.status(201).json({ success: true, message: successMessage });
 }

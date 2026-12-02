@@ -155,6 +155,13 @@ export async function sendMail({ to, subject, text, html, senderName, replyTo })
     }
 }
 
+/** Which transport is actually live: surfaced in /api/health so a missing key is visible. */
+export function getEmailMode() {
+    if (process.env.RESEND_API_KEY) return 'resend';
+    if (process.env.SMTP_HOST) return 'smtp';
+    return 'simulation';
+}
+
 function adminBaseUrl() {
     return (process.env.PUBLIC_URL || 'https://cvb-office.de').replace(/\/+$/, '');
 }
@@ -211,6 +218,61 @@ export async function sendClientAlertEmail(payload, settings = {}) {
     return sendMail({ to: recipients, subject, text, html, senderName: settings.senderName, replyTo: email });
 }
 
+
+/**
+ * Confirmation to the person who filled in the sign-up form, so they know the
+ * request arrived. Secondary to the alert email: see createRequest.
+ */
+export async function sendSignUpConfirmationEmail(payload, settings = {}) {
+    const { email, vehicleCount, createdAt, priceConsentText } = payload;
+    const when = formatGermanDateTime(createdAt);
+    const contactEmail = settings.contactEmail || 'info@caravan-vermieter-bund.de';
+    const subject = 'Deine Anfrage bei CVB-Office ist eingegangen';
+
+    const text = [
+        'Hallo,',
+        '',
+        'vielen Dank für Deine Anfrage bei CVB-Office.',
+        'Wir haben sie erhalten und melden uns in Kürze bei Dir, um Deinen Zugang einzurichten.',
+        '',
+        'Deine Angaben:',
+        `E-Mail: ${email}`,
+        `Anzahl Fahrzeuge: ${vehicleCount}`,
+        `Eingegangen am: ${when}`,
+        '',
+        'Bestätigter Preis:',
+        priceConsentText,
+        '',
+        `Bei Rückfragen erreichst Du uns jederzeit unter ${contactEmail}.`,
+        '',
+        'Viele Grüße',
+        'Dein Team von CVB-Office',
+        'Caravan-Vermieter-Bund (CVB)',
+    ].join('\n');
+
+    const infoRow = (label, value) => `
+        <tr>
+          <td style="padding:10px;border-bottom:1px solid #e0e0e0;font-weight:bold;width:35%;vertical-align:top;">${escapeHtml(label)}</td>
+          <td style="padding:10px;border-bottom:1px solid #e0e0e0;">${escapeHtml(value)}</td>
+        </tr>`;
+
+    const html = `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;border:1px solid #384808;border-radius:12px;background-color:#F4F2E6;color:#384808;">
+      <h2 style="color:#384808;border-bottom:2px solid #A09048;padding-bottom:8px;">Deine Anfrage ist eingegangen</h2>
+      <p>Hallo,</p>
+      <p>vielen Dank für Deine Anfrage bei <strong>CVB-Office</strong>. Wir haben sie erhalten und melden uns in Kürze bei Dir, um Deinen Zugang einzurichten.</p>
+      <table style="width:100%;border-collapse:collapse;margin:16px 0;background-color:#FFFFFF;">
+        ${infoRow('E-Mail:', email)}
+        ${infoRow('Anzahl Fahrzeuge:', vehicleCount)}
+        ${infoRow('Eingegangen am:', when)}
+      </table>
+      <p style="font-size:12px;color:#585828;">${escapeHtml(priceConsentText)}</p>
+      <p>Bei Rückfragen erreichst Du uns jederzeit unter <a href="mailto:${escapeHtml(contactEmail)}" style="color:#384808;">${escapeHtml(contactEmail)}</a>.</p>
+      <p style="font-size:12px;color:#585828;margin-top:30px;border-top:1px solid #A09048;padding-top:12px;">Viele Grüße<br/><strong>Dein Team von CVB-Office</strong><br/>Caravan-Vermieter-Bund (CVB)</p>
+    </div>`;
+
+    return sendMail({ to: email, subject, text, html, senderName: settings.senderName, replyTo: contactEmail });
+}
 /** Password reset email for the admin. */
 export async function sendPasswordResetEmail(to, token, settings = {}) {
     const link = `${adminBaseUrl()}/admin?reset=${encodeURIComponent(token)}`;

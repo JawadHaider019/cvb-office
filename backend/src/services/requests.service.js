@@ -150,7 +150,11 @@ export async function getFilteredRequests(options) {
 /** CSV cell: quoted, and protected against spreadsheet formula injection. */
 function cell(value) {
     let s = String(value ?? '');
-    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    // Notes and consent texts can run over several lines. A raw newline inside a
+    // quoted field makes Excel begin a new row, silently splitting one request
+    // across several broken lines, so collapse them to spaces first.
+    s = s.replace(/\r\n|\r|\n/g, ' ').trim();
+    if (/^[=+\-@\t]/.test(s)) s = `'${s}`;
     return `"${s.replace(/"/g, '""')}"`;
 }
 
@@ -163,7 +167,7 @@ const euro = (n) => `${Number(n || 0).toFixed(2).replace('.', ',')} €`;
 /** Semicolon separated with BOM, opens correctly in German Excel (brief 8.2). */
 export async function generateCsvExport() {
     const list = await getFilteredRequests({});
-    const headers = ['ID', 'Datum', 'E-Mail', 'Fahrzeuge', 'Status', 'Preis pro Fahrzeug/Monat netto', 'Preis pro Fahrzeug/Jahr netto', 'Bestätigter Preistext', 'Preis bestätigt am', 'Datenschutz bestätigt am', 'E-Mail versendet', 'Notizen'];
+    const headers = ['ID', 'Datum', 'E-Mail', 'Fahrzeuge', 'Status', 'Preis pro Fahrzeug/Monat netto', 'Preis pro Fahrzeug/Jahr netto', 'Bestätigter Preistext', 'Preis bestätigt am', 'Datenschutz bestätigt am', 'E-Mail versendet', 'E-Mail-Fehler', 'Notizen'];
     const rows = list.map((r) => [
         cell(r.id),
         cell(fmtDate(r.created_at)),
@@ -176,6 +180,7 @@ export async function generateCsvExport() {
         cell(fmtDate(r.price_consent_at)),
         cell(fmtDate(r.privacy_consent_at)),
         cell(r.email_sent ? 'Ja' : 'Nein (E-Mail nicht gesendet)'),
+        cell(r.email_error),
         cell(r.notes),
     ].join(';'));
     return '﻿' + [headers.map(cell).join(';'), ...rows].join('\r\n');
