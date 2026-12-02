@@ -1,8 +1,7 @@
-import dotenv from 'dotenv';
+import './config/env.js';
 import { app } from './app.js';
 import { initDb, isConnectedToPostgres } from './config/db.js';
 import { ensureInitialAdmin } from './services/auth.service.js';
-dotenv.config();
 const PORT = process.env.PORT || 5000;
 // Listen on localhost only by default: visitors reach the API through the Next.js proxy
 const HOST = process.env.HOST || '127.0.0.1';
